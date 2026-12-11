@@ -105,7 +105,7 @@ export function epostaPenceresi(b: Baglam, leads: Lead[], bitince?: () => void) 
     el('div', { class: 'yn-ikili' }, alan('Şablon', sablonSec), alan('Dil', dilSec)),
     alan('Konu', konu),
     alan('İleti', govde, '{ad} alıcının adına, {firma} firma adına dönüşür.'),
-    el('p', { class: 'yn-ipucu' }, b.veri.demo ? 'Demo kipi: e-posta gönderilmez.' : 'Kuyruğa alınan e-postaları sunucu (umre-api) dakikada bir gönderir. Sunucu kurulana kadar kuyrukta bekler; tek alıcıda "E-posta uygulamasında aç" ile hemen gönderebilirsiniz.'),
+    el('p', { class: 'yn-ipucu' }, 'Kuyruğa alınan e-postaları sunucu (umre-api) dakikada bir gönderir. Sunucu kurulana kadar kuyrukta bekler; tek alıcıda "E-posta uygulamasında aç" ile hemen gönderebilirsiniz.'),
   );
   govde.oninput = () => boyutla(govde);
   const tekSatir = (x: string) => x.replace(/[\r\n\u2028\u2029]+/g, ' ').trim();

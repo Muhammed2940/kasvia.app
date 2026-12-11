@@ -1,14 +1,16 @@
-// Yönetim paneli girişi. Canlı: Firebase. Demo: /yonetim/?demo (isteğe bağlı rol: ?demo=destek|yonetici|muhasebe).
+// Panel: Firebase Auth + Firestore.
 // Yönlendirme: #/<bölüm>[/<ek>]  ör. #/basvurular/acente
 import { Baglam, YETKI, type BolumId } from './baglam';
+import { acenteler, kisiler } from './uygulama';
 import { basvurular } from './basvurular';
 import { eposta, gelir, genel, icerik, iletisim, paketler, silme, yayin } from './bolumler';
-import { DemoVeri } from './demo';
-import { ROL_AD, type Kullanici, type Rol, type Veri } from './tipler';
+import { ROL_AD, type Kullanici, type Veri } from './tipler';
 import { doldur, el, hataGoster, ikon, kapatHepsi, kaydedilmemisVar, onayla } from './ui';
 
 const BOLUMLER: { id: BolumId; ad: string; ikon: string; grup: string; ciz: (k: HTMLElement, b: Baglam, git: Git, ek?: string) => () => unknown }[] = [
   { id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: genel },
+  { id: 'acenteler', ad: 'Acenteler', ikon: 'paket', grup: 'Uygulama', ciz: acenteler },
+  { id: 'kisiler', ad: 'Kişiler', ikon: 'pano', grup: 'Uygulama', ciz: kisiler },
   { id: 'basvurular', ad: 'Başvurular', ikon: 'gelen', grup: 'İletişim', ciz: (k, b, _g, ek) => basvurular(k, b, ek) },
   { id: 'eposta', ad: 'E-posta', ikon: 'posta', grup: 'İletişim', ciz: eposta },
   { id: 'silme', ad: 'Hesap silme', ikon: 'silme', grup: 'İletişim', ciz: silme },
@@ -22,15 +24,8 @@ type Git = (b: BolumId, ek?: string) => void;
 const OTURUM_SURESI_MS = 60 * 60 * 1000; // 60 dk hareketsizlikte çıkış
 
 const kok = document.getElementById('yonetim')!;
-const demoParam = new URLSearchParams(location.search).get('demo');
-const demo = demoParam !== null;
-
 async function veriKatmani(): Promise<Veri> {
-  if (demo) {
-    const rol = (['super_admin', 'yonetici', 'destek', 'muhasebe'] as Rol[]).find((r) => r === demoParam) ?? 'super_admin';
-    return new DemoVeri(rol);
-  }
-  const { FirebaseVeri } = await import('./firebase'); // Firebase SDK yalnız canlıda yüklenir
+  const { FirebaseVeri } = await import('./firebase');
   return new FirebaseVeri();
 }
 
@@ -48,7 +43,6 @@ function girisEkrani(veri: Veri, hata?: string) {
     mesaj,
     gonder,
     el('p', { class: 'yn-ipucu' }, 'Uygulamadaki personel hesabınızla girin (süper admin, yönetici, destek, muhasebe). Şifrenizi unuttuysanız süper admine başvurun.'),
-    el('a', { class: 'yn-demo-bag', href: '?demo' }, 'Demo verisiyle gezin'),
   );
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -102,7 +96,6 @@ function kabuk(veri: Veri, ben: Kullanici) {
       el(
         'div',
         { class: 'yn-sag-alan' },
-        demo ? el('div', { class: 'yn-demo-serit' }, `Demo kipi (${ROL_AD[ben.rol]}): örnek veri, hiçbir şey kaydedilmez. `, el('a', { href: location.pathname }, 'Gerçek panele dön')) : null,
         el('div', { class: 'yn-ust-cubuk' }, menuDugme),
         icerikAlani,
       ),
@@ -175,12 +168,9 @@ function kabuk(veri: Veri, ben: Kullanici) {
 
   // Hareketsizlikte oturumu kapat (paylaşılan bilgisayarlar için).
   const iptal = new AbortController();
-  let sayac: ReturnType<typeof setInterval> | undefined;
-  if (!demo) {
-    let son = Date.now();
-    for (const o of ['mousemove', 'keydown', 'click', 'scroll']) addEventListener(o, () => (son = Date.now()), { passive: true, signal: iptal.signal });
-    sayac = setInterval(() => Date.now() - son > OTURUM_SURESI_MS && veri.cikis(), 60000);
-  }
+  let son = Date.now();
+  for (const o of ['mousemove', 'keydown', 'click', 'scroll']) addEventListener(o, () => (son = Date.now()), { passive: true, signal: iptal.signal });
+  const sayac = setInterval(() => Date.now() - son > OTURUM_SURESI_MS && veri.cikis(), 60000);
   return () => {
     iptal.abort();
     clearInterval(sayac);
@@ -216,7 +206,7 @@ async function baslat() {
       return girisEkrani(veri, hata);
     }
     // Personel site bakımdayken de siteyi görebilsin (components/BakimKontrol.astro).
-    if (!veri.demo) localStorage.setItem('yn-bakim-gec', '1');
+    localStorage.setItem('yn-bakim-gec', '1');
     kapat = kabuk(veri, k);
   });
 }

@@ -1,11 +1,13 @@
 // Panelin ortak durumu: veri katmanı, oturumdaki kişi, canlı başvuru listesi, yetki tablosu.
 import type { Kullanici, Lead, Rol, Veri } from './tipler';
 
-export type BolumId = 'genel' | 'basvurular' | 'silme' | 'paketler' | 'gelir' | 'icerik' | 'iletisim' | 'eposta' | 'yayin';
+export type BolumId = 'genel' | 'acenteler' | 'kisiler' | 'basvurular' | 'silme' | 'paketler' | 'gelir' | 'icerik' | 'iletisim' | 'eposta' | 'yayin';
 
 /** Sözleşmedeki "Rol → yetki" tablosu (docs/YONETIM_SOZLESME.md). Kurallar aynı tabloyu uygular. */
 export const YETKI: Record<BolumId, Rol[]> = {
   genel: ['super_admin', 'yonetici', 'destek', 'muhasebe'],
+  acenteler: ['super_admin', 'yonetici', 'destek', 'muhasebe'],
+  kisiler: ['super_admin', 'yonetici', 'destek', 'muhasebe'],
   basvurular: ['super_admin', 'yonetici', 'destek'],
   silme: ['super_admin', 'yonetici', 'destek'],
   eposta: ['super_admin', 'yonetici', 'destek'],

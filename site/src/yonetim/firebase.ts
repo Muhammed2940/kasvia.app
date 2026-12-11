@@ -1,5 +1,6 @@
 // Canlı veri katmanı: Firebase Auth + Firestore (rol kurallarıyla korunur), e-posta/yayın/dosya için umre-api.
 // Sözleşme: docs/YONETIM_SOZLESME.md. Uygulamadaki giriş: lib/core/utils/auth_utils.dart (loginIdToAuthEmail).
+import { UygulamaVerisi } from './uygulama-verisi';
 import { initializeApp } from 'firebase/app';
 import {
   browserSessionPersistence,
@@ -91,12 +92,12 @@ function leadCoz(id: string, d: DocumentData): Lead {
 export const SATIR_SINIRI = 2000;
 
 export class FirebaseVeri implements Veri {
-  readonly demo = false;
   private app = initializeApp(FIREBASE_WEB, 'yonetim');
   // initializeAuth: yalnız oturum kalıcılığı (sekme kapanınca düşer); açılır pencere/iframe çözücüsü
   // yüklenmez → apis.google.com betiği ve auth iframe'i gerekmez (panel CSP'si: script-src 'self').
   private auth = initializeAuth(this.app, { persistence: browserSessionPersistence });
   private db = initializeFirestore(this.app, { experimentalAutoDetectLongPolling: true });
+  readonly uygulama = new UygulamaVerisi(this.db, this.app, girisEpostasi);
   private ben: Kullanici | null = null;
 
   oturum(cb: (k: Kullanici | null, hata?: string) => void) {
@@ -149,7 +150,7 @@ export class FirebaseVeri implements Veri {
   // ---------- başvurular ----------
   leadleriDinle(cb: (l: Lead[]) => void, hata: (e: Error) => void) {
     const q = query(collection(this.db, 'leads'), orderBy('created_at', 'desc'), limit(1000));
-    return onSnapshot(q, (s) => cb(s.docs.map((d) => leadCoz(d.id, d.data()))), hata);
+    return onSnapshot(q, (s) => cb(s.docs.filter((d) => d.data().demo_seed !== true).map((d) => leadCoz(d.id, d.data()))), hata);
   }
 
   async leadGuncelle(id: string, alanlar: Partial<Pick<Lead, 'durum' | 'okundu' | 'atanan_uid' | 'atanan_ad'>>, olay?: { tip: 'not' | 'durum' | 'eposta'; metin: string }) {
@@ -168,7 +169,7 @@ export class FirebaseVeri implements Veri {
   }
   async olaylar(leadId: string): Promise<Olay[]> {
     const s = await getDocs(query(collection(this.db, 'leads', leadId, 'olaylar'), orderBy('zaman', 'desc'), limit(200)));
-    return s.docs.map((d) => ({ id: d.id, tip: d.data().tip, metin: str(d.data().metin), yazan_ad: str(d.data().yazan_ad), zaman: tarih(d.data().zaman) }));
+    return s.docs.filter((d) => d.data().demo_seed !== true).map((d) => ({ id: d.id, tip: d.data().tip, metin: str(d.data().metin), yazan_ad: str(d.data().yazan_ad), zaman: tarih(d.data().zaman) }));
   }
   notEkle(leadId: string, metin: string) {
     return this.leadGuncelle(leadId, {}, { tip: 'not', metin });
@@ -222,7 +223,7 @@ export class FirebaseVeri implements Veri {
       q,
       (s) =>
         cb(
-          s.docs.map((d) => {
+          s.docs.filter((d) => d.data().demo_seed !== true).map((d) => {
             const x = d.data();
             return {
               id: d.id,
@@ -245,7 +246,7 @@ export class FirebaseVeri implements Veri {
 
   async silmeTalepleri(): Promise<SilmeTalebi[]> {
     const s = await getDocs(query(collection(this.db, 'deletion_requests'), limit(500)));
-    return s.docs
+    return s.docs.filter((d) => d.data().demo_seed !== true)
       .map((d) => ({
         uid: d.id,
         user_name: str(d.data().user_name),
@@ -260,7 +261,7 @@ export class FirebaseVeri implements Veri {
   // ---------- paketler ----------
   async paketler(): Promise<Paket[]> {
     const s = await getDocs(collection(this.db, 'paketler'));
-    return s.docs.map((d) => {
+    return s.docs.filter((d) => d.data().demo_seed !== true).map((d) => {
       const x = d.data();
       return {
         id: d.id as Paket['id'],
@@ -302,7 +303,7 @@ export class FirebaseVeri implements Veri {
   // ---------- site içeriği ----------
   async icerik(sayfa: string): Promise<IcerikBelgesi | null> {
     const s = await getDoc(doc(this.db, 'site_icerik', sayfa));
-    if (!s.exists()) return null;
+    if (!s.exists() || s.data().demo_seed === true) return null;
     const x = s.data();
     return { tr: x.tr ?? {}, en: x.en ?? {}, ar: x.ar ?? {}, updated_at: tarih(x.updated_at), updated_by_ad: str(x.updated_by_ad) };
   }
@@ -319,6 +320,7 @@ export class FirebaseVeri implements Veri {
     let son: Date | null = null;
     let y: DocumentData = {};
     for (const d of s.docs) {
+      if (d.data().demo_seed === true) continue;
       if (d.id === '_yayin') y = d.data();
       else {
         const t = tarih(d.data().updated_at);
@@ -375,7 +377,7 @@ export class FirebaseVeri implements Veri {
   async satinAlmalar(baslangic?: Date): Promise<SatinAlma[]> {
     const kosul = baslangic ? [where('created_at', '>=', Timestamp.fromDate(baslangic))] : [];
     const s = await getDocs(query(collection(this.db, 'purchases'), ...kosul, orderBy('created_at', 'desc'), limit(SATIR_SINIRI)));
-    return s.docs.map((d) => {
+    return s.docs.filter((d) => d.data().demo_seed !== true).map((d) => {
       const x = d.data();
       return { id: d.id, uid: str(x.uid), platform: str(x.platform), product: str(x.product), paket: str(x.paket), paid_until: tarih(x.paid_until), created_at: tarih(x.created_at) };
     });
@@ -383,14 +385,14 @@ export class FirebaseVeri implements Veri {
   async haklar(yalnizFullBekleyen = false): Promise<Hak[]> {
     const kosul = yalnizFullBekleyen ? [where('paket', '==', 'full'), where('status', '==', 'pending_approval')] : [];
     const s = await getDocs(query(collection(this.db, 'entitlements'), ...kosul, limit(SATIR_SINIRI)));
-    return s.docs.map((d) => {
+    return s.docs.filter((d) => d.data().demo_seed !== true).map((d) => {
       const x = d.data();
       return { uid: d.id, paket: str(x.paket), status: str(x.status), source: str(x.source), paid_until: tarih(x.paid_until), updated_at: tarih(x.updated_at) };
     });
   }
   async hakEdisler(): Promise<HakEdis[]> {
     const s = await getDocs(query(collection(this.db, 'settlements'), limit(1000)));
-    return s.docs
+    return s.docs.filter((d) => d.data().demo_seed !== true)
       .map((d) => {
         const x = d.data();
         return {

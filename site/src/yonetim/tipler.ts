@@ -159,9 +159,9 @@ export type UygulamaAyarlari = {
 
 export type YayinDurumu = { istendi_at: Date | null; istendi_by_ad: string; not: string; son_icerik_at: Date | null };
 
-/** Panelin konuştuğu tek arayüz: Firebase (canlı) ya da demo (bellekte örnek veri). */
+/** Panelin canlı Firebase veri arayüzü. */
 export interface Veri {
-  readonly demo: boolean;
+  uygulama: import('./uygulama-verisi').UygulamaVerisi;
   oturum(cb: (k: Kullanici | null, hata?: string) => void): void;
   girisYap(loginId: string, sifre: string): Promise<void>;
   cikis(): Promise<void>;

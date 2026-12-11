@@ -52,7 +52,7 @@ AddDefaultCharset utf-8
 # Bakım modu denetimi (tüm sayfalar) için firestore.googleapis.com yukarıdaki genel CSP'de.
 <IfModule mod_headers.c>
   <If "%{REQUEST_URI} =~ m#^/yonetim/#">
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.__ALAN__ https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.__ALAN__ https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
     Header always set Cache-Control "no-store"
     Header always set Referrer-Policy "no-referrer"
     Header always set X-Robots-Tag "noindex, nofollow, noarchive"

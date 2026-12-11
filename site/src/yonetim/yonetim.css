@@ -73,7 +73,6 @@ body.yn {
 .yn-sag-alan { min-width: 0; }
 .yn-ust-cubuk { display: none; }
 .yn-icerik { padding: 28px 36px 64px; max-width: 1680px; outline: none; }
-.yn-demo-serit { background: var(--uyari-z); color: var(--uyari); padding: 8px 16px; text-align: center; font-size: 14px; }
 
 /* ---------- bölüm başlığı ---------- */
 .yn-bolum-bas { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
@@ -316,7 +315,6 @@ button.yn-liste-satir:hover { background: var(--zemin); border-radius: 10px; }
 .yn-giris-kart .yn-logo { padding: 0 0 8px; }
 .yn-giris-kart .yn-logo span:not(.yn-logo-isaret) { color: var(--ikincil); }
 .yn-giris-hata { margin: 0; color: var(--kotu); background: var(--kotu-z); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
-.yn-demo-bag { font-size: 13px; text-align: center; }
 
 /* ---------- dar ekran (panel masaüstü için; tablet/telefonda da kullanılabilir) ---------- */
 @media (max-width: 1280px) {
@@ -348,3 +346,6 @@ button.yn-liste-satir:hover { background: var(--zemin); border-radius: 10px; }
 .yn-icerik:focus, .yn-icerik:focus-visible { outline: none; }
 .yn-paket .yn-rozet { align-self: flex-start; }
 .yn-alan input, .yn-alan select, .yn-alan textarea, .yn-uc-dil input, .yn-uc-dil textarea { font-weight: 400; }
+
+.yn-uygulama-form { display: grid; gap: 14px; }
+.yn-uygulama-islemler { display: flex; flex-wrap: wrap; gap: 8px; }

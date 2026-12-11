@@ -208,11 +208,12 @@ export function paketler(kok: HTMLElement, b: Baglam) {
     const liste = PAKET_IDLER.map((id) => uzak.find((p) => p.id === id) ?? varsayilanPaket(id)).sort((a, c) => a.sira - c.sira);
     FIYATLAR = Object.fromEntries(liste.map((p) => [p.id, p.fiyat]));
     doldur(izgara, 
+      uzak.length === 0 ? bos('Henüz paket kaydı yok. Aşağıdaki bilgiler uygulama deposundan gelir; Firestore’a henüz kaydedilmedi.') : null,
       ...liste.map((p) =>
         el(
           'article',
           { class: `yn-paket ${p.aktif ? '' : 'yn-pasif'}` },
-          el('div', { class: 'yn-paket-bas' }, el('h3', {}, p.ad.tr), p.aktif ? rozet('Yayında', 'yn-r-iyi') : rozet('Gizli', 'yn-r-sonuk')),
+          el('div', { class: 'yn-paket-bas' }, el('h3', {}, p.ad.tr), p.varsayilan ? rozet('Uygulama kaynağı', 'yn-r-sonuk') : p.aktif ? rozet('Yayında', 'yn-r-iyi') : rozet('Gizli', 'yn-r-sonuk')),
           el('div', { class: 'yn-paket-fiyat' }, fiyatMetni('tr', p.fiyat, p.para)),
           el('div', { class: 'yn-alt-metin' }, p.sure_metni.tr),
           p.rozet.tr ? rozet(p.rozet.tr, 'yn-r-altin') : null,
@@ -635,7 +636,7 @@ export function icerik(kok: HTMLElement, b: Baglam, git: Git) {
     };
     doldur(govde, 
       el('div', { class: 'yn-suzgec' }, ara, el('label', { class: 'yn-onay' }, sadeceDegisen, 'Yalnız değiştirilenler'), el('label', { class: 'yn-onay' }, sadeceEksik, 'Eksik çeviriler'), sayac, el('span', { class: 'yn-sag' }), kaydetB),
-      uzakB?.updated_at ? el('p', { class: 'yn-ipucu' }, `Son değişiklik: ${uzakB.updated_by_ad} · ${tarihSaat(uzakB.updated_at)}`) : null,
+      uzakB?.updated_at ? el('p', { class: 'yn-ipucu' }, `Son değişiklik: ${uzakB.updated_by_ad} · ${tarihSaat(uzakB.updated_at)}`) : !uzakB ? bos('Henüz bu sayfa için Firestore kaydı yok. Depodaki site metinleri gösteriliyor.') : null,
       el('div', { class: 'yn-tablo-kap yn-uzun' }, el('table', { class: 'yn-tablo yn-metin-tablo' }, el('thead', {}, el('tr', {}, el('th', {}, 'Anahtar'), el('th', {}, 'Türkçe'), el('th', {}, 'English'), el('th', {}, 'العربية'))), tbody)),
     );
     suz();
@@ -735,7 +736,7 @@ export function eposta(kok: HTMLElement, b: Baglam, git: Git) {
         } },
       ]);
     }, 'ana', 'arti')),
-    b.veri.demo ? null : el('div', { class: 'yn-bilgi' }, ikon('posta', 18), el('div', {}, 'PHP servisi ve SMTP kurulana kadar e-postalar "Kuyrukta" bekler. Acil durumda başvurunun ayrıntısından "E-posta uygulamasında aç" kullanın.')),
+    el('div', { class: 'yn-bilgi' }, ikon('posta', 18), el('div', {}, 'PHP servisi ve SMTP kurulana kadar e-postalar "Kuyrukta" bekler. Acil durumda başvurunun ayrıntısından "E-posta uygulamasında aç" kullanın.')),
     kart(null, el('div', { class: 'yn-tablo-kap' }, el('table', { class: 'yn-tablo yn-tiklanir' }, el('thead', {}, el('tr', {}, ['Alıcı', 'Konu', 'Durum', 'Gönderen', 'Zaman'].map((x) => el('th', {}, x)))), tbody))),
   );
   return b.veri.epostalariDinle(
@@ -795,8 +796,8 @@ export function yayin(kok: HTMLElement, b: Baglam) {
             if (r === 'api') bildir('Derleme başlatıldı; site birkaç dakika içinde güncellenir.');
             else {
               pencere('Derlemeyi başlatın', el('div', { class: 'yn-form' },
-                el('p', {}, b.veri.demo ? 'Demo kipinde derleme başlatılmaz.' : 'PHP servisi henüz kurulu olmadığı için derleme otomatik tetiklenemiyor. GitHub\'da "Run workflow" düğmesine basın; site 1–3 dakikada güncellenir.'),
-                b.veri.demo ? null : el('a', { href: YAYIN_ELLE_URL, target: '_blank', rel: 'noopener', class: 'yn-dugme yn-ana' }, ikon('disari', 18), 'GitHub Actions\'ı aç'),
+                el('p', {}, 'PHP servisi henüz kurulu olmadığı için derleme otomatik tetiklenemiyor. GitHub\'da "Run workflow" düğmesine basın; site 1–3 dakikada güncellenir.'),
+                el('a', { href: YAYIN_ELLE_URL, target: '_blank', rel: 'noopener', class: 'yn-dugme yn-ana' }, ikon('disari', 18), 'GitHub Actions\'ı aç'),
               ), [{ metin: 'Tamam', tur: 'ana' }]);
             }
             await ciz();

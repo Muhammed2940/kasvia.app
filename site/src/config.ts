@@ -73,7 +73,7 @@ export const FIREBASE_WEB = {
   authDomain: `${FIREBASE_PROJE}.firebaseapp.com`,
   projectId: FIREBASE_PROJE,
 };
-/** PHP servisi (api.ALAN) kurulu mu? Alan adı belli olunca true olur; panel e-posta/yayın/dosya için kullanır. */
-export const API_HAZIR = ALAN !== 'ALAN';
+/** PHP servisi (api.ALAN) kurulu mu? Kurulum durduruldu; panel e-posta/yayın/dosya için kullanır. */
+export const API_HAZIR = false; // PHP kurulumu durduruldu; alan adı değişse de uçlar açılmaz.
 /** PHP yokken "siteyi yeniden derle": GitHub Actions iş akışı sayfası (Run workflow). */
 export const YAYIN_ELLE_URL = 'https://github.com/Muhammed2940/umrerehberim-web/actions/workflows/site-yayin.yml';
