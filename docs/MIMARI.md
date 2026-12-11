@@ -137,7 +137,22 @@ Sözleşme (tek kaynak): uygulama deposunda `docs/plan/AILE_TAKIBI_SOZLESME.md`.
 - Demo: `/t/#demo`; sunum için ek durumlar `#demo-gizli`, `#demo-yok`, `#demo-eski`, `#demo-yaklasik`,
   `#demo-medine`, `#demo-iptal`, `#demo-suresi`, `#demo-bitti`, `#demo-sik`. Sunucuya istek gitmez.
 
-## 9c. Admin paneli (yerel)
+## 9c. Yönetim paneli (`/yonetim/`)
+
+Sözleşme (tek kaynak): [YONETIM_SOZLESME.md](YONETIM_SOZLESME.md). Kod: `site/src/yonetim/`, sayfa `site/src/pages/yonetim/`.
+- Giriş: uygulamadaki personel hesabı (Kullanıcı ID + şifre; şimdilik Firebase e-posta/şifre, PHP kurulunca custom token).
+  Rol `users/{uid}.user_type`: süper admin, yönetici, destek, muhasebe; bölümler role göre açılır.
+- Okuma ve yazma Firestore'a doğrudan, kurallar korur. E-posta gönderimi (`email_outbox` → `bin/mail_gonder.php`),
+  yayın tetiği (`/v1/admin/site/publish` → GitHub `repository_dispatch: icerik-guncellendi`) ve başvuru dosyası
+  PHP servisinde. PHP yokken: e-posta kuyrukta bekler (tek alıcıda `mailto:`), yayın GitHub Actions "Run workflow".
+- Site içeriği ve paketler: panel `site_icerik/{sayfa}` ve `paketler/{id}` yazar → derlemede `tool/firestore_aktar.mjs`
+  → `site/src/data/uzak.json` → `cevirmen()` / `sayfaMetni()` / `paket*()` depo varsayılanının üstüne uygular.
+- Bakım modu: `platform_settings/app.web_bakim` → derlemede `firestore_aktar.mjs` → `public/bakim.json` →
+  `components/BakimKontrol.astro` (aynı sunucudan okur; ziyaretçi Firestore'a gitmez). Panel değişince yayın tetikler; personel atlar.
+- Demo: `/yonetim/?demo` (rol: `?demo=destek|yonetici|muhasebe`), Firebase'e bağlanmaz.
+- (SAHİP) Firebase konsolunda Web uygulaması kaydı ve alan adına kısıtlı API anahtarı → `config.ts` `FIREBASE_WEB`.
+
+## 9d. Yerel metin paneli (geliştirici aracı)
 
 `site/` içinde `npm run admin` → `http://localhost:4400` (kod: `tool/admin/`). Yalnız 127.0.0.1'de çalışır,
 şifre/anahtar tutmaz; yazma istekleri `x-panel` başlığı ve yerel Host ister (yabancı site yazamaz).

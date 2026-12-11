@@ -1,7 +1,7 @@
 ---
 // Ana sayfa paket özeti. Paket adları, fiyatları ve özellikleri uygulamanın paketler.json dosyasından (tek kaynak).
 // Süsleme: kubbe süslü başlık, madalyon ikonlar, sekiz köşeli yıldız deseni, altın ince çizgiler.
-import { cevirmen, paket, paketFiyat, yol, type Dil } from '../i18n';
+import { cevirmen, paket, paketAktif, paketFiyat, paketMaddeleri, paketRozet, yol, type Dil } from '../i18n';
 import KurGuncelle from './KurGuncelle.astro';
 import { sayfaMetni } from '../i18n/sayfa';
 import { PAKETLER } from '../i18n/sayfa/paketler';
@@ -35,7 +35,7 @@ const kartlar: {
     fiyatOz: paketFiyat(dil, 'paketlerFreePrice').oznitelik,
     sure: p('paketlerFreeBadge'),
     rozet: '',
-    ozellikler: [p('paketlerFreeF1'), p('paketlerFreeF2'), p('paketlerFreeF3'), p('paketlerFreeF4')],
+    ozellikler: paketMaddeleri(dil, 'ucretsiz'),
     dugme: T.ucretsizBasla,
     href: yol(dil, '/#indir'),
   },
@@ -45,8 +45,8 @@ const kartlar: {
     fiyat: p('paketlerUmrePrice'),
     fiyatOz: paketFiyat(dil, 'paketlerUmrePrice').oznitelik,
     sure: p('paketlerUmrePeriod'),
-    rozet: p('paketlerRecommended'),
-    ozellikler: [p('paketlerUmreF1'), p('paketlerUmreF2'), p('paketlerUmreF3'), p('paketlerUmreF4'), p('paketlerUmreF5')],
+    rozet: paketRozet(dil, 'umre'),
+    ozellikler: paketMaddeleri(dil, 'umre'),
     dugme: T.paketiSec,
     href: yol(dil, '/paketler/'),
   },
@@ -56,8 +56,8 @@ const kartlar: {
     fiyat: p('paketlerAilePrice'),
     fiyatOz: paketFiyat(dil, 'paketlerAilePrice').oznitelik,
     sure: p('paketlerAilePeriod'),
-    rozet: p('paketlerBestValue'),
-    ozellikler: [p('paketlerAileF1'), p('paketlerAileF2'), p('paketlerAileF3')],
+    rozet: paketRozet(dil, 'aile'),
+    ozellikler: paketMaddeleri(dil, 'aile'),
     dugme: T.paketiSec,
     href: yol(dil, '/paketler/'),
   },
@@ -67,20 +67,12 @@ const kartlar: {
     fiyat: p('paketlerFullPrice'),
     fiyatOz: paketFiyat(dil, 'paketlerFullPrice').oznitelik,
     sure: p('paketlerFullPeriod'),
-    rozet: p('paketlerFullBadge'),
-    ozellikler: [
-      p('paketlerFullF1'),
-      p('paketlerFullF2'),
-      p('paketlerFullF3'),
-      p('paketlerFullF4'),
-      p('paketlerFullF5'),
-      p('paketlerFullF6'),
-      p('paketlerFullF7'),
-    ],
+    rozet: paketRozet(dil, 'full'),
+    ozellikler: paketMaddeleri(dil, 'full'),
     dugme: T.incele,
     href: yol(dil, '/paketler/#full-umre-baslik'),
   },
-];
+].filter((k) => paketAktif(k.tur));
 ---
 
 <section id="paketler" class="paket-bolum relative isolate overflow-hidden">

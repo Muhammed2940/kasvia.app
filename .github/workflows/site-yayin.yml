@@ -1,0 +1,63 @@
+# Tanıtım sitesini derler ve açık site deposuna (GitHub Pages) yayınlar.
+# Tetikleyiciler: bu depoya push, uygulama deposundan "uygulama-guncellendi" sinyali, yönetim panelinden
+# "icerik-guncellendi" (umre-api /v1/admin/site/publish), elle çalıştırma (panel PHP'siz yayında buraya yönlendirir).
+# Gizli anahtar: SITE_TOKEN (Settings → Secrets). Uygulama deposunu okur, site deposuna yazar.
+name: Site yayini
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [uygulama-guncellendi, icerik-guncellendi]
+  workflow_dispatch:
+
+concurrency:
+  group: site-yayin
+  cancel-in-progress: true
+
+env:
+  UYGULAMA_DEPO: Muhammed2940/umrerehberim
+  SITE_DEPO: Muhammed2940/umrerehberim-site
+  BASE: /umrerehberim-site
+
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Web kodu
+        uses: actions/checkout@v4
+
+      - name: Uygulama kodu (veri kaynağı, salt okunur)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UYGULAMA_DEPO }}
+          token: ${{ secrets.SITE_TOKEN }}
+          path: _uygulama
+          sparse-checkout: lib
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Derle
+        working-directory: site
+        env:
+          UMRE_APP_DIR: ${{ github.workspace }}/_uygulama
+        run: |
+          npm ci
+          npm run build
+          node ../tool/gh_pages.mjs "$BASE"
+
+      - name: Site deposuna yayınla
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+        run: |
+          cd site/dist-gh
+          git init -q -b main
+          git config user.name "site-yayin"
+          git config user.email "site-yayin@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site: ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push -f "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_DEPO}.git" main

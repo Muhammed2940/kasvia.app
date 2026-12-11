@@ -14,9 +14,19 @@ sağlaması gereken bilgi/karar.
 - [x] `tool/paketle.ps1`: derle → `dist/www.zip`, gizli dosya taraması
 - [x] Git deposu (özel) ve ilk commit
 
-## Admin paneli
-- [x] Yerel içerik paneli (`npm run admin`): ayarlar, genel/sayfa metinleri (TR/EN/AR, eksik çeviri süzgeci),
-      yasal metinler, önizleme, commit + push ile yayın
+## Yönetim paneli (`/yonetim/`, sözleşme `YONETIM_SOZLESME.md`)
+- [x] Yerel metin paneli (`npm run admin`, geliştirici aracı): depo varsayılan metinleri, yasal metinler
+- [x] Panel: giriş (personel), rollere göre menü, genel bakış, başvurular (tür/durum/arama, notlar, atama, toplu
+      e-posta, CSV), hesap silme, paketler, gelir ve ödemeler (grafik + tablo, hak edişler), site içeriği (TR/EN/AR),
+      destek bilgileri + bakım modu, e-posta kuyruğu, yayın; demo kipi
+- [x] Site: `firestore_aktar.mjs` (içerik + paketler), bakım ekranı, CSP, iş akışına `icerik-guncellendi`
+- [x] Firestore kuralları + 219 test (uygulama deposu; commit ve deploy bekliyor)
+- [ ] PHP: `/v1/web/lead`, `/v1/web/deletion-request`, `/v1/admin/site/publish`, `/v1/admin/lead-file`, `bin/mail_gonder.php`
+      (yazıldı, testler/belgeler tamamlanıyor; PHP yerelde yok → testler Plesk'te ya da PHP kurulunca)
+- [ ] Kuralları Firebase'e yükle (SAHİP onayı) → panel canlı veriyle çalışır
+- [ ] Uygulama paketleri `paketler/{id}`'den okusun (uygulama oturumuna bildirildi)
+- [ ] Full Umre başvuru formu (`/full-umre`), tur `full_umre`
+- (SAHİP) Firebase Web uygulaması + alan adına kısıtlı API anahtarı; SMTP; GitHub dispatch token'ı (Plesk gizli klasörü)
 
 ## Faz 1: Mağaza için zorunlu sayfalar (~1 hafta)
 Play Store / App Store başvurusu bunları ister.

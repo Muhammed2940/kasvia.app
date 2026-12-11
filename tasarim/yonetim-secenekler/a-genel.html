@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>A · Genel bakış · Yönetim taslağı</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:14px/1.45 Roboto,'Segoe UI',system-ui,sans-serif;background:#f3f8f4;color:#0b2b26;font-variant-numeric:tabular-nums;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit;text-decoration:none}ul{list-style:none}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .yon{transform:scaleX(-1)}
+bdi:not([dir]){font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-weight:600;font-size:1.08em}
+.duzen{display:grid;grid-template-columns:240px minmax(0,1fr);height:100%}
+.yan{background:#fff;border-inline-end:1px solid #e1ece5;display:flex;flex-direction:column;padding:20px 14px}
+.logo{display:flex;align-items:center;gap:11px;padding:0 8px 14px}
+.logo em{font-style:normal;width:38px;height:38px;border-radius:12px;background:#235347;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.logo b{display:block;font-size:15px}.logo span{font-size:12px;color:#55706a}
+.grup{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#55706a;padding:16px 12px 6px}
+.yan nav a{display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:11px;color:#2f4b44;font-weight:500;margin-bottom:2px}
+.yan nav a.secili{background:#daf1de;color:#0b2b26;font-weight:700}
+.say{margin-inline-start:auto;background:#235347;color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 8px}
+.ben{margin-top:auto;display:flex;align-items:center;gap:10px;border-top:1px solid #e1ece5;padding:14px 6px 0}
+.av{width:34px;height:34px;border-radius:50%;background:#daf1de;color:#163832;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.ben div{flex:1}.ben b{display:block;font-size:13px}.ben small{font-size:12px;color:#55706a}
+main{padding:28px 32px;display:flex;flex-direction:column;gap:18px;min-width:0;overflow:auto}
+.bas{display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:26px;line-height:1.2}.bas p{color:#55706a;margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:11px;background:#235347;color:#fff;font-weight:600;font-size:13px}
+.kart{background:#fff;border:1px solid #e1ece5;border-radius:18px;box-shadow:0 1px 10px rgb(11 43 38/.04)}
+.kart-bas{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 8px}
+h2{font-size:16px}
+.bag{font-size:13px;font-weight:600;color:#235347;display:inline-flex;align-items:center;gap:4px}
+.alt{color:#55706a;font-size:12px}
+.kpiler{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{padding:16px 20px;display:flex;justify-content:space-between}
+.kpi span{display:block;font-size:13px;color:#55706a;font-weight:500}.kpi strong{display:block;font-size:34px;line-height:1.2}.kpi small{font-size:12px;color:#55706a}
+.kpi i{width:38px;height:38px;border-radius:12px;background:#eef6f0;color:#235347;display:grid;place-items:center}
+.iki{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px}
+.sutun{display:flex;flex-direction:column;gap:18px;min-width:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:start;font-size:12px;font-weight:600;color:#55706a;padding:8px 12px;border-bottom:1px solid #e1ece5}
+td{height:52px;padding:0 12px;border-bottom:1px solid #eef4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{padding-inline-start:22px}
+td b{font-weight:600}.okunmadi b{font-weight:800}
+.okunmadi td:first-child{position:relative}
+.okunmadi td:first-child::before{content:'';position:absolute;inset-inline-start:8px;top:22px;width:8px;height:8px;border-radius:50%;background:#235347}
+.tur{background:#eef6f0;color:#235347;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:600}
+.rz{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;font-size:12px;font-weight:600;border-radius:99px;white-space:nowrap}
+.rz::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.yeni{background:#fbefd2;color:#7a5200}.inc{background:#e4eef8;color:#1d5580}.iyi{background:#ddf1e5;color:#17643f}
+.turler{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:2px 22px 18px}
+.turler div{background:#f3f8f4;border-radius:14px;padding:10px 12px}
+.turler strong{display:block;font-size:22px}.turler span{display:block;font-size:12px;color:#55706a}
+.turler em{font-style:normal;font-size:12px;font-weight:700;color:#7a5200}
+.hizli{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 18px 14px}
+.hizli button{display:flex;align-items:center;gap:9px;height:42px;padding:0 12px;border-radius:13px;background:#f3f8f4;font-weight:600;font-size:13px;color:#163832;text-align:start}
+.islemler{padding:0 22px 8px}
+.islemler li{display:flex;gap:12px;padding:4px 0;align-items:center}
+.islemler i{width:30px;height:30px;border-radius:10px;background:#eef6f0;color:#235347;display:grid;place-items:center;flex:none}
+.islemler div{flex:1;min-width:0;font-size:13px}.islemler time{font-size:12px;color:#55706a;white-space:nowrap}
+.satis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 22px 12px}
+.satis span{display:block;font-size:12px;color:#55706a}.satis b{font-size:18px}
+.site{border-top:1px solid #eef4f0;padding:10px 22px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="pano" viewBox="0 0 24 24"><path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/></symbol>
+<symbol id="gelen" viewBox="0 0 24 24"><path d="M4 4h16v12H4zM4 16l4-4h8l4 4M9 8h6"/></symbol>
+<symbol id="posta" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 6l9 7 9-7"/></symbol>
+<symbol id="silme" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></symbol>
+<symbol id="paket" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zm0 0v10l9 4 9-4V7M12 11v10"/></symbol>
+<symbol id="para" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></symbol>
+<symbol id="metin" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></symbol>
+<symbol id="bakim" viewBox="0 0 24 24"><path d="M14 7l3-3 3 3-3 3M3 21l9-9M12 12l2 2M7 3a4 4 0 1 0 4 4"/></symbol>
+<symbol id="yayin" viewBox="0 0 24 24"><path d="M12 3v12m0-12 4 4m-4-4-4 4M4 15v5h16v-5"/></symbol>
+<symbol id="cikis" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+<symbol id="kisi" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-7 9a7 7 0 0 1 14 0"/></symbol>
+<symbol id="asagi" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="tik" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="not" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5"/></symbol>
+</svg>
+<div class="duzen">
+<aside class="yan">
+  <div class="logo"><em>UR</em><div><b>Umre Rehberim</b><span>Yönetim paneli</span></div></div>
+  <nav>
+    <a href="a-genel.html" class="secili"><svg class="i"><use href="#pano"/></svg>Genel bakış</a>
+    <div class="grup">İletişim</div>
+    <a href="a-basvurular.html"><svg class="i"><use href="#gelen"/></svg>Başvurular<span class="say">9</span></a>
+    <a href="#"><svg class="i"><use href="#posta"/></svg>E-posta</a>
+    <a href="#"><svg class="i"><use href="#silme"/></svg>Hesap silme</a>
+    <div class="grup">Satış</div>
+    <a href="#"><svg class="i"><use href="#paket"/></svg>Paketler</a>
+    <a href="#"><svg class="i"><use href="#para"/></svg>Gelir ve ödemeler</a>
+    <div class="grup">Site</div>
+    <a href="#"><svg class="i"><use href="#metin"/></svg>Site içeriği</a>
+    <a href="#"><svg class="i"><use href="#bakim"/></svg>Destek ve bakım</a>
+    <a href="#"><svg class="i"><use href="#yayin"/></svg>Yayın</a>
+  </nav>
+  <div class="ben"><span class="av">DY</span><div><b>Demo Yönetici</b><small>Süper admin · 1234567</small></div><button aria-label="Çıkış yap"><svg class="i yon"><use href="#cikis"/></svg></button></div>
+</aside>
+<main>
+  <header class="bas"><div><h1>Genel bakış</h1><p>Hoş geldiniz, Demo Yönetici. Sitenin ve başvuruların özeti.</p></div><a class="btn" href="a-basvurular.html"><svg class="i"><use href="#gelen"/></svg>Yeni başvurulara bak (9)</a></header>
+  <section class="kpiler">
+    <div class="kart kpi"><div><span>Yeni başvuru</span><strong>9</strong><small>henüz bakılmadı</small></div><i><svg class="i"><use href="#gelen"/></svg></i></div>
+    <div class="kart kpi"><div><span>Son 7 gün</span><strong>17</strong><small>gelen başvuru</small></div><i><svg class="i"><use href="#asagi"/></svg></i></div>
+    <div class="kart kpi"><div><span>Açık başvuru</span><strong>41</strong><small>sonuçlanmadı</small></div><i><svg class="i"><use href="#metin"/></svg></i></div>
+    <div class="kart kpi"><div><span>Üzerimdekiler</span><strong>4</strong><small>açık, bana atanmış</small></div><i><svg class="i"><use href="#kisi"/></svg></i></div>
+  </section>
+  <div class="iki">
+    <div class="sutun">
+      <section class="kart">
+        <div class="kart-bas"><h2>Bekleyen başvurular</h2><a href="a-basvurular.html" class="bag">Tüm başvurular <svg class="i yon"><use href="#ok"/></svg></a></div>
+        <table>
+          <colgroup><col style="width:30%"><col style="width:17%"><col style="width:23%"><col style="width:17%"><col></colgroup>
+          <thead><tr><th>Başvuran</th><th>Tür</th><th>Firma / konu</th><th>Durum</th><th>Geliş</th></tr></thead>
+          <tbody>
+            <tr class="okunmadi"><td><b>Ayşe Demir</b></td><td><span class="tur">Full Umre</span></td><td>3 kişi · Ramazan</td><td><span class="rz yeni">Yeni</span></td><td class="alt">25 dk önce</td></tr>
+            <tr><td><b>Mehmet Kaya</b></td><td><span class="tur">Acente</span></td><td>Nur Turizm</td><td><span class="rz inc">İnceleniyor</span></td><td class="alt">2 sa önce</td></tr>
+            <tr class="okunmadi"><td><b>Fatma Şahin</b></td><td><span class="tur">Destek</span></td><td>Ödeme</td><td><span class="rz yeni">Yeni</span></td><td class="alt">3 sa önce</td></tr>
+            <tr class="okunmadi"><td><b><bdi>عبد الله الحربي</bdi></b></td><td><span class="tur">Esnaf</span></td><td><bdi>بيت التمور</bdi></td><td><span class="rz yeni">Yeni</span></td><td class="alt">5 sa önce</td></tr>
+            <tr><td><b>Mustafa Çelik</b></td><td><span class="tur">Rehber</span></td><td>Mekke ve Medine</td><td><span class="rz inc">İnceleniyor</span></td><td class="alt">1 gün önce</td></tr>
+            <tr class="okunmadi"><td><b>İbrahim Öztürk</b></td><td><span class="tur">Acente</span></td><td>Mavi Kubbe Turizm</td><td><span class="rz yeni">Yeni</span></td><td class="alt">3 gün önce</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="kart">
+        <div class="kart-bas"><h2>Türe göre açık başvurular</h2></div>
+        <div class="turler">
+          <div><strong>14</strong><span>Acente</span><em>3 yeni</em></div>
+          <div><strong>9</strong><span>Esnaf</span><em>2 yeni</em></div>
+          <div><strong>6</strong><span>Rehber</span><em>1 yeni</em></div>
+          <div><strong>7</strong><span>Destek</span><em>2 yeni</em></div>
+          <div><strong>3</strong><span>Full Umre</span><em>1 yeni</em></div>
+          <div><strong>2</strong><span>Silme</span><em>&nbsp;</em></div>
+        </div>
+      </section>
+    </div>
+    <div class="sutun">
+      <section class="kart">
+        <div class="kart-bas"><h2>Hızlı eylemler</h2></div>
+        <div class="hizli">
+          <button><svg class="i"><use href="#posta"/></svg>Yeni e-posta</button>
+          <button><svg class="i"><use href="#yayin"/></svg>Siteyi yayınla</button>
+          <button><svg class="i"><use href="#paket"/></svg>Paket düzenle</button>
+          <button><svg class="i"><use href="#metin"/></svg>Site metni düzenle</button>
+        </div>
+      </section>
+      <section class="kart">
+        <div class="kart-bas"><h2>Son işlemler</h2></div>
+        <ul class="islemler">
+          <li><i><svg class="i"><use href="#tik"/></svg></i><div><b>Merve Aksoy</b> durumu Olumlu yaptı<div class="alt">Hüseyin Koç · Esnaf</div></div><time>40 dk önce</time></li>
+          <li><i><svg class="i"><use href="#posta"/></svg></i><div><b>Demo Yönetici</b> e-postayı kuyruğa aldı<div class="alt">Zeynep Arslan · Acente</div></div><time>1 sa önce</time></li>
+          <li><i><svg class="i"><use href="#not"/></svg></i><div><b>Demo Yönetici</b> not ekledi<div class="alt">Mehmet Kaya · Acente</div></div><time>2 sa önce</time></li>
+          <li><i><svg class="i"><use href="#paket"/></svg></i><div><b>Demo Yönetici</b> paketi güncelledi<div class="alt">Umre Paketi</div></div><time>Dün 16.12</time></li>
+          <li><i><svg class="i"><use href="#metin"/></svg></i><div><b>Merve Aksoy</b> site metnini kaydetti<div class="alt">Hakkımızda</div></div><time>Dün 11.40</time></li>
+        </ul>
+      </section>
+      <section class="kart">
+        <div class="kart-bas"><h2>Bu ay satışlar</h2><a href="#" class="bag">Gelir <svg class="i yon"><use href="#ok"/></svg></a></div>
+        <div class="satis"><div><span>Mağaza satışı</span><b>12</b></div><div><span>Tahmini brüt</span><b>₺5.549,88</b></div><div><span>Full Umre onayı</span><b>2</b></div></div>
+        <div class="site"><span class="rz iyi">Site yayında</span><span class="rz yeni">Yayın bekliyor</span><span class="alt">değişiklik 1 gün önce</span></div>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+<script>const yon=()=>document.documentElement.dir=location.hash==='#rtl'?'rtl':'ltr';addEventListener('hashchange',yon);yon();</script>
+</body>
+</html>

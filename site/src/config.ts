@@ -62,3 +62,18 @@ export const KUR = {
   canliUrl: 'https://api.frankfurter.dev/v1/latest?base=TRY&symbols=EUR,USD',
   paraBirimi: { en: 'EUR', ar: 'EUR' } as Record<'en' | 'ar', 'EUR' | 'USD'>,
 };
+
+/**
+ * Yönetim paneli (/yonetim/). Firebase web yapılandırması gizli DEĞİLDİR (istemci tanımlayıcısı; erişimi
+ * Firestore kuralları korur). (SAHİP) Firebase konsolunda ayrı bir Web uygulaması kaydedilip anahtar alan adına
+ * (HTTP referrer) kısıtlanınca buradaki apiKey onunla değiştirilmeli. Sözleşme: docs/YONETIM_SOZLESME.md
+ */
+export const FIREBASE_WEB = {
+  apiKey: 'AIzaSyA8X1JQfgxHrhtnEgfqVVK8Lktw9ga7AHI',
+  authDomain: `${FIREBASE_PROJE}.firebaseapp.com`,
+  projectId: FIREBASE_PROJE,
+};
+/** PHP servisi (api.ALAN) kurulu mu? Alan adı belli olunca true olur; panel e-posta/yayın/dosya için kullanır. */
+export const API_HAZIR = ALAN !== 'ALAN';
+/** PHP yokken "siteyi yeniden derle": GitHub Actions iş akışı sayfası (Run workflow). */
+export const YAYIN_ELLE_URL = 'https://github.com/Muhammed2940/umrerehberim-web/actions/workflows/site-yayin.yml';
