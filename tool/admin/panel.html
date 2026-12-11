@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Umre Rehberim</title>
+<style>
+  :root {
+    --em: #235347; --koyu: #163832; --enkoyu: #0B2B26; --sage: #8EB69B; --mint: #DAF1DE; --zemin: #F3F8F4;
+    --cizgi: #d5e5da; --uyari: #b7791f; --uyari-z: #fff6e5; --hata: #b42318; --degisti: #fff3c4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--zemin); color: var(--enkoyu); }
+  header { background: linear-gradient(135deg, var(--enkoyu), var(--em)); color: #fff; padding: 18px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 650; }
+  header .alt { color: var(--mint); font-size: 13px; opacity: .9; }
+  header .sag { margin-inline-start: auto; display: flex; gap: 8px; }
+  nav { display: flex; gap: 6px; padding: 12px 28px 0; flex-wrap: wrap; }
+  nav button { border: 0; background: transparent; padding: 10px 16px; border-radius: 12px 12px 0 0; font: inherit; color: var(--koyu); cursor: pointer; font-weight: 550; }
+  nav button.aktif { background: #fff; box-shadow: 0 -1px 0 var(--cizgi) inset; color: var(--em); }
+  nav button .rozet { background: var(--uyari); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-inline-start: 6px; }
+  main { background: #fff; margin: 0 28px 120px; border-radius: 0 18px 18px 18px; padding: 24px; min-height: 60vh; box-shadow: 0 1px 3px rgb(11 43 38 / .06); }
+  h2 { margin: 0 0 6px; font-size: 20px; color: var(--koyu); }
+  .aciklama { color: #4b6b61; margin: 0 0 20px; font-size: 14px; }
+  .kart { border: 1px solid var(--cizgi); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .kart h3 { margin: 0 0 12px; font-size: 15px; color: var(--em); }
+  .izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--koyu); }
+  label small { font-weight: 400; color: #5f7d73; }
+  input, textarea, select { width: 100%; font: inherit; color: inherit; border: 1px solid var(--cizgi); border-radius: 10px; padding: 8px 10px; background: #fff; margin-top: 4px; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--sage); border-color: var(--sage); }
+  textarea { resize: vertical; min-height: 40px; }
+  .degisti { background: var(--degisti) !important; }
+  .yer-tutucu { border-color: var(--uyari); background: var(--uyari-z); }
+  .dugme { border: 0; border-radius: 12px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; background: var(--em); color: #fff; }
+  .dugme:hover { background: var(--koyu); }
+  .dugme.ikincil { background: var(--mint); color: var(--koyu); }
+  .dugme.ikincil:hover { background: #c8e8cf; }
+  .dugme.acik { background: rgb(255 255 255 / .14); color: #fff; }
+  .dugme.acik:hover { background: rgb(255 255 255 / .24); }
+  .dugme:disabled { opacity: .45; cursor: default; }
+  .arac { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .arac input[type=search] { max-width: 340px; margin: 0; }
+  .arac select { max-width: 260px; margin: 0; }
+  .arac label.secim { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .arac label.secim input { width: auto; margin: 0; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th { text-align: start; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5f7d73; padding: 6px 8px; position: sticky; top: 0; background: #fff; z-index: 1; border-bottom: 1px solid var(--cizgi); }
+  td { vertical-align: top; padding: 8px; border-bottom: 1px solid #eef4f0; }
+  td.anahtar { font: 12px/1.4 ui-monospace, Consolas, monospace; color: #5f7d73; width: 170px; word-break: break-all; padding-top: 16px; }
+  td textarea { margin: 0; min-height: 38px; }
+  td.eksik textarea { border-color: var(--uyari); background: var(--uyari-z); }
+  textarea[dir=rtl] { font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 16px; }
+  .bilgi { background: var(--mint); color: var(--koyu); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+  .bilgi.uyari { background: var(--uyari-z); color: #6b4a10; }
+  .alt-cubuk { position: fixed; inset: auto 0 0 0; background: var(--enkoyu); color: #fff; padding: 12px 28px; display: none; align-items: center; gap: 12px; box-shadow: 0 -4px 16px rgb(0 0 0 / .15); z-index: 5; }
+  .alt-cubuk.gorunur { display: flex; }
+  .alt-cubuk span { margin-inline-end: auto; }
+  #bildirim { position: fixed; top: 16px; inset-inline-end: 16px; z-index: 10; display: flex; flex-direction: column; gap: 8px; }
+  .not { background: var(--koyu); color: #fff; padding: 10px 14px; border-radius: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / .2); max-width: 420px; }
+  .not.hata { background: var(--hata); }
+  pre.fark { background: #0f1f1b; color: #d8e8de; border-radius: 12px; padding: 14px; overflow: auto; max-height: 420px; font-size: 12px; line-height: 1.45; }
+  pre.fark .ek { color: #8be29a; } pre.fark .cik { color: #ff9b8f; } pre.fark .bas { color: #8EB69B; }
+  ul.dosyalar { margin: 0 0 12px; padding-inline-start: 18px; font: 13px ui-monospace, Consolas, monospace; }
+  .md-duzen { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .md-duzen textarea { min-height: 65vh; font: 13px/1.55 ui-monospace, Consolas, monospace; }
+  .md-onizle { border: 1px solid var(--cizgi); border-radius: 10px; padding: 4px 18px; max-height: 65vh; overflow: auto; margin-top: 4px; }
+  .md-onizle h2 { font-size: 17px; margin-top: 18px; } .md-onizle h3 { font-size: 15px; }
+  @media (max-width: 900px) { .md-duzen { grid-template-columns: 1fr; } td.anahtar { width: 110px; } main { margin: 0 8px 120px; } nav { padding: 12px 8px 0; } }
+  .bos { color: #5f7d73; padding: 30px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Umre Rehberim · Admin paneli</h1>
+    <div class="alt">Web sitesi içeriği · yalnız bu bilgisayarda çalışır</div>
+  </div>
+  <div class="sag">
+    <button class="dugme acik" id="onizleBtn" title="Siteyi yerelde açar (astro dev)">Önizleme</button>
+    <button class="dugme acik" data-sekme-git="yayin">Yayınla</button>
+  </div>
+</header>
+<nav id="sekmeler">
+  <button data-sekme="ayarlar">Ayarlar</button>
+  <button data-sekme="genel">Genel metinler</button>
+  <button data-sekme="sayfa">Sayfa metinleri</button>
+  <button data-sekme="yasal">Yasal metinler</button>
+  <button data-sekme="yayin">Yayınla <span class="rozet" id="yayinRozet" hidden></span></button>
+</nav>
+<main id="icerik"><div class="bos">Yükleniyor…</div></main>
+<div class="alt-cubuk" id="altCubuk"><span id="altMetin"></span><button class="dugme ikincil" id="vazgecBtn">Vazgeç</button><button class="dugme" id="kaydetBtn">Kaydet</button></div>
+<div id="bildirim" aria-live="polite"></div>
+
+<script>
+const $ = (s, k = document) => k.querySelector(s);
+const el = (etiket, ozellik = {}, ...cocuk) => {
+  const e = document.createElement(etiket);
+  for (const [k, v] of Object.entries(ozellik)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of cocuk.flat()) if (c != null) e.append(c);
+  return e;
+};
+const DIL_AD = { tr: 'Türkçe', en: 'English', ar: 'العربية' };
+
+async function api(yol, govde) {
+  const r = await fetch(yol, govde === undefined ? {} : {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-panel': '1' }, body: JSON.stringify(govde),
+  });
+  const v = await r.json().catch(() => ({ hata: 'Sunucu yanıtı okunamadı' }));
+  if (!r.ok) throw new Error(v.hata || 'Hata');
+  return v;
+}
+function bildir(metin, hata = false) {
+  const n = el('div', { class: 'not' + (hata ? ' hata' : '') }, metin);
+  $('#bildirim').append(n);
+  setTimeout(() => n.remove(), hata ? 7000 : 3500);
+}
+function boyutla(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 420) + 'px'; }
+
+// ---------- kaydedilmemiş değişiklik çubuğu ----------
+let bekleyen = null; // { sayi(), kaydet(), vazgec() }
+function cubukGuncelle() {
+  const n = bekleyen ? bekleyen.sayi() : 0;
+  $('#altCubuk').classList.toggle('gorunur', n > 0);
+  $('#altMetin').textContent = `${n} kaydedilmemiş değişiklik`;
+}
+$('#kaydetBtn').onclick = async () => {
+  if (!bekleyen) return;
+  $('#kaydetBtn').disabled = true;
+  try { await bekleyen.kaydet(); bildir('Kaydedildi. Önizlemede görebilir, Yayınla ile canlıya alabilirsiniz.'); yayinRozeti(); }
+  catch (h) { bildir(h.message, true); }
+  finally { $('#kaydetBtn').disabled = false; cubukGuncelle(); }
+};
+$('#vazgecBtn').onclick = () => { if (bekleyen) { bekleyen.vazgec(); cubukGuncelle(); } };
+window.addEventListener('beforeunload', (e) => { if (bekleyen && bekleyen.sayi()) e.preventDefault(); });
+
+// ---------- sekmeler ----------
+const SEKME = { ayarlar: ayarlarSekmesi, genel: () => metinSekmesi('genel'), sayfa: () => metinSekmesi('sayfa'), yasal: yasalSekmesi, yayin: yayinSekmesi };
+let aktif = null;
+async function sekmeAc(ad) {
+  if (bekleyen && bekleyen.sayi() && !confirm('Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?')) return;
+  bekleyen = null; cubukGuncelle();
+  aktif = ad;
+  location.hash = ad;
+  for (const b of document.querySelectorAll('[data-sekme]')) b.classList.toggle('aktif', b.dataset.sekme === ad);
+  const m = $('#icerik');
+  m.replaceChildren(el('div', { class: 'bos' }, 'Yükleniyor…'));
+  try { await SEKME[ad](m); } catch (h) { m.replaceChildren(el('div', { class: 'bilgi uyari' }, h.message)); }
+}
+for (const b of document.querySelectorAll('[data-sekme]')) b.onclick = () => sekmeAc(b.dataset.sekme);
+for (const b of document.querySelectorAll('[data-sekme-git]')) b.onclick = () => sekmeAc(b.dataset.sekmeGit);
+
+// ---------- Ayarlar ----------
+const AYAR_ETIKET = {
+  ALAN: ['Alan adı', 'www. olmadan, örn. umrerehberim.com. Site, API ve SEO adresleri buradan türer.'],
+  MAGAZA: 'Mağaza bağlantıları', 'MAGAZA.play': ['Google Play', 'Boşsa rozet "Yakında" görünür'], 'MAGAZA.appStore': ['App Store', 'Boşsa rozet "Yakında" görünür'],
+  SIRKET: 'Şirket bilgileri (yasal sayfalar ve altbilgi)', 'SIRKET.unvan': ['Unvan'], 'SIRKET.adres': ['Adres'],
+  'SIRKET.vergiDairesiNo': ['Vergi dairesi / no'], 'SIRKET.mersis': ['MERSİS no'], 'SIRKET.kvkkEposta': ['KVKK e-postası'],
+  DESTEK_YEDEK: 'Destek iletişim (Firestore platform_settings/app okunamazsa kullanılır)',
+  'DESTEK_YEDEK.telefon1': ['Telefon 1'], 'DESTEK_YEDEK.telefon2': ['Telefon 2'], 'DESTEK_YEDEK.whatsapp': ['WhatsApp'],
+  'DESTEK_YEDEK.eposta1': ['E-posta 1'], 'DESTEK_YEDEK.eposta2': ['E-posta 2'],
+  YASAL_TARIH: ['Yasal metinlerin son güncelleme tarihi', 'Avukat onayından sonra güncelleyin'],
+};
+async function ayarlarSekmesi(m) {
+  let asil = await api('/api/ayarlar');
+  const girdiler = [];
+  const deger = (o, yol) => yol.split('.').reduce((x, k) => x?.[k], o);
+  const alan = (yol) => {
+    const [ad, ipucu] = AYAR_ETIKET[yol] || [yol];
+    const tip = yol === 'YASAL_TARIH' ? 'date' : yol.includes('eposta') || yol.includes('Eposta') ? 'email' : yol.startsWith('MAGAZA') ? 'url' : 'text';
+    const i = el('input', { type: tip, value: deger(asil, yol) });
+    const yerTutucu = () => i.classList.toggle('yer-tutucu', /^\[.*\]$/.test(i.value) || i.value === 'ALAN');
+    i.oninput = () => { i.classList.toggle('degisti', i.value !== deger(asil, yol)); yerTutucu(); cubukGuncelle(); };
+    yerTutucu();
+    girdiler.push([yol, i]);
+    return el('label', {}, ad, ipucu ? el('small', {}, ' · ', ipucu) : null, i);
+  };
+  const kart = (baslik, ...cocuk) => el('div', { class: 'kart' }, el('h3', {}, baslik), el('div', { class: 'izgara' }, ...cocuk));
+  m.replaceChildren(
+    el('h2', {}, 'Ayarlar'),
+    el('p', { class: 'aciklama' }, 'Sitenin her yerinde kullanılan temel bilgiler (site/src/data/ayarlar.json). Turuncu alanlar hâlâ yer tutucu.'),
+    kart('Alan adı ve tarih', alan('ALAN'), alan('YASAL_TARIH')),
+    kart(AYAR_ETIKET.SIRKET, ...Object.keys(asil.SIRKET).map((k) => alan('SIRKET.' + k))),
+    kart(AYAR_ETIKET.DESTEK_YEDEK, ...Object.keys(asil.DESTEK_YEDEK).map((k) => alan('DESTEK_YEDEK.' + k))),
+    kart(AYAR_ETIKET.MAGAZA, ...Object.keys(asil.MAGAZA).map((k) => alan('MAGAZA.' + k))),
+    el('div', { class: 'bilgi' }, 'Paket adları/fiyatları ve rehber mekânları uygulama deposundan gelir (tek kaynak); burada düzenlenmez. Uygulama deposu GitHub\'a gönderilince site kendiliğinden güncellenir.'),
+  );
+  bekleyen = {
+    sayi: () => girdiler.filter(([y, i]) => i.value !== deger(asil, y)).length,
+    async kaydet() {
+      const veri = structuredClone(asil);
+      for (const [y, i] of girdiler) {
+        const p = y.split('.'); let o = veri;
+        for (const k of p.slice(0, -1)) o = o[k];
+        o[p.at(-1)] = i.value;
+      }
+      asil = await api('/api/ayarlar', { veri });
+      for (const [y, i] of girdiler) { i.value = deger(asil, y); i.classList.remove('degisti'); }
+    },
+    vazgec() { for (const [y, i] of girdiler) { i.value = deger(asil, y); i.classList.remove('degisti'); i.dispatchEvent(new Event('input')); } },
+  };
+}
+
+// ---------- Genel / Sayfa metinleri ----------
+async function metinSekmesi(tur) {
+  const m = $('#icerik');
+  let sayfaAd = null;
+  let veri;
+  const secici = tur === 'sayfa' ? el('select') : null;
+  if (secici) {
+    const liste = await api('/api/sayfalar');
+    for (const s of liste) secici.append(el('option', { value: s }, s));
+    sayfaAd = sessionStorage.getItem('sayfa') && liste.includes(sessionStorage.getItem('sayfa')) ? sessionStorage.getItem('sayfa') : liste[0];
+    secici.value = sayfaAd;
+  }
+  const ara = el('input', { type: 'search', placeholder: 'Ara (anahtar veya metin)…' });
+  const eksikSec = el('input', { type: 'checkbox' });
+  const tablo = el('tbody');
+  const sayac = el('span', { class: 'aciklama', style: 'margin:0' });
+  const hucreler = []; // {anahtar, dil, t, asil}
+
+  const yukle = async () => {
+    veri = tur === 'genel' ? await api('/api/genel') : await api('/api/sayfa?ad=' + encodeURIComponent(sayfaAd));
+    ciz();
+  };
+  const ciz = () => {
+    hucreler.length = 0;
+    tablo.replaceChildren();
+    let eksikToplam = 0;
+    for (const k of veri.anahtarlar) {
+      const satir = el('tr', { 'data-anahtar': k.toLowerCase() }, el('td', { class: 'anahtar' }, k));
+      let eksik = false;
+      for (const d of ['tr', 'en', 'ar']) {
+        const asil = veri.diller[d][k] ?? '';
+        const t = el('textarea', { rows: 1, dir: d === 'ar' ? 'rtl' : 'ltr', lang: d, placeholder: d === 'tr' ? '' : 'Eksik: Türkçe gösterilir' });
+        t.value = asil;
+        const td = el('td', { class: d !== 'tr' && !asil ? 'eksik' : '' }, t);
+        if (d !== 'tr' && !asil) eksik = true;
+        t.oninput = () => { t.classList.toggle('degisti', t.value !== asil); boyutla(t); cubukGuncelle(); };
+        hucreler.push({ anahtar: k, dil: d, t, asil });
+        satir.append(td);
+      }
+      if (eksik) eksikToplam++;
+      satir.dataset.eksik = eksik ? '1' : '';
+      satir.dataset.metin = [k, ...['tr', 'en', 'ar'].map((d) => veri.diller[d][k] ?? '')].join(' ').toLocaleLowerCase('tr');
+      tablo.append(satir);
+    }
+    sayac.textContent = `${veri.anahtarlar.length} metin · ${eksikToplam} satırda eksik çeviri`;
+    suz();
+    requestAnimationFrame(() => hucreler.forEach((h) => boyutla(h.t)));
+  };
+  const suz = () => {
+    const q = ara.value.trim().toLocaleLowerCase('tr');
+    for (const s of tablo.children) s.hidden = (q && !s.dataset.metin.includes(q)) || (eksikSec.checked && !s.dataset.eksik);
+  };
+  ara.oninput = suz; eksikSec.onchange = suz;
+  if (secici) secici.onchange = async () => {
+    if (bekleyen.sayi() && !confirm('Kaydedilmemiş değişiklikler var. Yine de başka sayfaya geçilsin mi?')) { secici.value = sayfaAd; return; }
+    sayfaAd = secici.value; sessionStorage.setItem('sayfa', sayfaAd); await yukle(); cubukGuncelle();
+  };
+
+  m.replaceChildren(
+    el('h2', {}, tur === 'genel' ? 'Genel metinler' : 'Sayfa metinleri'),
+    el('p', { class: 'aciklama' }, tur === 'genel'
+      ? 'Menü, ana sayfa, altbilgi gibi site geneli metinler (site/src/i18n/tr|en|ar.json).'
+      : 'Her sayfanın kendi metinleri (site/src/i18n/sayfa/<sayfa>.ts). Yalnız metin değerleri değişir, kod yapısına dokunulmaz.'),
+    el('div', { class: 'bilgi' }, 'İngilizce/Arapça hücreyi boş bırakırsanız sitede Türkçesi görünür. Metinler uygulamadaki metinlerle tutarlı olmalı.'),
+    el('div', { class: 'arac' }, secici ? el('label', {}, 'Sayfa', secici) : null, ara, el('label', { class: 'secim' }, eksikSec, 'Yalnız eksik çeviriler'), sayac),
+    el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Anahtar'), el('th', {}, 'Türkçe'), el('th', {}, 'English'), el('th', {}, 'العربية'))), tablo),
+  );
+  bekleyen = {
+    sayi: () => hucreler.filter((h) => h.t.value !== h.asil).length,
+    async kaydet() {
+      const degisiklikler = hucreler.filter((h) => h.t.value !== h.asil).map((h) => ({ dil: h.dil, anahtar: h.anahtar, deger: h.t.value }));
+      veri = tur === 'genel' ? await api('/api/genel', { degisiklikler }) : await api('/api/sayfa', { ad: sayfaAd, degisiklikler });
+      ciz();
+    },
+    vazgec() { ciz(); },
+  };
+  await yukle();
+}
+
+// ---------- Yasal ----------
+function mdHtml(md) {
+  // basit önizleme (başlık, liste, kalın, italik, bağlantı); gerçek görünüm için Önizleme
+  const kac = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const satirIci = (s) => kac(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/\[(.+?)\]\((.+?)\)/g, '<u>$1</u>');
+  let html = '', liste = false;
+  for (const s of md.split('\n')) {
+    const b = /^(#{1,4})\s+(.*)/.exec(s), l = /^\s*[-*]\s+(.*)/.exec(s);
+    if (l) { if (!liste) { html += '<ul>'; liste = true; } html += `<li>${satirIci(l[1])}</li>`; continue; }
+    if (liste) { html += '</ul>'; liste = false; }
+    if (b) html += `<h${b[1].length + 1}>${satirIci(b[2])}</h${b[1].length + 1}>`;
+    else if (s.trim()) html += `<p>${satirIci(s)}</p>`;
+  }
+  return html + (liste ? '</ul>' : '');
+}
+async function yasalSekmesi(m) {
+  const liste = await api('/api/yasal');
+  const secici = el('select', {}, liste.map((s) => el('option', { value: s }, s)));
+  const t = el('textarea', { spellcheck: 'true' });
+  const on = el('div', { class: 'md-onizle' });
+  let ad = liste[0], asil = '';
+  const yukle = async () => {
+    asil = (await api('/api/yasal/belge?ad=' + encodeURIComponent(ad))).metin;
+    t.value = asil; t.classList.remove('degisti'); on.innerHTML = mdHtml(asil); cubukGuncelle();
+  };
+  t.oninput = () => { t.classList.toggle('degisti', t.value !== asil); on.innerHTML = mdHtml(t.value); cubukGuncelle(); };
+  secici.onchange = async () => {
+    if (t.value !== asil && !confirm('Kaydedilmemiş değişiklikler var. Yine de geçilsin mi?')) { secici.value = ad; return; }
+    ad = secici.value; await yukle();
+  };
+  m.replaceChildren(
+    el('h2', {}, 'Yasal metinler'),
+    el('p', { class: 'aciklama' }, 'Gizlilik, KVKK, açık rıza, kullanım koşulları gövdeleri (Markdown). Şirket bilgileri ve tarih Ayarlar sekmesinden gelir.'),
+    el('div', { class: 'bilgi uyari' }, 'Yasal metinler avukat onayından önce "taslak"tır. Onaydan sonra Ayarlar > Yasal tarih alanını güncelleyin. Arapça sayfa şimdilik İngilizce gövdeyi gösterir.'),
+    el('div', { class: 'arac' }, el('label', {}, 'Belge', secici)),
+    el('div', { class: 'md-duzen' }, el('label', {}, 'Markdown', t), el('label', {}, 'Ön görünüm', on)),
+  );
+  bekleyen = {
+    sayi: () => (t.value !== asil ? 1 : 0),
+    async kaydet() { await api('/api/yasal/belge', { ad, metin: t.value }); await yukle(); },
+    vazgec() { t.value = asil; t.dispatchEvent(new Event('input')); },
+  };
+  await yukle();
+}
+
+// ---------- Yayınla ----------
+async function yayinRozeti() {
+  try {
+    const d = await api('/api/durum');
+    const r = $('#yayinRozet'); r.hidden = !d.dosyalar.length; r.textContent = d.dosyalar.length;
+    return d;
+  } catch { return null; }
+}
+function farkCiz(fark) {
+  const pre = el('pre', { class: 'fark' });
+  for (const s of fark.split('\n')) {
+    const c = s.startsWith('+') && !s.startsWith('+++') ? 'ek' : s.startsWith('-') && !s.startsWith('---') ? 'cik' : s.startsWith('@@') || s.startsWith('diff') ? 'bas' : '';
+    pre.append(el('span', { class: c }, s + '\n'));
+  }
+  return pre;
+}
+async function yayinSekmesi(m) {
+  const d = await yayinRozeti();
+  if (!d) throw new Error('Git durumu okunamadı');
+  const mesaj = el('input', { type: 'text', placeholder: 'Ne değişti? (örn. Destek telefonu güncellendi)' });
+  const btn = el('button', { class: 'dugme' }, 'Commit + GitHub\'a gönder');
+  const sonuc = el('div');
+  btn.onclick = async () => {
+    if (!confirm('Değişiklikler commit edilip GitHub\'a gönderilecek; site birkaç dakika içinde kendiliğinden yayınlanır. Devam edilsin mi?')) return;
+    btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+    try {
+      const r = await api('/api/yayinla', { mesaj: mesaj.value });
+      if (r.push === 'ok') bildir(`Gönderildi (${r.hash}). GitHub Actions siteyi derleyip yayınlıyor.`);
+      else bildir(`Commit edildi (${r.hash}) ama gönderilemedi: ${r.push}`, true);
+      await sekmeAc('yayin');
+    } catch (h) { bildir(h.message, true); btn.disabled = false; btn.textContent = 'Commit + GitHub\'a gönder'; }
+  };
+  m.replaceChildren(
+    el('h2', {}, 'Yayınla'),
+    el('p', { class: 'aciklama' }, `Kaydedilen değişiklikler önce bu bilgisayarda durur. Buradan gönderince "${d.dal}" dalına commit + push yapılır; GitHub Actions siteyi derler ve site deposuna (GitHub Pages) yayınlar. Plesk için: npm run build → tool/paketle.ps1.`),
+    d.dosyalar.length
+      ? el('div', {},
+          el('div', { class: 'kart' }, el('h3', {}, `${d.dosyalar.length} değişen dosya`),
+            el('ul', { class: 'dosyalar' }, d.dosyalar.map((f) => el('li', {}, `${f.durum}  ${f.yol}`))),
+            el('label', {}, 'Açıklama', mesaj),
+            el('div', { style: 'margin-top:12px;display:flex;gap:8px' }, btn, el('button', { class: 'dugme ikincil', onclick: onizle }, 'Önce önizle'))),
+          el('h3', {}, 'Değişiklikler'), farkCiz(d.fark))
+      : el('div', { class: 'bos' }, 'Yayınlanmamış değişiklik yok. Her şey GitHub\'daki ile aynı.'),
+  );
+}
+
+// ---------- Önizleme ----------
+async function onizle() {
+  try {
+    const { url } = await api('/api/onizleme', {});
+    bildir('Önizleme başlatılıyor… İlk açılış birkaç saniye sürebilir; sayfa açılmazsa yenileyin.');
+    setTimeout(() => window.open(url, 'onizleme'), 3500);
+  } catch (h) { bildir(h.message, true); }
+}
+$('#onizleBtn').onclick = onizle;
+
+sekmeAc(SEKME[location.hash.slice(1)] ? location.hash.slice(1) : 'ayarlar');
+yayinRozeti();
+</script>
+</body>
+</html>

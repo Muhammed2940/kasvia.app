@@ -14,6 +14,10 @@ sağlaması gereken bilgi/karar.
 - [x] `tool/paketle.ps1`: derle → `dist/www.zip`, gizli dosya taraması
 - [x] Git deposu (özel) ve ilk commit
 
+## Admin paneli
+- [x] Yerel içerik paneli (`npm run admin`): ayarlar, genel/sayfa metinleri (TR/EN/AR, eksik çeviri süzgeci),
+      yasal metinler, önizleme, commit + push ile yayın
+
 ## Faz 1: Mağaza için zorunlu sayfalar (~1 hafta)
 Play Store / App Store başvurusu bunları ister.
 - [x] Tek sayfa tanıtım (ana sayfa taslağı): başlık, 3–4 özellik, ekran görüntüleri, mağaza rozetleri

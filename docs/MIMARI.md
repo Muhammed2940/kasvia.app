@@ -137,6 +137,16 @@ Sözleşme (tek kaynak): uygulama deposunda `docs/plan/AILE_TAKIBI_SOZLESME.md`.
 - Demo: `/t/#demo`; sunum için ek durumlar `#demo-gizli`, `#demo-yok`, `#demo-eski`, `#demo-yaklasik`,
   `#demo-medine`, `#demo-iptal`, `#demo-suresi`, `#demo-bitti`, `#demo-sik`. Sunucuya istek gitmez.
 
+## 9c. Admin paneli (yerel)
+
+`site/` içinde `npm run admin` → `http://localhost:4400` (kod: `tool/admin/`). Yalnız 127.0.0.1'de çalışır,
+şifre/anahtar tutmaz; yazma istekleri `x-panel` başlığı ve yerel Host ister (yabancı site yazamaz).
+- **Ayarlar:** `site/src/data/ayarlar.json` (ALAN, mağaza, şirket, destek yedek, yasal tarih); `config.ts` buradan okur.
+- **Genel metinler:** `i18n/{tr,en,ar}.json` · **Sayfa metinleri:** `i18n/sayfa/*.ts` (yalnız tırnaklı metin
+  değerleri değişir, `tool/admin/sayfa-ts.mjs`) · **Yasal:** `content/yasal/{tr,en}/*.md`.
+- EN/AR hücresi boşsa anahtar silinir → sitede TR görünür. Paketler/rehber uygulama deposundan, panelde yok.
+- **Önizleme:** `astro dev` (4321). **Yayınla:** yalnız yukarıdaki yolları commit + push eder → GitHub Actions.
+
 ## 10. Yayın
 
 Yerelde `npm run build` → `tool/paketle.ps1` → `dist/www.zip` → Plesk Dosya Yöneticisi'nde

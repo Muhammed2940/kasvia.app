@@ -8,7 +8,8 @@
     "dev": "astro dev",
     "prebuild": "node ../tool/veri_aktar.mjs && node ../tool/rehber_aktar.mjs && node ../tool/kur_aktar.mjs",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "admin": "node ../tool/admin/sunucu.mjs"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.0",
