@@ -5,7 +5,7 @@ import { odemeKarti } from './odeme';
 import { bolumBas, okunamadi, tabloKap, yukleniyorMu, type Baglam } from './ortak';
 import { hacilar, rehberler, type Durum, type Sos } from './tipler';
 
-export type BolumId = 'genel' | 'hacilar' | 'konaklama' | 'seferler' | 'program' | 'rehberler' | 'katilim' | 'odeme';
+export type BolumId = 'genel' | 'hacilar' | 'konaklama' | 'seferler' | 'program' | 'konumlar' | 'rehberler' | 'katilim' | 'odeme';
 
 function sosKutusu(b: Baglam, d: Durum) {
   if (!d.sos.length) return null;

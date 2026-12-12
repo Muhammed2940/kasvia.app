@@ -207,9 +207,9 @@ function kisiYonetilebilir(b: Baglam, kisi: Kisi) {
 }
 
 async function kisiKaldir(b: Baglam, kisi: Kisi) {
-  if (!await onayla(`${kisi.ad} uygulamanın kişi listesinden kaldırılacak ve uygulama profiline erişimi sona erecek. Firebase kimlik kaydı kalır.`, 'Kaldır', true)) return;
+  if (!await onayla(`${kisi.ad} silinecek: uygulama profili, rolü ve giriş ID kaydı veritabanından kaldırılır; bu ID ile uygulamaya giriş kapanır. Bu işlem geri alınamaz.`, 'Sil', true)) return;
   await b.veri.uygulama.kisiKaldir(kisi);
-  bildir('Kişi profili kaldırıldı.');
+  bildir('Kişi silindi.');
 }
 
 function kisiDetayi(b: Baglam, kisi: Kisi, acenteAdi: string) {
@@ -301,7 +301,7 @@ function acenteDetayi(b: Baglam, a: Acente) {
         el('td', {}, k.loginId || '—'),
         el('td', {}, k.demo ? 'Deneme' : 'Normal'),
         yonetebilir ? el('td', {},
-          kisiYonetilebilir(b, k) && !k.bireysel ? dugme('Kaldır', () => kisiKaldir(b, k), 'tehlike') : null) : null,
+          kisiYonetilebilir(b, k) && !k.bireysel ? dugme('Sil', () => kisiKaldir(b, k), 'tehlike') : null) : null,
       )), 'Bu acenteye bağlı kişi yok.'));
   }, (e) => (doldur(kisiler, hata(e)), doldur(yetkililer, hata(e))), a.id);
   const kapatMuhasebe = finansYetkisi ? acenteMuhasebesi(b, a.id, muhasebe) : undefined;
@@ -424,7 +424,7 @@ export function kisiler(k: HTMLElement, b: Baglam) {
         el('td', {}, acenteAdi),
         yonetebilir ? el('td', {}, el('div', { class: 'yn-uygulama-islemler' },
           islemler && !p.devreDisi && acenteler ? dugme('Acente ata', () => atamaFormu(b, p, acenteler!)) : null,
-          islemler && !p.bireysel ? dugme('Kaldır', () => kisiKaldir(b, p), 'tehlike') : null,
+          islemler && !p.bireysel ? dugme('Sil', () => kisiKaldir(b, p), 'tehlike') : null,
         )) : null,
       );
     });

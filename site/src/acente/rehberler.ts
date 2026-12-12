@@ -1,7 +1,7 @@
 // Rehberler: hesap ekle/sil, sefere ata (trip_managers), rehbere atanmış hacılar, kişi bazlı hacı ataması (rehber_uid).
 // Şema: uygulama deposu tool/REHBER_SEMA.md. Rehber ekranları mobil uygulamada; panel yalnız planlar.
 import { bildir, doldur, dugme, el, hataGoster, iskelet, pencere, rozet, sayiYaz } from '../panel-ortak/ui';
-import { kisiFormu, kisiSil } from './hacilar';
+import { kisiFormu, kisiSil, yeniSifre } from './hacilar';
 import { bolumBas, konaklamaYazi, normal, okunamadi, rehberinHacilari, yukleniyorMu, type Baglam } from './ortak';
 import { hacilar, rehberler as rehberleriAl, type Durum, type Kisi } from './tipler';
 
@@ -78,6 +78,7 @@ function rehberKarti(b: Baglam, d: Durum, r: Kisi) {
       dugme('Seferler', () => seferAtama(b, r), 'sade'),
       dugme('Hacı ata', () => kisiAtama(b, r), 'sade'),
       dugme('Düzenle', () => kisiFormu(b, 'rehber', r), 'sade'),
+      dugme('Yeni şifre', () => yeniSifre(b, r), 'sade'),
       dugme('Sil', () => kisiSil(b, r), 'tehlike')),
   );
 }

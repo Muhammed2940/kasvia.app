@@ -3,7 +3,7 @@ import type { GiderTuru, Hareket, HareketTuru, Sozlesme } from './muhasebe-veris
 import { alan, bildir, doldur, dugme, el, hataGoster, kart, onayla, para as tlYaz, pencere } from '../panel-ortak/ui';
 import type { HakEdis, SatinAlma } from './tipler';
 import { paketFiyatlari } from './bolumler';
-import { DONEM_AD, ucretHesapla } from '../lib/acente-ucret';
+import { PAKET_AD, ucretHesapla, ucretOzeti, type PaketDonemi } from '../lib/acente-ucret';
 
 const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 const tl = (kurus: number) => para.format(kurus / 100);
@@ -112,17 +112,55 @@ export function acenteMuhasebesi(b: Baglam, acenteId: string, govde: HTMLElement
   const veri = b.veri.muhasebe;
 
   function ayarla() {
-    const donem = el('select', {},
-      el('option', { value: 'aylik' }, 'Aylık'),
-      el('option', { value: 'yillik' }, 'Yıllık'),
-      el('option', { value: 'kisi_basi' }, 'Kişi başı (her hacı için)'),
-    );
-    donem.value = sozlesme?.donem ?? 'aylik';
-    const tutar = tutarGirdisi(sozlesme?.tutar);
-    formAc('Acente ücretini düzenle', 'Kaydet', [alan('Ödeme dönemi', donem, 'Kişi başında acentenin borcu, kayıtlı hacı sayısı × ücret olarak kendiliğinden hesaplanır; acente de aynı tutarı panelinde görür.'), alan('Ücret (TL)', tutar)],
-      () => veri.sozlesmeKaydet(acenteId, {
-        donem: donem.value === 'yillik' || donem.value === 'kisi_basi' ? donem.value : 'aylik', tutar: Math.round(tutar.valueAsNumber * 100),
-      }), 'Acente ücreti kaydedildi.');
+    const u = sozlesme;
+    const secenek = (deger: PaketDonemi, baslik: string, aciklama: string) => {
+      const r = el('input', { type: 'radio', name: 'paket', value: deger, checked: (u?.donem ?? 'aylik') === deger });
+      return el('label', { class: 'yn-paket-secim' }, r, el('span', {}, el('strong', {}, baslik), el('small', {}, aciklama)));
+    };
+    const paketler = el('div', { class: 'yn-paket-secimler', role: 'radiogroup', 'aria-label': 'Paket' },
+      secenek('aylik', 'Aylık paket', 'Her ay sabit ücret'),
+      secenek('yillik', 'Yıllık paket', 'Yılda bir sabit ücret'),
+      secenek('yok', 'Paket yok', 'Yalnız kişi başı'));
+    const paketTutar = el('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', value: u && u.donem !== 'yok' ? String(u.tutar / 100) : '' , placeholder: 'Örn. 5000' });
+    const kisiBasi = el('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', value: u?.kisiBasi ? String(u.kisiBasi / 100) : '', placeholder: 'Örn. 250 (boş = yok)' });
+    const baslangic = el('input', { type: 'date', value: u?.baslangic || gun() });
+    const not = el('textarea', { maxlength: '240', rows: '2', placeholder: 'Anlaşma notu (acente de görür): ödeme günü, indirim, sözleşme no…' });
+    not.value = u?.not ?? '';
+    const onizleme = el('div', { class: 'yn-ucret-onizleme', 'aria-live': 'polite' });
+    const paketAlani = alan('Paket ücreti (TL)', paketTutar, 'Her dönem başında "Dönem borcu ekle" ile bu tutar borç olarak işlenir.');
+    const secili = (): PaketDonemi => (paketler.querySelector<HTMLInputElement>('input:checked')?.value as PaketDonemi) ?? 'aylik';
+    const kr = (g: HTMLInputElement) => (Number.isFinite(g.valueAsNumber) && g.valueAsNumber > 0 ? Math.round(g.valueAsNumber * 100) : 0);
+    const guncelle = () => {
+      const donem = secili();
+      paketAlani.hidden = donem === 'yok';
+      paketTutar.required = donem !== 'yok';
+      const n = haciSayisi ?? 0;
+      const kb = kr(kisiBasi);
+      const pk = donem === 'yok' ? 0 : kr(paketTutar);
+      doldur(onizleme,
+        el('span', { class: 'yn-kpi-etiket' }, 'Önizleme'),
+        el('strong', {}, ucretOzeti({ donem, tutar: pk, kisiBasi: kb, baslangic: '', not: '' })),
+        kb ? el('span', {}, `Bugün ${n} kayıtlı hacı × ${tl(kb)} = ${tl(n * kb)}; acente hacı ekledikçe artar.`) : null,
+        pk ? el('span', {}, `${donem === 'yillik' ? 'Her yıl' : 'Her ay'} ${tl(pk)} dönem borcu olarak işlenir.`) : null);
+    };
+    for (const g of [paketTutar, kisiBasi]) g.addEventListener('input', guncelle);
+    paketler.addEventListener('change', guncelle);
+    guncelle();
+    formAc('Acente ücretini düzenle', 'Kaydet', [
+      el('div', {}, el('strong', { class: 'yn-alan-baslik' }, 'Paket'), paketler),
+      paketAlani,
+      alan('Kişi başı ücret (TL)', kisiBasi, 'Acenteye kayıtlı her hacı için. Paketle birlikte de uygulanabilir.'),
+      alan('Başlangıç tarihi', baslangic),
+      alan('Not', not),
+      onizleme,
+    ], async () => {
+      const donem = secili();
+      const pk = donem === 'yok' ? 0 : kr(paketTutar);
+      const kb = kr(kisiBasi);
+      if (donem !== 'yok' && !pk) throw new Error('Paket ücretini girin ya da "Paket yok" seçin.');
+      if (donem === 'yok' && !kb) throw new Error('Paket yoksa kişi başı ücret girin.');
+      await veri.sozlesmeKaydet(acenteId, { donem, tutar: pk, kisiBasi: kb, baslangic: baslangic.value, not: not.value.trim() });
+    }, 'Acente ücreti kaydedildi.');
   }
 
   function borclandir() {
@@ -134,17 +172,24 @@ export function acenteMuhasebesi(b: Baglam, acenteId: string, govde: HTMLElement
   function ciz() {
     if (okunamadi) return doldur(govde, hata());
     if (sozlesme === undefined || !hareketler) return doldur(govde, bos('Acente ödemeleri yükleniyor…'));
-    const kisiBasi = sozlesme?.donem === 'kisi_basi';
     const h = ucretHesapla(sozlesme, hareketler, haciSayisi ?? 0);
+    const paketli = !!sozlesme && sozlesme.donem !== 'yok' && sozlesme.tutar > 0;
     doldur(govde,
       el('h4', {}, 'Acente ödemeleri (KASVİA’ya)'),
-      el('p', {}, sozlesme ? `${DONEM_AD[sozlesme.donem]} ücret ${tl(sozlesme.tutar)}${kisiBasi ? ` · ${haciSayisi ?? '…'} kayıtlı hacı` : ''}` : 'Ücret henüz tanımlanmadı.'),
-      el('div', { class: 'yn-uygulama-islemler' }, b.superMi ? dugme('Ücreti düzenle', ayarla) : null,
-        sozlesme && !kisiBasi ? dugme('Dönem borcu ekle', borclandir) : null,
-        dugme('Tahsilat kaydet', () => hareketFormu(b, 'acente_tahsilati', acenteId), 'ana')),
-      el('div', { class: 'yn-kpi-satir' }, kpi('Toplam tahakkuk', h.tahakkuk), kpi('Toplam tahsilat', h.tahsilat),
+      el('div', { class: 'yn-ucret-ozet' },
+        el('div', {}, el('span', { class: 'yn-kpi-etiket' }, 'Anlaşma'), el('strong', {}, ucretOzeti(sozlesme ?? null)),
+          sozlesme ? el('small', {}, [sozlesme.donem !== 'yok' ? PAKET_AD[sozlesme.donem] : 'Paket yok', sozlesme.baslangic ? `başlangıç ${sozlesme.baslangic}` : '',
+            `${haciSayisi ?? '…'} kayıtlı hacı`].filter(Boolean).join(' · ')) : null,
+          sozlesme?.not ? el('small', {}, `Not: ${sozlesme.not}`) : null),
+        el('div', { class: 'yn-uygulama-islemler' }, b.superMi ? dugme('Ücreti düzenle', ayarla) : null,
+          paketli ? dugme('Dönem borcu ekle', borclandir) : null,
+          dugme('Tahsilat kaydet', () => hareketFormu(b, 'acente_tahsilati', acenteId), 'ana'))),
+      el('div', { class: 'yn-kpi-satir' },
+        paketli || h.paketBorcu ? kpi(`Paket borçları (${h.donemSayisi} dönem)`, h.paketBorcu) : null,
+        sozlesme?.kisiBasi ? kpi(`Kişi başı (${haciSayisi ?? '…'} hacı)`, h.kisiBasiBorcu) : null,
+        kpi('Toplam tahakkuk', h.tahakkuk), kpi('Toplam tahsilat', h.tahsilat),
         kpi('Kalan acente borcu', h.kalan), h.fazla ? kpi('Fazla ödeme', h.fazla) : null),
-      el('p', { class: 'yn-ipucu' }, `${h.aciklama} Acente, panelindeki "KASVİA ödemeleri" bölümünde aynı rakamları görür.`),
+      el('p', { class: 'yn-ipucu' }, `${h.aciklama}. Acente, panelindeki "KASVİA ödemeleri" bölümünde aynı rakamları görür.`),
       hareketTablosu(b, hareketler),
     );
   }

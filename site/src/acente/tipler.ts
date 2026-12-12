@@ -22,7 +22,11 @@ export type Kisi = {
   mekke: Konaklama;
   medine: Konaklama;
   sonAktif: Date | null;
+  /** Kendi hesabıyla katılan kişi konum paylaşımına izin vermediyse false. */
+  konumIzni: boolean;
 };
+
+export type Konum = { lat: number; lng: number; zaman: Date; dogruluk: number | null };
 
 export type Sefer = { id: string; ad: string; yer: Sehir; not: string; baslangic: Date | null; bitis: Date | null };
 export type Otel = { id: string; ad: string; sehir: Sehir; adres: string; telefon: string; kapasite: number; seferId: string; lat: number | null; lng: number | null };
@@ -36,7 +40,8 @@ export type Talep = { uid: string; ad: string; eposta: string; telefon: string; 
 export type Atama = { id: string; seferId: string; rehberUid: string };
 export type KatilimKodu = { kod: string; not: string; bitis: Date | null };
 /** KASVİA'nın acenteye ücreti (yönetim > Acenteler > muhasebe). Tutarlar kuruş. */
-export type Ucret = { donem: 'aylik' | 'yillik' | 'kisi_basi'; tutar: number };
+export type { AcenteUcreti as Ucret } from '../lib/acente-ucret';
+import type { AcenteUcreti as Ucret } from '../lib/acente-ucret';
 export type AcenteHareket = { id: string; tur: 'acente_borcu' | 'acente_tahsilati'; tutar: number; tarih: string; aciklama: string };
 
 /** Acentenin tüm canlı verisi; herhangi bir koleksiyon değişince yeniden yayınlanır. */

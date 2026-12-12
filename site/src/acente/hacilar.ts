@@ -28,6 +28,10 @@ export function kisiFormu(b: Baglam, tur: 'misafir' | 'rehber', kisi?: Kisi) {
     misafir ? el('section', { class: 'yn-form-bolum' }, el('header', {}, el('h4', {}, 'Konaklama ve rehber'), el('p', {}, 'Otel ve oda, uygulamada hacının "Otelim" ekranında görünür.')),
       mekke.dugum, medine.dugum, el('div', { class: 'yn-form-izgara' }, el('div', { class: 'yn-izgara-tam' }, alan('Rehber (kişi bazlı)', rehber, 'Seferin rehberi hacıyı zaten görür; burası yalnız ayrıca bir rehbere bağlamak için.')))) : null,
   );
+  if (kisi && !kisi.bireysel) {
+    form.prepend(el('div', { class: 'yn-giris-ozet' }, el('span', {}, 'Uygulama girişi: Kullanıcı ID ', el('strong', {}, kisi.loginId || '—')),
+      dugme('Şifreyi sıfırla', () => { (form.closest('.yn-pencere')?.querySelector('.yn-pencere-bas button') as HTMLButtonElement | null)?.click(); void yeniSifre(b, kisi); }, 'sade', 'anahtar')));
+  }
   form.onsubmit = (e) => e.preventDefault();
   const baslik = kisi ? `${kisi.ad} · düzenle` : misafir ? 'Hacı ekle' : 'Rehber ekle';
   pencere(baslik, form, [{ metin: 'Vazgeç' }, {
@@ -47,6 +51,23 @@ export function kisiFormu(b: Baglam, tur: 'misafir' | 'rehber', kisi?: Kisi) {
       }
     },
   }], true);
+}
+
+/** Şifre saklanmaz; unutulan şifre yerine yeni giriş bilgisi verilir (yeni Kullanıcı ID + şifre). */
+export async function yeniSifre(b: Baglam, k: Kisi) {
+  if (k.bireysel) {
+    hataGoster(new Error(`${k.ad} uygulamaya kendi Google/Apple hesabıyla giriyor; şifresi yoktur. Girişte sorun yaşıyorsa kendi hesabının şifre sıfırlamasını kullanmalı.`));
+    return;
+  }
+  const rol = k.tur === 'rehber' ? 'Rehber' : 'Hacı';
+  if (!(await onayla(`${k.ad} için yeni giriş bilgisi oluşturulacak. Şifreler saklanmadığı için eski şifre gösterilemez; `
+    + `kişi yeni Kullanıcı ID ve şifreyle girer, eski giriş (ID ${k.loginId || '—'}) kapanır. Otel, oda ve rehber atamaları korunur.`, 'Yeni giriş bilgisi ver'))) return;
+  try {
+    const bilgi = await b.veri.yeniGiris(k);
+    girisKarti(b, k.ad, rol, bilgi);
+  } catch (e) {
+    hataGoster(e);
+  }
 }
 
 export async function kisiSil(b: Baglam, k: Kisi) {

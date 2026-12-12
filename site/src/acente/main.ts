@@ -4,6 +4,7 @@ import { kabukKur, panelBaslat, type Bolum, type OrtakMarka } from '../panel-ort
 import { panelAdresi, type OturumKisi } from '../panel-ortak/oturum';
 import type { AcenteVeri } from './veri';
 import { genel, katilim, type BolumId } from './genel';
+import { konumlar } from './konumlar';
 import { hacilar } from './hacilar';
 import { konaklama } from './konaklama';
 import { odeme } from './odeme';
@@ -48,6 +49,7 @@ const BOLUMLER: Bolum<BolumId, Baglam>[] = [
   { id: 'konaklama', ad: 'Oteller ve odalar', ikon: 'yatak', grup: 'Kafile', ciz: (k, b) => konaklama(k, b) },
   { id: 'seferler', ad: 'Seferler', ikon: 'bayrak', grup: 'Kafile', ciz: (k, b) => seferler(k, b) },
   { id: 'program', ad: 'Program', ikon: 'takvim', grup: 'Kafile', ciz: (k, b) => program(k, b) },
+  { id: 'konumlar', ad: 'Konumlar', ikon: 'konum', grup: 'Kafile', ciz: (k, b) => konumlar(k, b) },
   { id: 'rehberler', ad: 'Rehberler', ikon: 'rehber', grup: 'Ekip', ciz: (k, b) => rehberler(k, b) },
   { id: 'katilim', ad: 'Katılım', ikon: 'katil', grup: 'Ekip', ciz: (k, b) => katilim(k, b) },
   { id: 'odeme', ad: 'KASVİA ödemeleri', ikon: 'para', grup: 'Hesap', ciz: (k, b) => odeme(k, b) },

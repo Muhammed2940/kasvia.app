@@ -2,7 +2,8 @@
 // Kurallar (uygulama deposu firestore.rules) acente adminine yalnız where('agency_id', '==', <acentem>) içeren liste
 // sorgularını açar; yazmalarda agency_id daima kendi acentesi. Rehber şeması: uygulama deposu tool/REHBER_SEMA.md.
 // Katılım kodu/talebi uygulamadaki acente_katilim_service.dart ile aynı. Plan: docs/PANEL_PLAN.md
-import { forceWebSockets, getDatabase, ref, remove, set } from 'firebase/database';
+import { ucretOku } from '../lib/acente-ucret';
+import { forceWebSockets, getDatabase, onValue, ref, remove, set } from 'firebase/database';
 import {
   addDoc, collection, deleteDoc, deleteField, doc, getCountFromServer, getDoc, getDocs, onSnapshot, query,
   runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch, type DocumentData, type Firestore,
@@ -11,7 +12,7 @@ import { RTDB_URL } from '../config';
 import { guvenliSayi, idHesabiAc } from '../panel-ortak/hesap';
 import { cikisYap, firebaseKur, girisYap, oturumDinle, type BeklenenAcente, type GirisHatasi, type OturumKisi } from '../panel-ortak/oturum';
 import type {
-  AcenteHareket, Atama, Durum, EtkinlikGirdisi, GirisBilgisi, KatilimKodu, Kisi, KisiGirdisi, Konaklama, OdaGirdisi, OtelGirdisi,
+  AcenteHareket, Atama, Konum, Durum, EtkinlikGirdisi, GirisBilgisi, KatilimKodu, Kisi, KisiGirdisi, Konaklama, OdaGirdisi, OtelGirdisi,
   SeferGirdisi, Sehir,
 } from './tipler';
 
@@ -28,6 +29,10 @@ export interface AcenteVeri {
   kisiEkle(tur: 'misafir' | 'rehber', g: KisiGirdisi): Promise<GirisBilgisi>;
   kisiGuncelle(k: Kisi, g: KisiGirdisi): Promise<void>;
   kisiSil(k: Kisi): Promise<void>;
+  /** Yeni giriş bilgisi (sunucu yokken: aynı bilgilerle yeni hesap, eski kaldırılır; atamalar taşınır). */
+  yeniGiris(k: Kisi): Promise<GirisBilgisi>;
+  /** RTDB locations/{acente}: uid → son konum. */
+  konumlariDinle(cb: (m: Map<string, Konum>) => void, hata: (e: Error) => void): () => void;
   seferKaydet(g: SeferGirdisi, id?: string): Promise<string>;
   seferSil(id: string): Promise<void>;
   otelKaydet(g: OtelGirdisi, id?: string): Promise<string>;
@@ -60,6 +65,7 @@ function kisiOku(id: string, d: DocumentData): Kisi {
     id, ad: str(d.user_name), tur: str(d.user_type), loginId: str(d.login_id), telefon: str(d.user_tel), tc: str(d.user_tc),
     cinsiyet: str(d.cinsiyet), dogum: str(d.dogum_tarihi), bireysel: d.account_kind === 'bireysel', rehberUid: str(d.rehber_uid),
     mekke: konak(d, 'mekke'), medine: konak(d, 'medine'), sonAktif: tarih(d.last_active_at) ?? tarih(d.updated_at),
+    konumIzni: d.account_kind !== 'bireysel' || d.location_consent === true,
   };
 }
 
@@ -180,7 +186,7 @@ export class FirebaseAcenteVeri implements AcenteVeri {
       // KASVİA'ya ödenecek: ücret ve tahsilatlar (yönetimdeki acente muhasebesiyle aynı belgeler).
       onSnapshot(doc(this.db, 'acente_ucretleri', A), (s) => {
         const x = s.data();
-        d.ucret = x ? { donem: x.donem === 'yillik' || x.donem === 'kisi_basi' ? x.donem : 'aylik', tutar: sayi(x.tutar) } : null;
+        d.ucret = ucretOku(x);
         tamam('ucret');
       }, () => {
         d.ucret = undefined;
@@ -198,10 +204,15 @@ export class FirebaseAcenteVeri implements AcenteVeri {
 
   // ------------------------------------------------------------------ kişiler (hacı, rehber)
   async kisiEkle(tur: 'misafir' | 'rehber', g: KisiGirdisi): Promise<GirisBilgisi> {
+    const { loginId, sifre } = await this.hesapAc(tur, g);
+    return { loginId, sifre };
+  }
+
+  private async hesapAc(tur: 'misafir' | 'rehber', g: KisiGirdisi, yerine?: string): Promise<GirisBilgisi & { uid: string }> {
     const A = this.acenteId;
     if (g.tc) {
       const ayni = await getDocs(query(collection(this.db, 'users'), where('agency_id', '==', A), where('user_tc', '==', g.tc)));
-      if (!ayni.empty) throw new Error('Bu T.C. kimlik numarasıyla acentenizde kayıtlı bir kişi var.');
+      if (ayni.docs.some((x) => x.id !== yerine)) throw new Error('Bu T.C. kimlik numarasıyla acentenizde kayıtlı bir kişi var.');
     }
     if (!this.acenteAd) await this.acente().catch(() => null);
     const hesap = await idHesabiAc(this.db, tur === 'misafir' ? 8 : 10);
@@ -224,7 +235,7 @@ export class FirebaseAcenteVeri implements AcenteVeri {
         const yeni = { ...g, id: hesap.uid, tur, bireysel: false } as unknown as Kisi;
         await this.rehberYetkisiEsitle([g.rehberUid, ...this.seferRehberleri(g)], this.sonDurum ? { ...this.sonDurum, kisiler: [...this.sonDurum.kisiler, yeni] } : null);
       }
-      return { loginId: hesap.loginId, sifre: hesap.sifre };
+      return { uid: hesap.uid, loginId: hesap.loginId, sifre: hesap.sifre };
     } finally {
       await hesap.kapat();
     }
@@ -270,6 +281,37 @@ export class FirebaseAcenteVeri implements AcenteVeri {
         await remove(ref(this.rtdb(), `guide_assignments/${R}/${k.id}`)).catch(() => {});
       }
     }
+  }
+
+  async yeniGiris(k: Kisi): Promise<GirisBilgisi> {
+    if (k.bireysel) throw new Error('Bu kişi uygulamaya kendi Google/Apple hesabıyla giriyor; şifresi yoktur.');
+    if (k.tur !== 'misafir' && k.tur !== 'rehber') throw new Error('Bu hesabın şifresi buradan yenilenemez.');
+    const d = this.sonDurum;
+    const seferler = d?.atamalar.filter((a) => a.rehberUid === k.id).map((a) => a.seferId) ?? [];
+    const bagliHacilar = d?.kisiler.filter((x) => x.rehberUid === k.id).map((x) => x.id) ?? [];
+    const g: KisiGirdisi = { ad: k.ad, telefon: k.telefon, tc: k.tc, cinsiyet: k.cinsiyet, dogum: k.dogum, rehberUid: k.rehberUid, mekke: k.mekke, medine: k.medine };
+    const yeni = await this.hesapAc(k.tur, g, k.id);
+    // Rehber: sefer atamaları yeni hesaba; eski hesap silinince kişi bazlı bağlar yeni hesaba bağlanır.
+    for (const s of seferler) await this.rehberAta(s, yeni.uid, true).catch(() => {});
+    await this.kisiSil(k);
+    for (const h of bagliHacilar) {
+      await updateDoc(doc(this.db, 'users', h), { rehber_uid: yeni.uid, updated_at: serverTimestamp() }).catch(() => {});
+      await set(ref(this.rtdb(), `guide_assignments/${yeni.uid}/${h}`), true).catch(() => {});
+    }
+    return { loginId: yeni.loginId, sifre: yeni.sifre };
+  }
+
+  konumlariDinle(cb: (m: Map<string, Konum>) => void, hata: (e: Error) => void) {
+    return onValue(ref(this.rtdb(), `locations/${this.acenteId}`), (s) => {
+      const m = new Map<string, Konum>();
+      const simdi = Date.now();
+      for (const [uid, v] of Object.entries((s.val() ?? {}) as Record<string, { latitude?: number; longitude?: number; timestamp?: number; accuracy?: number }>)) {
+        const { latitude: lat, longitude: lng, timestamp: t, accuracy } = v ?? {};
+        if (typeof lat !== 'number' || typeof lng !== 'number' || Math.abs(lat) > 90 || Math.abs(lng) > 180 || typeof t !== 'number' || t <= 0 || t > simdi + 300000) continue;
+        m.set(uid, { lat, lng, zaman: new Date(t), dogruluk: typeof accuracy === 'number' && accuracy >= 0 ? accuracy : null });
+      }
+      cb(m);
+    }, hata);
   }
 
   private seferRehberleri(k: Pick<Kisi, 'mekke' | 'medine'>) {

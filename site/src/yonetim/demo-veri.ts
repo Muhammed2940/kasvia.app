@@ -41,7 +41,20 @@ const yay = () => dinleyici?.([...leads].map((l) => ({ ...l })));
 const bekle = <T>(v: T, ms = 300) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
 export class DemoVeri {
-  muhasebe = new Proxy({}, { get: () => () => () => {} }) as Veri['muhasebe'];
+  muhasebe = (() => {
+    let ucret: unknown = { donem: 'aylik', tutar: 500000, kisiBasi: 25000, baslangic: '2026-11-01', not: 'Ödeme her ayın 5\'inde havale ile.' };
+    const dinleyen = new Set<(u: unknown) => void>();
+    const ozel: Record<string, unknown> = {
+      sozlesmeDinle: (_a: string, oku: (u: unknown) => void) => { dinleyen.add(oku); setTimeout(() => oku(ucret), 100); return () => dinleyen.delete(oku); },
+      sozlesmeKaydet: async (_a: string, u: unknown) => { ucret = u; dinleyen.forEach((f) => f(ucret)); },
+      hareketleriDinle: (oku: (h: unknown[]) => void) => { setTimeout(() => oku([
+        { id: 'h1', tur: 'acente_borcu', kategori: 'diger', acenteId: 'a1', aciklama: '2026-11 aylık paket ücreti', tutar: 500000, tarih: '2026-11-01', odenen: 0, ekleyenAd: 'Demo' },
+        { id: 'h2', tur: 'acente_tahsilati', kategori: 'diger', acenteId: 'a1', aciklama: 'Havale', tutar: 400000, tarih: '2026-11-06', odenen: 0, ekleyenAd: 'Demo' },
+      ]), 100); return () => {}; },
+      haciSayisi: async () => 14,
+    };
+    return new Proxy({}, { get: (_t, k: string) => ozel[k] ?? (() => () => {}) }) as Veri['muhasebe'];
+  })();
   uygulama = demoUygulama();
   oturum(cb: (k: Kullanici | null) => void) {
     setTimeout(() => cb(ben), 50);

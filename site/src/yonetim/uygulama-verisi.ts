@@ -381,5 +381,8 @@ export class UygulamaVerisi {
         || metin(guncel.agency_id) !== kisi.agencyId) throw new Error('Kişi kaydı değişti. Güncel kayıttan tekrar deneyin.');
       islem.delete(profil);
     });
+    // Profil silindikten sonra (kural: kullanıcı belgesi yokken) giriş ID kaydı ve rehber atamaları da silinir.
+    if (kisi.loginId) await deleteDoc(doc(this.db, 'login_ids', kisi.loginId)).catch(() => {});
+    if (kisi.rol === 'rehber') await remove(ref(getDatabase(this.app, RTDB_URL), `guide_assignments/${kisi.id}`)).catch(() => {});
   }
 }

@@ -965,3 +965,51 @@ td .yn-iskelet { padding: 4px 0; }
   .yn-form-izgara.yn-uclu { grid-template-columns: 1fr; }
   .yn-oda-izgara { grid-template-columns: 1fr 1fr; }
 }
+
+/* Acente paneli: konumlar, giriş özeti */
+.yn-giris-ozet { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: #F3F8F4; border: 1px solid #DAF1DE; font-size: 14px; color: #163832; }
+.yn-konum-ozet { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+.yn-konum-etiket { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #DAF1DE; font-size: 13px; color: #4A5F55; }
+.yn-konum-etiket.yn-k-taze { background: #DAF1DE; color: #163832; font-weight: 600; }
+.yn-konum-izgara { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 16px; align-items: stretch; }
+.yn-konum-liste { background: #fff; border-radius: 16px; padding: 8px; max-height: 640px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.yn-konum-harita { min-height: 640px; border-radius: 16px; overflow: hidden; background: #E6EEE8; z-index: 0; }
+.yn-konum-satir { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; font: inherit; color: #0B2B26; }
+.yn-konum-satir:hover:not(:disabled), .yn-konum-satir.secili { background: #F3F8F4; }
+.yn-konum-satir:disabled { cursor: default; opacity: .62; }
+.yn-konum-ad { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.yn-konum-ad strong { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yn-konum-ad small { font-size: 12px; color: #5E7268; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yn-konum-zaman { font-size: 12px; color: #5E7268; white-space: nowrap; }
+.yn-konum-nokta { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #C9D3CD; }
+.yn-konum-nokta.yn-k-taze { background: #235347; box-shadow: 0 0 0 3px #DAF1DE; }
+.yn-konum-nokta.yn-k-eski { background: #9AA9A0; }
+.yn-konum-nokta.rehber.yn-k-taze, .yn-konum-nokta.rehber.yn-k-eski { background: #B8862B; }
+.yn-konum-popup { display: flex; flex-direction: column; gap: 3px; font: 13px/1.4 inherit; color: #163832; }
+.yn-konum-popup strong { font-size: 14px; }
+.yn-konum-popup-dugmeler { display: flex; gap: 12px; margin-top: 4px; }
+.yn-konum-popup-dugmeler a { color: #235347; font-weight: 600; }
+@media (max-width: 900px) {
+  .yn-konum-izgara { grid-template-columns: 1fr; }
+  .yn-konum-harita { min-height: 420px; order: -1; }
+  .yn-konum-liste { max-height: none; }
+}
+
+/* Yönetim: acente ücret formu */
+.yn-paket-secimler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.yn-paket-secim { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid #DAF1DE; border-radius: 12px; background: #fff; cursor: pointer; }
+.yn-paket-secim:has(input:checked) { border-color: #235347; background: #F3F8F4; box-shadow: 0 0 0 1px #235347 inset; }
+.yn-paket-secim input { margin-top: 3px; accent-color: #235347; }
+.yn-paket-secim span { display: flex; flex-direction: column; }
+.yn-paket-secim strong { font-size: 14px; color: #0B2B26; }
+.yn-paket-secim small { font-size: 12px; color: #5E7268; }
+.yn-alan-baslik { display: block; font-size: 14px; color: #0B2B26; }
+.yn-ucret-onizleme { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; background: #DAF1DE; color: #163832; font-size: 13px; }
+.yn-ucret-onizleme strong { font-size: 15px; }
+.yn-ucret-ozet { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: #F3F8F4; margin-bottom: 12px; }
+.yn-ucret-ozet > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.yn-ucret-ozet strong { font-size: 16px; color: #0B2B26; }
+.yn-ucret-ozet small { font-size: 12.5px; color: #5E7268; }
+@media (max-width: 640px) { .yn-paket-secimler { grid-template-columns: 1fr; } }
+.yn input[type="date"] { font: inherit; padding: 10px 12px; border: 1px solid #D5E3DA; border-radius: 12px; background: #fff; color: #0B2B26; width: 100%; min-height: 42px; }
+.yn input[type="date"]:focus { outline: none; border-color: #235347; box-shadow: 0 0 0 3px #DAF1DE; }

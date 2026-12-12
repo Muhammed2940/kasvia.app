@@ -1,3 +1,4 @@
+import { ucretOku, type AcenteUcreti } from '../lib/acente-ucret';
 import {
   addDoc, collection, deleteDoc, doc, getCountFromServer, onSnapshot, query, runTransaction,
   serverTimestamp, setDoc, where, type DocumentData, type Firestore,
@@ -6,8 +7,7 @@ import type { Kullanici } from './tipler';
 
 export type HareketTuru = 'gelir' | 'gider' | 'borc' | 'acente_borcu' | 'acente_tahsilati';
 export type GiderTuru = 'diger' | 'vergi' | 'calisan';
-export type Donem = 'aylik' | 'yillik' | 'kisi_basi';
-export type Sozlesme = { donem: Donem; tutar: number };
+export type Sozlesme = AcenteUcreti;
 export type HareketGirdisi = {
   tur: HareketTuru;
   kategori: GiderTuru;
@@ -37,12 +37,18 @@ export class MuhasebeVerisi {
   sozlesmeDinle(acenteId: string, oku: (s: Sozlesme | null) => void, hata: (e: Error) => void) {
     return onSnapshot(doc(this.db, 'acente_ucretleri', acenteId), (b) => {
       const v = b.data();
-      oku(v ? { donem: v.donem === 'yillik' || v.donem === 'kisi_basi' ? v.donem : 'aylik', tutar: v.tutar } : null);
+      oku(ucretOku(v));
     }, hata);
   }
 
   async sozlesmeKaydet(acenteId: string, s: Sozlesme) {
-    await setDoc(doc(this.db, 'acente_ucretleri', acenteId), { ...s, duzenleyen_uid: this.oturum().uid, zaman: serverTimestamp() });
+    await setDoc(doc(this.db, 'acente_ucretleri', acenteId), {
+      donem: s.donem, tutar: s.donem === 'yok' ? 0 : s.tutar, kisi_basi: s.kisiBasi, baslangic: s.baslangic, not: s.not,
+      duzenleyen_uid: this.oturum().uid, zaman: serverTimestamp(),
+    }).catch((e) => {
+      if (String(e?.code ?? e).includes('permission')) throw new Error('Yeni ücret alanları için Firestore kuralı henüz açılmadı (bekleniyor).');
+      throw e;
+    });
   }
 
   hareketleriDinle(oku: (h: Hareket[]) => void, hata: (e: Error) => void, acenteId?: string) {
@@ -67,13 +73,14 @@ export class MuhasebeVerisi {
     const sozlesme = doc(this.db, 'acente_ucretleri', acenteId);
     await runTransaction(this.db, async (islem) => {
       const ucret = (await islem.get(sozlesme)).data();
-      if (!ucret) throw new Error('Önce aylık veya yıllık acente ücretini kaydedin.');
-      const donem = ucret.donem === 'yillik' ? tarih.slice(0, 4) : tarih.slice(0, 7);
+      const u = ucretOku(ucret);
+      if (!u || u.donem === 'yok' || !u.tutar) throw new Error('Önce aylık ya da yıllık paket ücretini kaydedin.');
+      const donem = u.donem === 'yillik' ? tarih.slice(0, 4) : tarih.slice(0, 7);
       const hareket = doc(this.db, 'muhasebe_hareketleri', `acente_${acenteId}_${donem}`);
       if ((await islem.get(hareket)).exists()) throw new Error('Bu dönemin borcu daha önce kaydedilmiş.');
       islem.set(hareket, this.kayit({
         tur: 'acente_borcu', kategori: 'diger', acenteId,
-        aciklama: `${donem} ${ucret.donem === 'yillik' ? 'yıllık' : 'aylık'} acente ücreti`, tutar: ucret.tutar, tarih,
+        aciklama: `${donem} ${u.donem === 'yillik' ? 'yıllık' : 'aylık'} paket ücreti`, tutar: u.tutar, tarih,
       }));
     });
   }

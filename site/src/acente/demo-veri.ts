@@ -1,6 +1,6 @@
 // Yalnız `npm run dev`: /acente-paneli/?demo girişsiz, uydurma veriyle açar. Firestore'a dokunmaz; değişiklikler bellekte.
 import type { GirisHatasi, OturumKisi } from '../panel-ortak/oturum';
-import type { Durum, Kisi, KisiGirdisi } from './tipler';
+import type { Durum, Kisi, KisiGirdisi, Konum } from './tipler';
 import type { AcenteBilgi, AcenteVeri } from './veri';
 
 const bekle = <T>(v: T, ms = 250) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -29,9 +29,9 @@ function baslangic(): Durum {
     id: `k${i}`, ad, tur: 'misafir', loginId: String(4100000 + i * 731), telefon: `0532 100 ${10 + i} ${20 + i}`, tc: '', cinsiyet: i % 2 ? 'Kadın' : 'Erkek', dogum: '',
     bireysel: i === 13, rehberUid: '',
     mekke: i < 10 ? { sefer: 's1', otel: 'o1', oda: i < 8 ? `r${(i % 2) + (i >= 4 ? 2 : 0)}` : '' } : bosK(),
-    medine: i < 6 ? { sefer: 's2', otel: 'o2', oda: 'm0' } : bosK(), sonAktif: null,
+    medine: i < 6 ? { sefer: 's2', otel: 'o2', oda: 'm0' } : bosK(), sonAktif: null, konumIzni: i !== 13,
   }));
-  const rehber = (id: string, ad: string, loginId: string): Kisi => ({ id, ad, tur: 'rehber', loginId, telefon: '', tc: '', cinsiyet: 'Erkek', dogum: '', bireysel: false, rehberUid: '', mekke: bosK(), medine: bosK(), sonAktif: null });
+  const rehber = (id: string, ad: string, loginId: string): Kisi => ({ id, ad, tur: 'rehber', loginId, telefon: '', tc: '', cinsiyet: 'Erkek', dogum: '', bireysel: false, rehberUid: '', mekke: bosK(), medine: bosK(), sonAktif: null, konumIzni: true });
   kisiler.push(rehber('g1', 'Ömer Faruk Aydın', '7070701'), rehber('g2', 'Hasan Demir', '7070702'));
   return {
     kisiler, seferler, oteller, odalar,
@@ -43,7 +43,7 @@ function baslangic(): Durum {
     talepler: [{ uid: 't1', ad: 'Kübra Erdoğan', eposta: 'kubra@example.com', telefon: '0533 000 00 00', cinsiyet: 'Kadın', zaman: new Date(Date.now() - 3600_000), kod: 'K7P2QX' }],
     atamalar: [{ id: 's1_g1', seferId: 's1', rehberUid: 'g1' }],
     kodlar: [{ kod: 'K7P2QX', not: 'Şubat kafilesi', bitis: gun(2) }],
-    ucret: { donem: 'kisi_basi', tutar: 25000 },
+    ucret: { donem: 'aylik', tutar: 500000, kisiBasi: 25000, baslangic: '2026-11-01', not: '' },
     hareketler: [{ id: 'h1', tur: 'acente_tahsilati', tutar: 150000, tarih: gun(-3).toISOString().slice(0, 10), aciklama: 'Havale' }],
     hatalar: [], yuklendi: true,
   };
@@ -75,13 +75,31 @@ export class DemoAcenteVeri implements AcenteVeri {
   }
   async kisiEkle(tur: 'misafir' | 'rehber', g: KisiGirdisi) {
     const loginId = String(5000000 + ++sayac);
-    this.d.kisiler = [...this.d.kisiler, { id: yeniId('k'), tur, loginId, bireysel: false, sonAktif: null, ...g }];
+    this.d.kisiler = [...this.d.kisiler, { id: yeniId('k'), tur, loginId, bireysel: false, sonAktif: null, konumIzni: true, ...g }];
     this.yay();
     return bekle({ loginId, sifre: `Dm${sayac}xQ7k` });
   }
   async kisiGuncelle(k: Kisi, g: KisiGirdisi) {
     this.d.kisiler = this.d.kisiler.map((x) => (x.id === k.id ? { ...x, ...g } : x));
     this.yay();
+  }
+  async yeniGiris(k: Kisi) {
+    if (k.bireysel) throw new Error('Bu kişi uygulamaya kendi Google/Apple hesabıyla giriyor; şifresi yoktur.');
+    const loginId = String(5000000 + ++sayac);
+    this.d.kisiler = this.d.kisiler.map((x) => (x.id === k.id ? { ...x, loginId } : x));
+    this.yay();
+    return bekle({ loginId, sifre: `Dm${sayac}yN4p` });
+  }
+  konumlariDinle(cb: (m: Map<string, Konum>) => void) {
+    // Kâbe çevresinde örnek konumlar; biri eski (2 saat), biri hiç yok.
+    const m = new Map<string, Konum>();
+    this.d.kisiler.forEach((k, i) => {
+      if (i === 11 || i === 13) return;
+      const once = i === 9 ? 2 * 3600e3 : (i % 5) * 60e3;
+      m.set(k.id, { lat: 21.4225 + Math.sin(i * 1.7) * 0.004, lng: 39.8262 + Math.cos(i * 1.3) * 0.005, zaman: new Date(Date.now() - once), dogruluk: 12 + i });
+    });
+    queueMicrotask(() => cb(m));
+    return () => {};
   }
   async kisiSil(k: Kisi) {
     this.d.kisiler = this.d.kisiler.filter((x) => x.id !== k.id);
