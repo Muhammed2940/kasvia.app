@@ -54,7 +54,9 @@ function markaAlani(ortak?: OrtakMarka | null) {
   const kasvia = el(
     'div',
     { class: 'gr-logo-kart gr-kasvia' },
-    el('img', { src: kokYol('img/kasvia-logo.webp'), alt: 'KASVİA Hac & Umre', width: '511', height: '640' }),
+    // Yalnız ikon (özgün çözünürlük, kayıpsız); marka adı HTML metni → her boyutta keskin.
+    el('img', { src: kokYol('img/kasvia-ikon.png'), alt: '', width: '446', height: '506' }),
+    el('div', { class: 'gr-kasvia-ad' }, el('strong', {}, 'KASVİA'), el('span', {}, 'Hac & Umre')),
   );
   if (!ortak?.ad) return el('div', { class: 'gr-markalar gr-tek' }, kasvia);
   const src = logoSrc(ortak.logo);

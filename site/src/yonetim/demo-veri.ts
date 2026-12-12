@@ -41,8 +41,8 @@ const yay = () => dinleyici?.([...leads].map((l) => ({ ...l })));
 const bekle = <T>(v: T, ms = 300) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
 export class DemoVeri {
-  muhasebe = {} as Veri['muhasebe'];
-  uygulama = {} as Veri['uygulama'];
+  muhasebe = new Proxy({}, { get: () => () => () => {} }) as Veri['muhasebe'];
+  uygulama = demoUygulama();
   oturum(cb: (k: Kullanici | null) => void) {
     setTimeout(() => cb(ben), 50);
   }
@@ -112,4 +112,34 @@ export class DemoVeri {
   async hakEdisler() {
     return bekle([]);
   }
+}
+
+/** Acenteler/kişiler bölümünün demo verisi (yalnız tasarım denetimi; yazma işlemleri bellekte). */
+function demoUygulama(): Veri['uygulama'] {
+  type U = Veri['uygulama'];
+  type Ac = Parameters<Parameters<U['acenteleriDinle']>[0]>[0][number];
+  type Ki = Parameters<Parameters<U['kisileriDinle']>[0]>[0][number];
+  const logo = '';
+  const acenteler: Ac[] = [
+    { id: 'demo_agency_hekzapot', demo: true, name: 'Hekzapot Turizm', phone: '0332 555 12 12', email: 'bilgi@hekzapot.example', address: 'Selçuklu / Konya', description: 'Ramazan ve sömestr umre kafileleri.', is_active: true, logo_base64: logo, giris_slug: 'hekzapot' },
+    { id: 'ag2', demo: false, name: 'Safa Seyahat', phone: '0212 444 00 00', email: '', address: 'Fatih / İstanbul', description: '', is_active: true, logo_base64: '', giris_slug: '' },
+    { id: 'ag3', demo: false, name: 'Mavi Kubbe Turizm', phone: '', email: 'iletisim@mavikubbe.example', address: '', description: '', is_active: false, logo_base64: '', giris_slug: 'mavi-kubbe' },
+  ] as Ac[];
+  const kisiler: Ki[] = [
+    { id: 'k1', ad: 'Ahmet Yılmaz', rol: 'acente_admin', agencyId: 'demo_agency_hekzapot', loginId: '4821937', bireysel: false, demo: true, devreDisi: false, tasinabilir: true },
+    { id: 'k2', ad: 'Zeynep Kara', rol: 'acente_admin', agencyId: 'demo_agency_hekzapot', loginId: '5390214', bireysel: false, demo: true, devreDisi: false, tasinabilir: true },
+    { id: 'k3', ad: 'Ömer Faruk Aydın', rol: 'rehber', agencyId: 'demo_agency_hekzapot', loginId: '7070701', bireysel: false, demo: true, devreDisi: false, tasinabilir: false },
+    { id: 'k4', ad: 'Fatma Şahin', rol: 'misafir', agencyId: 'demo_agency_hekzapot', loginId: '6120458', bireysel: false, demo: true, devreDisi: false, tasinabilir: true },
+  ] as Ki[];
+  const yeniSifre = () => Math.random().toString(36).slice(2, 8) + 'Xk7';
+  return new Proxy({
+    acenteleriDinle: (cb: (a: Ac[]) => void) => (setTimeout(() => cb(acenteler), 200), () => {}),
+    kisileriDinle: (cb: (k: Ki[]) => void, _h: unknown, id?: string) => (setTimeout(() => cb(kisiler.filter((k) => !id || k.agencyId === id)), 200), () => {}),
+    konumuDinle: (_k: unknown, cb: (x: null) => void) => (cb(null), () => {}),
+    acenteKaydet: async () => bekle(undefined),
+    kisiEkle: async () => bekle({ loginId: '8364102', sifre: yeniSifre() }),
+    girisBilgisiYenile: async () => bekle({ loginId: '9102745', sifre: yeniSifre(), yeniHesap: true }),
+  } as Record<string, unknown>, {
+    get: (h, k) => (k in h ? h[k as string] : async () => undefined),
+  }) as unknown as U;
 }

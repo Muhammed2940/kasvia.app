@@ -61,6 +61,8 @@ const IKON: Record<string, string> = {
   ileri: 'M9 6l6 6-6 6',
   geri: 'M15 6l-6 6 6 6',
   mesaj: 'M4 5h16v11H9l-5 4z',
+  kopya: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  anahtar: 'M14 10a4 4 0 1 0-3.5 4L9 15.5V18H6.5V20.5H4V18l6-6M15 7h.01',
   uyari: 'M12 4 2 20h20zM12 10v4M12 17v.01',
   sirala: 'M8 5v14m-3-3 3 3 3-3M16 19V5m-3 3 3-3 3 3',
 };
@@ -354,3 +356,24 @@ export async function logoKucult(dosya: File, max = 256): Promise<string> {
 }
 /** Öneksiz PNG base64 → img src (yalnız base64 karakterleri kabul edilir). */
 export const logoSrc = (b64: string) => (/^[A-Za-z0-9+/=]{20,}$/.test(b64) ? `data:image/png;base64,${b64}` : '');
+
+/** Panoya kopyalar ve kısa bildirim gösterir. */
+export async function kopyala(metin: string, ne = 'Kopyalandı') {
+  try {
+    await navigator.clipboard.writeText(metin);
+    bildir(ne);
+  } catch {
+    hataGoster(new Error('Panoya kopyalanamadı; metni seçip elle kopyalayın.'));
+  }
+}
+/** Değer + kopyala düğmesi (kimlik, bağlantı, şifre için). */
+export function kopyaSatiri(etiket: string, deger: string, gizli = false) {
+  const kod = el('code', { class: `yn-kopya-deger${gizli ? ' yn-gizli-deger' : ''}` }, deger);
+  return el(
+    'div',
+    { class: 'yn-kopya-satir' },
+    el('span', { class: 'yn-kopya-etiket' }, etiket),
+    kod,
+    el('button', { type: 'button', class: 'yn-ikon-dugme yn-kucuk', 'aria-label': `${etiket} kopyala`, title: 'Kopyala', onclick: () => kopyala(deger, `${etiket} kopyalandı`) }, ikon('kopya', 16)),
+  );
+}

@@ -5,7 +5,7 @@ import {
   addDoc, collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, limit, onSnapshot, query,
   runTransaction, serverTimestamp, setDoc, updateDoc, where, Timestamp, type Firestore, type FirestoreError,
 } from 'firebase/firestore';
-import { FIREBASE_WEB, RTDB_URL } from '../config';
+import { API_HAZIR, API_URL, FIREBASE_WEB, RTDB_URL } from '../config';
 import type { Rol } from './tipler';
 import { slugHatasi } from '../lib/acente-giris';
 
@@ -244,11 +244,12 @@ export class UygulamaVerisi {
     return ref(getDatabase(this.app, RTDB_URL), `roles/${uid}`);
   }
 
-  async kisiEkle(ad: string, tc: string, telefon: string, rol: string, agencyId: string) {
+  /** `yerine`: giriş bilgisi yenilenirken değiştirilen eski hesap (aynı T.C. onda kayıtlı olabilir). */
+  async kisiEkle(ad: string, tc: string, telefon: string, rol: string, agencyId: string, yerine?: string) {
     if (!acenteRolleri.includes(rol)) throw new Error('Geçerli bir hesap türü seçin.');
     const acente = await this.aktifAcente(agencyId);
     const ayniTc = await getDocsFromServer(query(collection(this.db, 'users'), where('user_tc', '==', tc)));
-    if (!ayniTc.empty) throw new Error('Bu T.C. kimlik numarasıyla kayıtlı bir profil var.');
+    if (ayniTc.docs.some((d) => d.id !== yerine)) throw new Error('Bu T.C. kimlik numarasıyla kayıtlı bir profil var.');
 
     const ikincil = initializeApp(FIREBASE_WEB, `yonetim-kisi-${crypto.randomUUID()}`);
     const sifre = sifreUret();
@@ -340,6 +341,33 @@ export class UygulamaVerisi {
         throw new Error('Acente atandı. Konum erişimi güncellenemedi. Aynı acenteyi seçip tekrar kaydedin.', { cause: hata });
       }
     }
+  }
+
+  /**
+   * Acente yetkilisine yeni giriş bilgisi. PHP hizmeti (umre-api) hazırsa aynı Kullanıcı ID'ye yeni şifre
+   * (/v1/admin/reset-secret). Değilse tarayıcı başka hesabın şifresini değiştiremediği için: aynı ad/T.C./telefonla
+   * yeni hesap açılır, eski profil kaldırılır (eski ID ile giriş artık panele/uygulamaya açılmaz).
+   */
+  async girisBilgisiYenile(kisi: Kisi): Promise<{ loginId: string; sifre: string; yeniHesap: boolean }> {
+    if (kisi.rol !== 'acente_admin' || kisi.bireysel) throw new Error('Yalnız acente yetkilisi hesabının giriş bilgisi buradan yenilenir.');
+    if (API_HAZIR) {
+      const token = await getAuth(this.app).currentUser!.getIdToken();
+      const r = await fetch(`${API_URL}/v1/admin/reset-secret`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ uid: kisi.id }),
+      });
+      const j = (await r.json().catch(() => ({}))) as { login_id?: string; secret?: string; error?: { message?: string } };
+      if (!r.ok || !j.login_id || !j.secret) throw new Error(j.error?.message || 'Şifre sıfırlanamadı.');
+      return { loginId: j.login_id, sifre: j.secret, yeniHesap: false };
+    }
+    const eski = (await getDocFromServer(doc(this.db, 'users', kisi.id))).data();
+    if (!eski) throw new Error('Kişi kaydı bulunamadı.');
+    const tc = metin(eski.user_tc);
+    if (!/^[1-9][0-9]{10}$/.test(tc)) throw new Error('Bu hesabın T.C. kimlik numarası kayıtlı değil; yeni yetkili hesabı oluşturun.');
+    const yeni = await this.kisiEkle(metin(eski.user_name).trim() || kisi.ad, tc, metin(eski.user_tel), 'acente_admin', kisi.agencyId, kisi.id);
+    await this.kisiKaldir(kisi);
+    return { ...yeni, yeniHesap: true };
   }
 
   async kisiKaldir(kisi: Kisi) {
