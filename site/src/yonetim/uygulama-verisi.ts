@@ -45,6 +45,8 @@ export interface AcenteAlanlari {
   email: string;
   address: string;
   is_active: boolean;
+  /** Acente logosu, öneksiz PNG base64 (en çok 256 px). Acente paneli girişinde KASVİA'nın yanında. */
+  logo_base64: string;
 }
 
 export interface Acente extends AcenteAlanlari {
@@ -109,7 +111,7 @@ export class UygulamaVerisi {
       const x = d.data();
       return [{
         id: d.id, demo: x.demo_seed === true, name: metin(x.name), description: metin(x.description), address: metin(x.address),
-        phone: metin(x.phone), email: metin(x.email), is_active: x.is_active === true,
+        phone: metin(x.phone), email: metin(x.email), is_active: x.is_active === true, logo_base64: metin(x.logo_base64),
       }];
     }).sort((a, b) => a.name.localeCompare(b.name, 'tr'))), hata);
   }

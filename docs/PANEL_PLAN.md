@@ -28,6 +28,13 @@ istemciden doğrudan Firestore/RTDB'ye yapılıyor; web paneli bunları aynı al
 Google/Apple oturumları panele giremez (kurallar personel yetkisi vermez); yönetim panelindeki kontrol aynen kullanılır.
 Rol uyuşmazsa (ör. acente admini `/isletme/`'ye girerse) doğru panelin bağlantısı gösterilir.
 
+## Giriş ekranı (2026-12-12)
+Solda marka alanı (KASVİA logosu; acente panelinde yanında acentenin logosu), sağda giriş kartı. Ortak:
+`panel-ortak/kabuk.ts` `girisEkrani`, stil `panel.css` `.gr-*`. Acente logosu `agencies.logo_base64`
+(öneksiz PNG base64, en çok 256 px; yönetim > Acenteler formundan yüklenir). Giriş öncesi Firestore okunamadığı için
+acentenin adı ve logosu, o cihazda başarılı girişten sonra `localStorage['kasvia-acente-marka']`'da tutulur; ilk
+girişte yalnız KASVİA görünür. Logo herkese açık acente listesine (`acente_aktar.mjs`) girmez.
+
 ## Ortak kabuk (A0)
 `site/src/yonetim/` içindeki kabuk, `ui.ts`, `yonetim.css`, komut paleti ve Firebase başlatma `site/src/panel-ortak/`'a
 taşınır; yönetim, acente ve esnaf panelleri bunu paylaşır (her biri kendi bölüm listesi ve veri katmanıyla).

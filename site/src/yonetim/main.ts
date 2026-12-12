@@ -11,6 +11,7 @@ import { ROL_AD, yayinBekliyor, type Kullanici, type Veri } from './tipler';
 import { komutAc } from './komut';
 import { kabukKur, panelBaslat, type Bolum } from '../panel-ortak/kabuk';
 import { doldur, el, hataGoster, onceYaz } from '../panel-ortak/ui';
+import { panelAdresi } from '../panel-ortak/oturum';
 
 const BOLUMLER: Bolum<BolumId, Baglam>[] = [
   { id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: genel },
@@ -79,6 +80,12 @@ void panelBaslat<Veri, Kullanici>({
   kok,
   altYazi: ALT_YAZI,
   ipucu: 'Uygulamadaki personel hesabınızla girin (süper admin, yönetici, destek, muhasebe). Şifrenizi unuttuysanız süper admine başvurun.',
+  tanitim: {
+    etiket: 'Yönetim paneli',
+    baslik: ['Başvurular, site ve satışlar', 'tek merkezden.'],
+    maddeler: ['Acente, esnaf ve rehber başvuruları', 'Site içeriği, bakım ve yayın', 'Paketler, gelir ve muhasebe'],
+  },
+  digerPanel: { metin: 'Acente yetkilisi misiniz? Acente paneli', href: panelAdresi('acente') },
   veriKatmani,
   kabuk,
   // Personel site bakımdayken de siteyi görebilsin (components/BakimKontrol.astro).

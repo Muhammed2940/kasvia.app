@@ -1,6 +1,6 @@
 import { acenteMuhasebesi } from './muhasebe';
 import type { Baglam } from './baglam';
-import { alan, bildir, doldur, dugme, el, onayla, pencere } from '../panel-ortak/ui';
+import { alan, bildir, doldur, dugme, el, hataGoster, logoKucult, logoSrc, onayla, pencere } from '../panel-ortak/ui';
 import type { Acente, Kisi } from './uygulama-verisi';
 
 const bos = (mesaj: string) => el('p', { class: 'yn-bos', role: 'status' }, mesaj);
@@ -25,8 +25,33 @@ function acenteFormu(b: Baglam, acente?: Acente) {
   const adres = el('textarea', { maxlength: '500' }, acente?.address);
   const aciklama = el('textarea', { maxlength: '1200' }, acente?.description);
   const aktif = el('input', { type: 'checkbox', checked: acente?.is_active ?? true });
+  // Logo: tarayıcıda küçültülür, agencies.logo_base64'e yazılır (acente paneli girişinde gösterilir).
+  let logo = acente?.logo_base64 ?? '';
+  const onizleme = el('img', { class: 'yn-logo-onizleme', alt: 'Acente logosu önizlemesi' });
+  const logoDosya = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/svg+xml' });
+  const kaldir = el('button', { type: 'button', class: 'yn-bag' }, 'Logoyu kaldır');
+  const logoCiz = () => {
+    onizleme.src = logoSrc(logo);
+    onizleme.hidden = !logo;
+    kaldir.hidden = !logo;
+  };
+  logoDosya.onchange = async () => {
+    const f = logoDosya.files?.[0];
+    if (!f) return;
+    try {
+      logo = await logoKucult(f);
+      logoCiz();
+    } catch (e) {
+      hataGoster(e);
+    }
+    logoDosya.value = '';
+  };
+  kaldir.onclick = () => ((logo = ''), logoCiz());
+  logoCiz();
   const form = el('form', { class: 'yn-uygulama-form' }, alan('Acente adı', ad), alan('Telefon', telefon), alan('E-posta', eposta),
-    alan('Adres', adres), alan('Açıklama', aciklama), el('label', {}, aktif, ' Aktif'));
+    alan('Adres', adres), alan('Açıklama', aciklama),
+    alan('Logo (acente paneli girişinde görünür)', el('div', { class: 'yn-logo-yukle' }, onizleme, logoDosya, kaldir)),
+    el('label', {}, aktif, ' Aktif'));
   form.onsubmit = (e) => e.preventDefault();
   pencere(acente ? 'Acenteyi düzenle' : 'Acente ekle', form, [{
     metin: 'Kaydet', tur: 'ana', tik: async () => {
@@ -34,7 +59,7 @@ function acenteFormu(b: Baglam, acente?: Acente) {
       if (!form.reportValidity()) return false;
       await b.veri.uygulama.acenteKaydet({
         name: ad.value.trim(), phone: telefon.value.trim(), email: eposta.value.trim(),
-        address: adres.value.trim(), description: aciklama.value.trim(), is_active: aktif.checked,
+        address: adres.value.trim(), description: aciklama.value.trim(), is_active: aktif.checked, logo_base64: logo,
       }, acente?.id);
       bildir('Acente kaydedildi.');
     },

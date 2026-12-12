@@ -1,7 +1,7 @@
 // Acente paneli (/acente-paneli/): acente admini kendi acentesini yönetir. Kabuk ortak (panel-ortak/kabuk.ts).
 // Rehber ve esnaf ekranları mobil uygulamada. Plan ve teslim sırası: docs/PANEL_PLAN.md
-import { kabukKur, panelBaslat, type Bolum } from '../panel-ortak/kabuk';
-import type { OturumKisi } from '../panel-ortak/oturum';
+import { kabukKur, panelBaslat, type Bolum, type OrtakMarka } from '../panel-ortak/kabuk';
+import { panelAdresi, type OturumKisi } from '../panel-ortak/oturum';
 import { doldur, el, hataKutu, iskelet, kart, rozet, sayiYaz } from '../panel-ortak/ui';
 import type { AcenteVeri } from './veri';
 
@@ -9,6 +9,25 @@ type BolumId = 'genel';
 type Baglam = { veri: AcenteVeri; ben: OturumKisi };
 const ALT_YAZI = 'Acente paneli';
 const kok = document.getElementById('acente')!;
+
+// Giriş ekranında KASVİA'nın yanında bu cihazda en son giren acentenin adı ve logosu (kişisel veri değil;
+// giriş öncesi Firestore okunamadığı için cihazda tutulur). Çıkışta silinmez: aynı acente tekrar girer.
+const MARKA_ANAHTAR = 'kasvia-acente-marka';
+function markaOku(): OrtakMarka | null {
+  try {
+    const m = JSON.parse(localStorage.getItem(MARKA_ANAHTAR) || 'null') as OrtakMarka | null;
+    return m && typeof m.ad === 'string' && m.ad ? { ad: m.ad.slice(0, 120), logo: typeof m.logo === 'string' ? m.logo : '' } : null;
+  } catch {
+    return null;
+  }
+}
+function markaYaz(ad: string, logo: string) {
+  try {
+    localStorage.setItem(MARKA_ANAHTAR, JSON.stringify({ ad, logo }));
+  } catch {
+    localStorage.setItem(MARKA_ANAHTAR, JSON.stringify({ ad, logo: '' })); // kota dolarsa logosuz
+  }
+}
 
 const bolumBas = (baslik: string, aciklama: string) => el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, baslik), el('p', {}, aciklama)));
 const kpi = (etiket: string, deger: number | null, alt: string) =>
@@ -36,6 +55,7 @@ function genel(alan: HTMLElement, b: Baglam) {
   );
   const ciz = async () => {
     const [a, o] = await Promise.all([b.veri.acente().catch(() => null), b.veri.ozet()]);
+    if (a?.ad) markaYaz(a.ad, a.logo);
     doldur(ust, bolumBas(a?.ad || 'Acenteniz', `Hoş geldiniz, ${b.ben.ad}. Acentenizin özeti aşağıda.`));
     doldur(sayilar, kpi('Hacı', o.haci, 'acentenize kayıtlı'), kpi('Sefer', o.sefer, 'tanımlı sefer'), kpi('Otel', o.otel, 'tanımlı otel'));
   };
@@ -57,7 +77,14 @@ async function veriKatmani(): Promise<AcenteVeri> {
 void panelBaslat<AcenteVeri, OturumKisi>({
   kok,
   altYazi: ALT_YAZI,
-  ipucu: 'Acente yetkilisi hesabınızla (uygulamadaki Kullanıcı ID ve şifre) girin. Şifrenizi unuttuysanız merkezle iletişime geçin.',
+  ipucu: 'Uygulamadaki acente yetkilisi Kullanıcı ID ve şifrenizle girin. Şifrenizi unuttuysanız merkezle iletişime geçin.',
+  tanitim: {
+    etiket: 'Acente paneli',
+    baslik: ['Kafileniz, rehberleriniz ve programınız', 'tek ekranda.'],
+    maddeler: ['Hacılar, oda dağılımı ve sefer programı', 'Rehberlerinizin takvimi ve atamaları', 'Canlı konum, duyuru ve SOS uyarıları'],
+  },
+  ortak: markaOku,
+  digerPanel: { metin: 'KASVİA personeli misiniz? Yönetim paneli', href: panelAdresi('yonetim') },
   veriKatmani,
   kabuk: (veri, ben) =>
     kabukKur(kok, {

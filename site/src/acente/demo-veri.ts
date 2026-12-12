@@ -13,7 +13,7 @@ export class DemoAcenteVeri implements AcenteVeri {
     location.reload();
   }
   acente(): Promise<AcenteBilgi> {
-    return bekle({ ad: 'Örnek Turizm', telefon: '0212 000 00 00', eposta: 'bilgi@ornek.test', adres: 'İstanbul' });
+    return bekle({ ad: 'Örnek Turizm', telefon: '0212 000 00 00', eposta: 'bilgi@ornek.test', adres: 'İstanbul', logo: '' });
   }
   ozet(): Promise<AcenteOzet> {
     return bekle({ haci: 128, sefer: 3, otel: 4 });

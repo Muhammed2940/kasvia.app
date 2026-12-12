@@ -4,7 +4,7 @@
 import { collection, doc, getCountFromServer, getDoc, query, where } from 'firebase/firestore';
 import { cikisYap, firebaseKur, girisYap, oturumDinle, type GirisHatasi, type OturumKisi } from '../panel-ortak/oturum';
 
-export type AcenteBilgi = { ad: string; telefon: string; eposta: string; adres: string };
+export type AcenteBilgi = { ad: string; telefon: string; eposta: string; adres: string; logo: string };
 export type AcenteOzet = { haci: number | null; sefer: number | null; otel: number | null };
 
 export interface AcenteVeri {
@@ -42,7 +42,7 @@ export class FirebaseAcenteVeri implements AcenteVeri {
     const s = await getDoc(doc(this.fb.db, 'agencies', this.acenteId));
     if (!s.exists()) return null;
     const d = s.data();
-    return { ad: str(d.name), telefon: str(d.phone), eposta: str(d.email), adres: str(d.address) };
+    return { ad: str(d.name), telefon: str(d.phone), eposta: str(d.email), adres: str(d.address), logo: str(d.logo_base64) };
   }
 
   async ozet(): Promise<AcenteOzet> {

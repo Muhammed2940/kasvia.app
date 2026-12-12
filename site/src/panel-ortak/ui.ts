@@ -54,6 +54,9 @@ const IKON: Record<string, string> = {
   yenile: 'M20 11a8 8 0 1 0-2 5.3M20 4v7h-7',
   menu: 'M4 6h16M4 12h16M4 18h16',
   onay: 'M5 12l5 5L20 7',
+  goz: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  gozKapali: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
+  kilit: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
   not: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5',
   ileri: 'M9 6l6 6-6 6',
   geri: 'M15 6l-6 6 6 6',
@@ -326,3 +329,27 @@ export function csvIndir(ad: string, basliklar: string[], satirlar: (string | nu
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+
+/** Görseli tarayıcıda en çok `max` piksele küçültür → PNG base64 (öneksiz; shops.logo_base64 ile aynı biçim). */
+export async function logoKucult(dosya: File, max = 256): Promise<string> {
+  if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(dosya.type)) throw new Error('Logo PNG, JPG, WebP ya da SVG olmalı.');
+  if (dosya.size > 5 * 1024 * 1024) throw new Error('Logo dosyası 5 MB’tan küçük olmalı.');
+  const url = URL.createObjectURL(dosya);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const o = Math.min(1, max / Math.max(img.naturalWidth || max, img.naturalHeight || max));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round((img.naturalWidth || max) * o));
+    c.height = Math.max(1, Math.round((img.naturalHeight || max) * o));
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    const b64 = c.toDataURL('image/png').split(',')[1] ?? '';
+    if (b64.length > 300_000) throw new Error('Logo küçültüldükten sonra da çok büyük; daha sade bir görsel deneyin.');
+    return b64;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+/** Öneksiz PNG base64 → img src (yalnız base64 karakterleri kabul edilir). */
+export const logoSrc = (b64: string) => (/^[A-Za-z0-9+/=]{20,}$/.test(b64) ? `data:image/png;base64,${b64}` : '');
