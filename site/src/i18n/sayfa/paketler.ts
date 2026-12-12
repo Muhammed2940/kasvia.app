@@ -22,10 +22,12 @@ type Anahtar =
   | 'dahilHizmetler'
   | 'fiyat'
   | 'sureKisi'
-  | 'incele';
+  | 'incele'
+  | 'telefonGorsel';
 
 export const PAKETLER: SayfaSozluk<Anahtar> = {
   tr: {
+    telefonGorsel: 'KASVİA uygulamasının ana ekranı: hava durumu, Cuma namazı ve paket seçimi',
     baslik: 'Uygulama Paketleri',
     alt: 'Umre hazırlığından ibadet sırasında rehberliğe kadar, ihtiyaçlarınıza uygun dijital planı seçin.',
     aciklama: 'KASVİA dijital paketleri ve Full Umre seyahat paketi: fiyatlar, kapsam ve karşılaştırma.',
@@ -48,6 +50,7 @@ export const PAKETLER: SayfaSozluk<Anahtar> = {
     incele: 'Detayları incele',
   },
   en: {
+    telefonGorsel: 'KASVİA app home screen: weather, Friday prayer and package selection',
     baslik: 'App Packages',
     alt: 'From preparing for Umrah to guidance during worship, choose the digital plan that fits your needs.',
     aciklama: 'KASVİA digital packages and the Full Umrah travel package: prices, coverage and comparison.',
@@ -70,6 +73,7 @@ export const PAKETLER: SayfaSozluk<Anahtar> = {
     incele: 'See details',
   },
   ar: {
+    telefonGorsel: 'الشاشة الرئيسية لتطبيق KASVİA: الطقس وصلاة الجمعة واختيار الباقة',
     baslik: 'باقات التطبيق',
     alt: 'من الاستعداد للعمرة إلى الإرشاد أثناء العبادة، اختر الخطة الرقمية التي تناسب احتياجاتك.',
     aciklama: 'باقات KASVİA الرقمية وباقة العمرة الشاملة للسفر: الأسعار والمحتوى والمقارنة.',
