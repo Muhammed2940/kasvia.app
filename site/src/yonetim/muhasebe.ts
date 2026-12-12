@@ -1,0 +1,203 @@
+import type { Baglam } from './baglam';
+import type { GiderTuru, Hareket, HareketTuru, Sozlesme } from './muhasebe-verisi';
+import { alan, bildir, doldur, dugme, el, pencere } from './ui';
+
+const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+const tl = (kurus: number) => para.format(kurus / 100);
+const turAd: Record<HareketTuru, string> = {
+  gelir: 'Gelir', gider: 'Gider', borc: 'Borç', acente_borcu: 'Acente borcu', acente_tahsilati: 'Acente tahsilatı',
+};
+const kategoriAd: Record<GiderTuru, string> = { diger: 'Diğer', vergi: 'Vergi', calisan: 'Çalışan ödemesi' };
+const bos = (s: string) => el('p', { class: 'yn-bos', role: 'status' }, s);
+const hata = () => bos('Muhasebe kayıtları okunamadı. Firebase izinlerini ve bağlantıyı kontrol edin.');
+const gun = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const izinli = (b: Baglam) => b.superMi || b.ben.rol === 'muhasebe';
+
+function kpi(ad: string, tutar: number) {
+  return el('div', { class: 'yn-kpi' }, el('span', { class: 'yn-kpi-etiket' }, ad), el('strong', { class: 'yn-kpi-deger' }, tl(tutar)));
+}
+
+function tutarGirdisi(kurus?: number, ust?: number) {
+  return el('input', {
+    type: 'number', inputmode: 'decimal', min: '0.01', max: String((ust ?? 100_000_000_000) / 100),
+    step: '0.01', required: true, value: kurus === undefined ? undefined : String(kurus / 100),
+  });
+}
+
+function tarihGirdisi(gelecekOlabilir = false) {
+  const bugun = gun();
+  return el('input', { type: 'date', value: bugun, max: gelecekOlabilir ? undefined : bugun, required: true });
+}
+
+function formAc(baslik: string, dugmeMetni: string, alanlar: HTMLElement[], kaydet: () => Promise<void>, mesaj: string) {
+  const form = el('form', { class: 'yn-uygulama-form' }, alanlar);
+  form.onsubmit = (e) => e.preventDefault();
+  pencere(baslik, form, [{ metin: 'Vazgeç' }, {
+    metin: dugmeMetni, tur: 'ana', tik: async () => {
+      for (const girdi of form.querySelectorAll<HTMLInputElement>('input[type="text"]')) {
+        girdi.setCustomValidity(girdi.value.trim() ? '' : 'Bu alanı doldurun.');
+      }
+      if (!form.reportValidity()) return false;
+      await kaydet();
+      bildir(mesaj);
+    },
+  }]);
+}
+
+function hareketFormu(b: Baglam, tur: Exclude<HareketTuru, 'acente_borcu'>, acenteId = '') {
+  const tarih = tarihGirdisi(tur === 'borc');
+  const tutar = tutarGirdisi();
+  const aciklama = el('input', { type: 'text', maxlength: 240, required: true });
+  const kategori = el('select', {}, Object.entries(kategoriAd).map(([id, ad]) => el('option', { value: id }, ad)));
+  const etiket = tur === 'borc' ? 'Alacaklı ve borcun konusu' : 'Açıklama';
+  const alanlar = [alan(etiket, aciklama), alan('Tutar (TL)', tutar), alan(tur === 'borc' ? 'Vade tarihi' : 'İşlem tarihi', tarih)];
+  if (tur === 'gider' || tur === 'borc') alanlar.push(alan('Gider türü', kategori));
+  formAc(turAd[tur] + ' ekle', 'Kaydet', alanlar, () => b.veri.muhasebe.hareketEkle({
+    tur, acenteId, kategori: kategori.value as GiderTuru, aciklama: aciklama.value.trim(),
+    tutar: Math.round(tutar.valueAsNumber * 100), tarih: tarih.value,
+  }), 'Hareket kaydedildi.');
+}
+
+function borcOde(b: Baglam, h: Hareket) {
+  const kalan = h.tutar - h.odenen;
+  const tutar = tutarGirdisi(kalan, kalan);
+  formAc('Borç ödemesi kaydet', 'Ödemeyi kaydet', [
+    alan('Ödenen tutar (TL)', tutar, `Kalan ${tl(kalan)}`),
+  ], () => b.veri.muhasebe.borcaOde(h.id, Math.round(tutar.valueAsNumber * 100)), 'Ödeme kaydedildi.');
+}
+
+function hareketTablosu(b: Baglam, liste: Hareket[], acenteAdlari?: Map<string, string>) {
+  if (!liste.length) return bos('Henüz finans hareketi yok.');
+  const basliklar = ['Tarih', 'Tür', 'Açıklama', 'Tutar', 'Borç durumu', 'Kaydı giren', 'Son işlemi yapan', 'İşlem'];
+  const satirlar = liste.map((h) => {
+    const acente = h.acenteId && acenteAdlari ? acenteAdlari.get(h.acenteId) ?? 'Acente kaydı yok' : '';
+    const kalan = h.tutar - h.odenen;
+    return el('tr', {},
+      el('td', {}, h.tarih),
+      el('td', {}, turAd[h.tur], h.kategori !== 'diger' ? ` · ${kategoriAd[h.kategori]}` : ''),
+      el('td', {}, h.aciklama, acente ? el('div', { class: 'yn-ipucu' }, acente) : null),
+      el('td', {}, tl(h.tutar)),
+      el('td', {}, h.tur === 'borc' ? `${tl(h.odenen)} ödendi · ${tl(kalan)} kaldı` : '—'),
+      el('td', {}, h.ekleyenAd || '—'),
+      el('td', {}, h.guncelleyenAd || '—'),
+      el('td', {}, h.tur === 'borc' && kalan > 0 ? dugme('Ödeme kaydet', () => borcOde(b, h)) : null),
+    );
+  });
+  return el('div', { class: 'yn-tablo-kap' }, el('table', { class: 'yn-tablo' },
+    el('thead', {}, el('tr', {}, basliklar.map((s) => el('th', { scope: 'col' }, s)))),
+    el('tbody', {}, satirlar)));
+}
+
+export function acenteMuhasebesi(b: Baglam, acenteId: string, govde: HTMLElement) {
+  if (!izinli(b)) return () => {};
+  let sozlesme: Sozlesme | null | undefined;
+  let hareketler: Hareket[] | undefined;
+  let okunamadi = false;
+  const veri = b.veri.muhasebe;
+
+  function ayarla() {
+    const donem = el('select', {},
+      el('option', { value: 'aylik' }, 'Aylık'),
+      el('option', { value: 'yillik' }, 'Yıllık'),
+    );
+    donem.value = sozlesme?.donem ?? 'aylik';
+    const tutar = tutarGirdisi(sozlesme?.tutar);
+    formAc('Acente ücretini düzenle', 'Kaydet', [alan('Ödeme dönemi', donem), alan('Dönem ücreti (TL)', tutar)],
+      () => veri.sozlesmeKaydet(acenteId, {
+        donem: donem.value === 'yillik' ? 'yillik' : 'aylik', tutar: Math.round(tutar.valueAsNumber * 100),
+      }), 'Acente ücreti kaydedildi.');
+  }
+
+  function borclandir() {
+    const tarih = tarihGirdisi(true);
+    formAc('Acente dönem borcu ekle', 'Borcu kaydet', [alan('Dönem ve vade tarihi', tarih)],
+      () => veri.donemBorcuEkle(acenteId, tarih.value), 'Dönem borcu kaydedildi.');
+  }
+
+  function ciz() {
+    if (okunamadi) return doldur(govde, hata());
+    if (sozlesme === undefined || !hareketler) return doldur(govde, bos('Acente ödemeleri yükleniyor…'));
+    let borc = 0;
+    let tahsilat = 0;
+    for (const h of hareketler) {
+      if (h.tur === 'acente_borcu') borc += h.tutar;
+      if (h.tur === 'acente_tahsilati') tahsilat += h.tutar;
+    }
+    doldur(govde,
+      el('h4', {}, 'Acente ödemeleri'),
+      el('p', {}, sozlesme ? `${sozlesme.donem === 'yillik' ? 'Yıllık' : 'Aylık'} ücret ${tl(sozlesme.tutar)}` : 'Dönem ücreti henüz tanımlanmadı.'),
+      el('div', { class: 'yn-uygulama-islemler' }, b.superMi ? dugme('Dönem ücretini düzenle', ayarla) : null,
+        sozlesme ? dugme('Dönem borcu ekle', borclandir) : null,
+        dugme('Tahsilat kaydet', () => hareketFormu(b, 'acente_tahsilati', acenteId), 'ana')),
+      el('div', { class: 'yn-kpi-satir' }, kpi('Toplam borçlandırılan', borc), kpi('Toplam tahsilat', tahsilat),
+        kpi('Kalan acente borcu', Math.max(0, borc - tahsilat)), tahsilat > borc ? kpi('Fazla ödeme', tahsilat - borc) : null),
+      hareketTablosu(b, hareketler),
+    );
+  }
+
+  const basarisiz = () => { okunamadi = true; ciz(); };
+  const kapatSozlesme = veri.sozlesmeDinle(acenteId, (s) => { sozlesme = s; ciz(); }, basarisiz);
+  const kapatHareket = veri.hareketleriDinle((h) => { hareketler = h; ciz(); }, basarisiz, acenteId);
+  ciz();
+  return () => { kapatSozlesme(); kapatHareket(); };
+}
+
+export function muhasebe(kok: HTMLElement, b: Baglam) {
+  const govde = el('div');
+  const acenteAdlari = new Map<string, string>();
+  let hareketler: Hareket[] | undefined;
+  let okunamadi = false;
+  doldur(kok, el('div', { class: 'yn-bolum-bas' }, el('h2', {}, 'Genel muhasebe'),
+    el('div', { class: 'yn-uygulama-islemler' },
+      dugme('Gelir ekle', () => hareketFormu(b, 'gelir'), 'ana'),
+      dugme('Gider ekle', () => hareketFormu(b, 'gider')),
+      dugme('Borç ekle', () => hareketFormu(b, 'borc')))),
+    govde);
+
+  function ciz() {
+    if (okunamadi) return doldur(govde, hata());
+    if (!hareketler) return doldur(govde, bos('Muhasebe kayıtları yükleniyor…'));
+    let gelir = 0;
+    let gider = 0;
+    let borclar = 0;
+    let alacaklar = 0;
+    const odenen: Record<GiderTuru, number> = { diger: 0, vergi: 0, calisan: 0 };
+    const acenteBakiyeleri = new Map<string, number>();
+    for (const h of hareketler) {
+      if (h.tur === 'gelir' || h.tur === 'acente_tahsilati') gelir += h.tutar;
+      if (h.tur === 'gider' || h.tur === 'borc') {
+        const nakitCikis = h.tur === 'borc' ? h.odenen : h.tutar;
+        gider += nakitCikis;
+        odenen[h.kategori] += nakitCikis;
+      }
+      if (h.tur === 'borc') borclar += h.tutar - h.odenen;
+      if (h.tur === 'acente_borcu' || h.tur === 'acente_tahsilati') {
+        const fark = h.tur === 'acente_borcu' ? h.tutar : -h.tutar;
+        acenteBakiyeleri.set(h.acenteId, (acenteBakiyeleri.get(h.acenteId) ?? 0) + fark);
+      }
+    }
+    for (const bakiye of acenteBakiyeleri.values()) alacaklar += Math.max(0, bakiye);
+    const vergi = Math.max(0, Math.round(gelir * 20 / 100) - odenen.vergi);
+    const calisan = Math.max(0, Math.round(gelir * 30 / 100) - odenen.calisan);
+    doldur(govde,
+      el('p', { class: 'yn-ipucu' }, 'Kasa, bu ekrana girilen tahsilat ve gerçekleşen ödemelerden hesaplanır. Yüzdeler toplam gelir üzerinden planlama tahminidir.'),
+      el('div', { class: 'yn-kpi-satir' }, kpi('Gerçekleşen gelir', gelir), kpi('Gerçekleşen gider', gider),
+        kpi('Kasa bakiyesi', gelir - gider), kpi('Açık borçlar', borclar), kpi('Acente alacakları', alacaklar)),
+      el('h3', {}, 'Planlanan gider payları'),
+      el('p', { class: 'yn-ipucu' }, 'Vergi ve çalışan kategorisinde gerçekleşen ödemeler, ilgili paydan düşülür.'),
+      el('div', { class: 'yn-kpi-satir' }, kpi('Vergi için ayrılacak (%20)', vergi),
+        kpi('Çalışanlar için ayrılacak (%30)', calisan), kpi('Paylar ayrıldıktan sonra kalan', gelir - gider - vergi - calisan)),
+      el('h3', {}, 'Hareketler ve borçlar'),
+      hareketTablosu(b, hareketler, acenteAdlari),
+    );
+  }
+  ciz();
+  const kapatAcente = b.veri.uygulama.acenteleriDinle((acenteler) => {
+    acenteAdlari.clear();
+    for (const a of acenteler) acenteAdlari.set(a.id, a.name);
+    ciz();
+  }, () => {});
+  const kapatHareket = b.veri.muhasebe.hareketleriDinle((h) => { hareketler = h; ciz(); },
+    () => { okunamadi = true; ciz(); });
+  return () => { kapatAcente(); kapatHareket(); };
+}

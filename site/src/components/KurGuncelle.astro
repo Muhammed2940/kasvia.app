@@ -5,7 +5,11 @@
 ---
 
 <script>
-  import { KUR } from '../config';
+  import { initializeApp } from 'firebase/app';
+  import { collection, getFirestore, onSnapshot } from 'firebase/firestore';
+  import { fiyatMetni, type PaketId } from '../lib/paket';
+  import derlemeKuru from '../data/kur.json';
+  import { FIREBASE_WEB, KUR } from '../config';
   import { dovizMetni, cevir, type Kurlar, type ParaBirimi } from '../lib/fiyat';
 
   const ANAHTAR = 'umre-kur';
@@ -30,17 +34,45 @@
     }
   }
 
-  async function guncelle() {
-    const ogeler = document.querySelectorAll<HTMLElement>('[data-tl][data-pb]');
-    const dil = document.documentElement.lang === 'ar' ? 'ar' : 'en';
-    if (!ogeler.length || !KUR.canliUrl || document.documentElement.lang === 'tr') return;
-    const kurlar = await kurlariAl();
-    if (!kurlar) return;
-    ogeler.forEach((o) => {
-      const tutar = cevir(Number(o.dataset.tl), o.dataset.pb as ParaBirimi, kurlar);
-      if (tutar !== null) o.textContent = dovizMetni(dil, tutar, o.dataset.pb as ParaBirimi);
-    });
+  const dil = document.documentElement.lang === 'ar' ? 'ar' : document.documentElement.lang === 'en' ? 'en' : 'tr';
+  const fiyatlar = new Map<string, { tutar: number; para: 'TRY' | 'USD' }>();
+  const ogeler = [...document.querySelectorAll<HTMLElement>('[data-paket-fiyat]')].map((oge) =>
+    ({ oge, ilkMetin: oge.textContent, tl: oge.dataset.tl, pb: oge.dataset.pb }));
+  let kurlar = derlemeKuru.kurlar as Kurlar;
+
+  function guncelle() {
+    for (const { oge, ilkMetin, tl, pb } of ogeler) {
+      const fiyat = fiyatlar.get(oge.dataset.paketFiyat ?? '');
+      if (fiyat) {
+        if (dil !== 'tr' && fiyat.para === 'TRY') {
+          const kurBirimi = KUR.paraBirimi[dil];
+          const tutar = cevir(fiyat.tutar, kurBirimi, kurlar);
+          if (tutar !== null) {
+            oge.textContent = dovizMetni(dil, tutar, kurBirimi);
+            continue;
+          }
+        }
+        oge.textContent = fiyatMetni(dil, fiyat.tutar, fiyat.para);
+      } else {
+        const tutar = dil !== 'tr' && pb && tl ? cevir(Number(tl), pb as ParaBirimi, kurlar) : null;
+        oge.textContent = tutar !== null && dil !== 'tr' ? dovizMetni(dil, tutar, pb as ParaBirimi) : ilkMetin;
+      }
+    }
   }
 
-  guncelle();
+  if (ogeler.length) {
+    const app = initializeApp(FIREBASE_WEB, 'site-paket-fiyatlari');
+    onSnapshot(collection(getFirestore(app), 'paketler'), (sonuc) => {
+      fiyatlar.clear();
+      for (const belge of sonuc.docs) {
+        const { fiyat, para, demo_seed } = belge.data();
+        if (demo_seed !== true && typeof fiyat === 'number' && Number.isFinite(fiyat)
+          && fiyat >= 0 && (para === 'TRY' || para === 'USD')) fiyatlar.set(belge.id as PaketId, { tutar: fiyat, para });
+      }
+      guncelle();
+    }, () => { /* Derlemede gelen fiyatlar gösterilir. */ });
+    if (dil !== 'tr' && KUR.canliUrl) void kurlariAl().then((canli) => {
+      if (canli) { kurlar = canli; guncelle(); }
+    });
+  }
 </script>

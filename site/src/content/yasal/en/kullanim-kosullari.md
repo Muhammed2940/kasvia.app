@@ -1,4 +1,4 @@
-By using the My Umrah Guide (Umre Rehberim) mobile app ("App") and this website, you accept the terms below. Please read them carefully.
+By using the KASVİA mobile app ("App") and this website, you accept the terms below. Please read them carefully.
 
 ## 1. Parties and service
 

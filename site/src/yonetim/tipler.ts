@@ -161,6 +161,7 @@ export type YayinDurumu = { istendi_at: Date | null; istendi_by_ad: string; not:
 
 /** Panelin canlı Firebase veri arayüzü. */
 export interface Veri {
+  muhasebe: import('./muhasebe-verisi').MuhasebeVerisi;
   uygulama: import('./uygulama-verisi').UygulamaVerisi;
   oturum(cb: (k: Kullanici | null, hata?: string) => void): void;
   girisYap(loginId: string, sifre: string): Promise<void>;

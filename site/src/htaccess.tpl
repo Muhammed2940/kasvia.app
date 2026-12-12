@@ -1,4 +1,4 @@
-# Umre Rehberim – www.__ALAN__ (statik Astro çıktısı)
+# KASVİA – www.__ALAN__ (statik Astro çıktısı)
 # Bu dosya derlemede src/htaccess.tpl'den üretilir; dist/.htaccess'i elle düzenlemeyin.
 
 Options -Indexes
@@ -35,7 +35,7 @@ AddDefaultCharset utf-8
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   # Faz 2: Google girişi / Turnstile eklenince script-src ve frame-src genişletilir; Faz 3'te PayTR iFrame.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self' https://api.__ALAN__ https://umrerehberim-cc99e-default-rtdb.firebaseio.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.__ALAN__; object-src 'none'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self' https://api.__ALAN__ https://umrerehberim-cc99e-default-rtdb.firebaseio.com https://firestore.googleapis.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.__ALAN__; object-src 'none'; upgrade-insecure-requests"
   Header unset X-Powered-By
 </IfModule>
 

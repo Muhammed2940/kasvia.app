@@ -65,7 +65,7 @@ async function main() {
   try {
     const icerik = {};
     for (const b of await koleksiyon('site_icerik')) {
-      if (b.id.startsWith('_')) continue;
+      if (b.id.startsWith('_') || b.demo_seed === true) continue;
       icerik[b.id] = { tr: sadeMetinMap(b.tr), en: sadeMetinMap(b.en), ar: sadeMetinMap(b.ar) };
     }
     sonuc.icerik = icerik;
@@ -77,7 +77,7 @@ async function main() {
   try {
     const paketler = {};
     for (const b of await koleksiyon('paketler')) {
-      if (!PAKETLER.includes(b.id)) continue;
+      if (!PAKETLER.includes(b.id) || b.demo_seed === true) continue;
       paketler[b.id] = {
         sira: Number(b.sira ?? PAKETLER.indexOf(b.id)),
         aktif: b.aktif !== false,

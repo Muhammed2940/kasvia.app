@@ -66,7 +66,6 @@ function git(lat: number, lng: number, yaricap: number, ilk: boolean) {
 
 // ---------- Durum ----------
 let token = '';
-let demo: string | null = null;
 let son: { y: Yanit; alindi: number } | null = null;
 let agYok = false;
 let zamanlayici: number | undefined;
@@ -193,66 +192,6 @@ function isaretiKaldir() {
 }
 
 // ---------- Veri ----------
-const DEMO_SABLON = {
-  status: 'ok',
-  name: 'Ahmet',
-  approx: false,
-  hidden_until: null,
-  location: { lat: 21.42251, lng: 39.8262, accuracy: 18, updated_at: 0 },
-  place: { city: 'mekke', harem_m: 240 },
-  expires_at: 0,
-  server_time: 0,
-  refresh_sec: 60,
-} as Yanit;
-
-function demoYanit(tur: string): Yanit | Hata {
-  const simdi = Date.now();
-  const y: Yanit = JSON.parse(JSON.stringify(DEMO_SABLON));
-  y.server_time = simdi;
-  y.expires_at = simdi + 29 * 24 * 3600 * 1000;
-  // İlk açılışta 3 dk eski; yenilemede birkaç saniye eski ve işaret biraz kayar.
-  const yenileme = son !== null;
-  y.location!.updated_at = simdi - (yenileme ? 6000 : 3 * 60 * 1000);
-  if (yenileme && son!.y.location) {
-    y.location!.lat = son!.y.location.lat + (Math.random() - 0.3) * 0.00012;
-    y.location!.lng = son!.y.location.lng + (Math.random() - 0.3) * 0.00012;
-  }
-  switch (tur) {
-    case 'gizli':
-      y.status = 'hidden';
-      y.location = null;
-      y.place = null;
-      y.hidden_until = simdi + 90 * 60 * 1000;
-      break;
-    case 'yok':
-      y.status = 'no_location';
-      y.location = null;
-      y.place = null;
-      break;
-    case 'eski':
-      y.location!.updated_at = simdi - 42 * 60 * 1000;
-      break;
-    case 'yaklasik':
-      y.approx = true;
-      y.location = { lat: 21.42, lng: 39.83, accuracy: 1500, updated_at: simdi - 2 * 60 * 1000 };
-      y.place = { city: 'mekke', harem_m: null };
-      break;
-    case 'medine':
-      y.location = { lat: 24.4681, lng: 39.6118, accuracy: 12, updated_at: simdi - 60 * 1000 };
-      y.place = { city: 'medine', harem_m: 130 };
-      break;
-    case 'iptal':
-      return 'iptal';
-    case 'suresi':
-      return 'suresi';
-    case 'bitti':
-      return 'bitti';
-    case 'sik':
-      return 'sik';
-  }
-  return y;
-}
-
 async function getir(zorla = false) {
   if (calisiyor || bitti) return;
   if (!zorla && Date.now() - sonIstek < 5000) return;
@@ -260,13 +199,7 @@ async function getir(zorla = false) {
   sonIstek = Date.now();
   let sonraki = (son?.y.refresh_sec ?? 60) * 1000;
   try {
-    let sonuc: Yanit | Hata;
-    if (demo !== null) {
-      await new Promise((r) => setTimeout(r, 350));
-      sonuc = demoYanit(demo);
-    } else {
-      sonuc = await istek();
-    }
+    const sonuc = await istek();
     if (typeof sonuc === 'string') {
       if (sonuc === 'ag') {
         agYok = true;
@@ -438,13 +371,8 @@ function baslat() {
 
   const ham = decodeURIComponent(location.hash.replace(/^#/, '')).trim();
   if (!ham) return hatayiGoster('yok');
-  if (ham === 'demo' || ham.startsWith('demo-')) {
-    demo = ham === 'demo' ? '' : ham.slice(5);
-    $('demo-rozet').hidden = false;
-  } else {
-    if (!TOKEN_RE.test(ham)) return hatayiGoster('gecersiz');
-    token = ham;
-  }
+  if (!TOKEN_RE.test(ham)) return hatayiGoster('gecersiz');
+  token = ham;
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearTimeout(zamanlayici);

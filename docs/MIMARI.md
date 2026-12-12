@@ -134,8 +134,7 @@ Sözleşme (tek kaynak): uygulama deposunda `docs/plan/AILE_TAKIBI_SOZLESME.md`.
   tarayıcıda hesaplar ve `GET {RTDB_URL}/tracking_public/<hash>.json` okur; `status`/`place` (Harem 20 km, haversine)
   tarayıcıda türetilir, "kim baktı" ve `plan_ended` yok. `'api'` yapılırsa PHP yolu (yukarıdaki) kullanılır.
   CSP `connect-src`'e RTDB adresi eklendi. Sözleşme: "ARA MOD" bölümü.
-- Demo: `/t/#demo`; sunum için ek durumlar `#demo-gizli`, `#demo-yok`, `#demo-eski`, `#demo-yaklasik`,
-  `#demo-medine`, `#demo-iptal`, `#demo-suresi`, `#demo-bitti`, `#demo-sik`. Sunucuya istek gitmez.
+- İzleyici yalnız gerçek paylaşım tokenlarını kabul eder; örnek kişi/konum üretilmez.
 
 ## 9c. Yönetim paneli (`/yonetim/`)
 
@@ -149,7 +148,7 @@ Sözleşme (tek kaynak): [YONETIM_SOZLESME.md](YONETIM_SOZLESME.md). Kod: `site/
   → `site/src/data/uzak.json` → `cevirmen()` / `sayfaMetni()` / `paket*()` depo varsayılanının üstüne uygular.
 - Bakım modu: `platform_settings/app.web_bakim` → derlemede `firestore_aktar.mjs` → `public/bakim.json` →
   `components/BakimKontrol.astro` (aynı sunucudan okur; ziyaretçi Firestore'a gitmez). Panel değişince yayın tetikler; personel atlar.
-- Demo: `/yonetim/?demo` (rol: `?demo=destek|yonetici|muhasebe`), Firebase'e bağlanmaz.
+- Panel yalnız canlı Firebase personel girişiyle çalışır; demo kipi yoktur.
 - (SAHİP) Firebase konsolunda Web uygulaması kaydı ve alan adına kısıtlı API anahtarı → `config.ts` `FIREBASE_WEB`.
 
 ## 9d. Yerel metin paneli (geliştirici aracı)
@@ -166,3 +165,9 @@ Sözleşme (tek kaynak): [YONETIM_SOZLESME.md](YONETIM_SOZLESME.md). Kod: `site/
 
 Yerelde `npm run build` → `tool/paketle.ps1` → `dist/www.zip` → Plesk Dosya Yöneticisi'nde
 `www.ALAN` klasörüne yükle, aç. (umre-api'deki `paketle.ps1` ile aynı mantık.)
+
+## Gerçek veri aktarımı (11 Aralık 2026)
+
+- `tool/acente_aktar.mjs`: Firebase CLI oturumuyla salt okunur `agencies` aktarımı. Yalnız `is_active === true` ve `demo_seed !== true`; izin verilen alanlar id, name, description, address, phone, email. Hata olursa mevcut kopya korunur; derleme sürer.
+- `site/src/data/acenteler.json` boşsa anlaşmalı acenteler bölümü gösterilmez; aktarım hem `veri` hem `prebuild` adımında çalışır.
+- PHP kurulumu durduruldu; `API_HAZIR = false`. Alan adı değişikliği PHP uçlarını açmaz.

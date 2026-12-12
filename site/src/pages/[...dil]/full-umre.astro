@@ -1,6 +1,7 @@
 ---
 // Full Umre Paketi başvurusu. Form → umre-api /v1/web/lead (tur full_umre) → yönetim paneli > Başvurular.
 // Paket adı, fiyat, süre ve dahil hizmetler panelden / paketler.json'dan (tek kaynak).
+import KurGuncelle from '../../components/KurGuncelle.astro';
 import Base from '../../layouts/Base.astro';
 import SayfaBasi from '../../components/SayfaBasi.astro';
 import Form from '../../components/form/Form.astro';
@@ -29,7 +30,7 @@ const kisiler = ['1', '2', '3', '4', '5', '6', '7+'].map((d) => ({ d, ad: d }));
   <SayfaBasi baslik={baslik} />
   <div class="kapsayici grid gap-8 py-12 lg:grid-cols-[1fr_1.2fr]">
     <section class="kart p-6 md:p-8" aria-labelledby="dahil">
-      <p class="text-3xl font-bold text-emerald-800">{paket(dil, 'paketlerFullPrice')}</p>
+      <p class="text-3xl font-bold text-emerald-800" data-paket-fiyat="full">{paket(dil, 'paketlerFullPrice')}</p>
       <p class="mt-1 text-emerald-900/75">{paket(dil, 'paketlerFullPeriod')}</p>
       <p class="mt-5 text-[17px] leading-relaxed">{T.giris}</p>
       <h2 id="dahil" class="mt-6 text-xl font-semibold text-emerald-900">{T.dahilBaslik}</h2>
@@ -50,4 +51,5 @@ const kisiler = ['1', '2', '3', '4', '5', '6', '7+'].map((d) => ({ d, ad: d }));
       <p class="mt-4 text-sm text-emerald-900/70">{T.not}</p>
     </section>
   </div>
+  <KurGuncelle />
 </Base>

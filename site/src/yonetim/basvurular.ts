@@ -24,13 +24,13 @@ const DIL_AD = { tr: 'Türkçe', en: 'İngilizce', ar: 'Arapça' };
 
 // ---------- e-posta şablonları ({ad}, {firma} yer tutucuları; alıcının diline göre TR/EN) ----------
 type Sablon = { ad: string; turler: LeadTur[] | 'hepsi'; tr: [string, string]; en: [string, string] };
-const IMZA_TR = '\n\nSaygılarımızla,\nUmre Rehberim ekibi';
+const IMZA_TR = '\n\nSaygılarımızla,\nKASVİA ekibi';
 const IMZA_EN = '\n\nKind regards,\nThe My Umrah Guide team';
 export const SABLONLAR: Sablon[] = [
   {
     ad: 'Demo talebi: teşekkür ve randevu',
     turler: ['acente'],
-    tr: ['Umre Rehberim demo talebiniz', 'Merhaba {ad},\n\n{firma} adına ilettiğiniz demo talebi için teşekkür ederiz. Acente panelimizi size canlı olarak göstermek isteriz. Size uygun bir gün ve saati bu e-postaya yanıt vererek bildirebilir misiniz?' + IMZA_TR],
+    tr: ['KASVİA demo talebiniz', 'Merhaba {ad},\n\n{firma} adına ilettiğiniz demo talebi için teşekkür ederiz. Acente panelimizi size canlı olarak göstermek isteriz. Size uygun bir gün ve saati bu e-postaya yanıt vererek bildirebilir misiniz?' + IMZA_TR],
     en: ['Your My Umrah Guide demo request', 'Hello {ad},\n\nThank you for your demo request on behalf of {firma}. We would love to show you our agency panel live. Could you reply with a day and time that suits you?' + IMZA_EN],
   },
   {
@@ -42,7 +42,7 @@ export const SABLONLAR: Sablon[] = [
   {
     ad: 'Esnaf başvurusu: onaylandı',
     turler: ['esnaf'],
-    tr: ['Esnaf başvurunuz onaylandı', 'Merhaba {ad},\n\n{firma} için yaptığınız başvuru onaylandı. Dükkan kodunuz ve giriş bilgileriniz ayrıca iletilecek. Umre Rehberim ailesine hoş geldiniz.' + IMZA_TR],
+    tr: ['Esnaf başvurunuz onaylandı', 'Merhaba {ad},\n\n{firma} için yaptığınız başvuru onaylandı. Dükkan kodunuz ve giriş bilgileriniz ayrıca iletilecek. KASVİA ailesine hoş geldiniz.' + IMZA_TR],
     en: ['Your merchant application is approved', 'Hello {ad},\n\nYour application for {firma} has been approved. Your shop code and sign-in details will be sent separately. Welcome to My Umrah Guide.' + IMZA_EN],
   },
   {

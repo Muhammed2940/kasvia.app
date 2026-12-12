@@ -93,14 +93,16 @@ export function paketAktif(id: PaketId): boolean {
  * Kur yoksa veya fiyat TL değilse paketler.json metni aynen döner.
  */
 export function paketFiyat(dil: Dil, anahtar: PaketAnahtar): { metin: string; oznitelik: Record<string, string> } {
-  const sabit = { metin: paketHam(dil, anahtar), oznitelik: {} };
+  const id = PAKET_IDLER.find((p) => anahtar === `paketler${PAKET_ONEK[p]}Price`);
+  const kaynak: Record<string, string> = id ? { 'data-paket-fiyat': id } : {};
+  const sabit = { metin: paketHam(dil, anahtar), oznitelik: kaynak };
   if (dil === 'tr') return sabit;
   const tl = tlTutar(paketHam('tr', anahtar));
   if (tl === null) return sabit;
   const pb = KUR.paraBirimi[dil];
   const tutar = cevir(tl, pb, kur.kurlar as Kurlar);
   if (tutar === null) return sabit;
-  return { metin: dovizMetni(dil, tutar, pb), oznitelik: { 'data-tl': String(tl), 'data-pb': pb } };
+  return { metin: dovizMetni(dil, tutar, pb), oznitelik: { ...kaynak, 'data-tl': String(tl), 'data-pb': pb } };
 }
 
 /** Dil öneki olmayan yol ('/yasal/gizlilik') → dile göre yol ('/en/yasal/gizlilik'). */

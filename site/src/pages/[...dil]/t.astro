@@ -1,5 +1,5 @@
 ---
-// Aile Takibi izleyicisi: https://ALAN/t/#<token>  (demo: /t/#demo)
+// Aile Takibi izleyicisi: https://ALAN/t/#<token>
 // Sözleşme: umrerehberim/docs/plan/AILE_TAKIBI_SOZLESME.md ("Web sayfası /t/").
 // Kendi kabuğu var (üst şerit + tam ekran harita); Base.astro'nun üst/alt bilgisi kullanılmaz.
 // noindex + referrer no-referrer; token yalnız location.hash'te, API'ye POST gövdesiyle gider.
@@ -30,8 +30,8 @@ const baslik = `${T.baslik} | ${t('site.ad')}`;
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#235347" />
-    <link rel="icon" type="image/png" href="/og.png" />
-    <link rel="apple-touch-icon" href="/og.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body class="flex h-dvh flex-col overflow-hidden bg-zemin text-metin antialiased">
     <header class="yesil-degrade z-[1200] flex shrink-0 items-center gap-3 px-4 py-2.5 text-white">
@@ -39,13 +39,6 @@ const baslik = `${T.baslik} | ${t('site.ad')}`;
         <Logo boyut={30} koyu />
         <span class="baslik truncate text-[17px] font-bold leading-tight">{T.baslik}</span>
       </a>
-      <span
-        data-r="demo-rozet"
-        hidden
-        class="rounded-full bg-altin px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap text-emerald-900"
-      >
-        {T.demoRozet}
-      </span>
       <nav class="ms-auto flex items-center gap-1 text-[13px]" aria-label="Language">
         {
           DILLER.map((d) => (

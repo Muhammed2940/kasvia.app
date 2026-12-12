@@ -95,15 +95,15 @@ const satirlar: { ad: string; d: Satir; oz?: Record<string, string>[] }[] = [
       <p class="mx-auto mt-4 max-w-3xl text-lg leading-relaxed text-emerald-900/85 sm:text-[19px] text-pretty">{T.alt}</p>
     </section>
 
-    <!-- 2. Telefon maketi + üç dijital kart -->
+    <!-- 2. KASVİA logosu ve dijital paketler -->
     <section class="mx-auto w-full max-w-[1536px] px-4 md:px-6 xl:ps-0">
       <div class="grid items-center gap-6 xl:grid-cols-[318px_minmax(0,1fr)]">
         <img
-          src="/img/paketler/telefon.webp"
-          alt={T.telefonGorsel}
+          src={dil === 'ar' ? '/logo.png' : `/img/kasvia-${dil}.png`}
+          alt=""
           width="318"
-          height="460"
-          class="telefon-solma hidden xl:block"
+          height="318"
+          class="hidden xl:block"
         />
         <div class="mx-auto grid w-full max-w-xl gap-6 pt-3 lg:max-w-none lg:grid-cols-3 lg:gap-5">
           {
@@ -309,9 +309,6 @@ const satirlar: { ad: string; d: Satir; oz?: Record<string, string>[] }[] = [
 <style>
   .paket-zemin {
     background: linear-gradient(180deg, #f8f2e7 0%, #f6f3ec 40%, #f6f3ec 100%);
-  }
-  .telefon-solma {
-    mask-image: radial-gradient(ellipse 85% 75% at 55% 50%, #000 62%, transparent 100%);
   }
   .umre-kart {
     background:

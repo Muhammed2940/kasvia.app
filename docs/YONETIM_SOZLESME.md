@@ -150,5 +150,4 @@ Config (gizli klasör `config.php`, depoya girmez): `web_origins`, `panel_origin
 
 ## Panel bölümleri
 Genel bakış · Başvurular (tür sekmeleri, durum, notlar, e-posta) · Hesap silme · Paketler · Gelir ve ödemeler ·
-Site içeriği · Destek ve iletişim · Bakım modu · E-posta kuyruğu · Yayın. Demo kipi: `/yonetim/#demo`
-(Firebase'e bağlanmaz, örnek veri).
+Site içeriği · Destek ve iletişim · Bakım modu · E-posta kuyruğu · Yayın. Yalnız canlı Firebase personel girişiyle çalışır; demo kipi kaldırıldı.

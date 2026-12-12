@@ -18,7 +18,9 @@ sağlaması gereken bilgi/karar.
 - [x] Yerel metin paneli (`npm run admin`, geliştirici aracı): depo varsayılan metinleri, yasal metinler
 - [x] Panel: giriş (personel), rollere göre menü, genel bakış, başvurular (tür/durum/arama, notlar, atama, toplu
       e-posta, CSV), hesap silme, paketler, gelir ve ödemeler (grafik + tablo, hak edişler), site içeriği (TR/EN/AR),
-      destek bilgileri + bakım modu, e-posta kuyruğu, yayın; demo kipi
+      destek bilgileri + bakım modu, e-posta kuyruğu, yayın; yalnız canlı Firebase girişi
+- [x] Panelde mobil uygulamanın acente ve kişi kayıtlarını canlı göster. Acente ekle/düzenle, acente hesabı aç, kişiyi ata ve acente hesabının profilini kaldır.
+- [ ] Tek panelden yönetim akışlarını canlı ortamda doğrula.
 - [x] Site: `firestore_aktar.mjs` (içerik + paketler), bakım ekranı, CSP, iş akışına `icerik-guncellendi`
 - [x] Firestore kuralları + 219 test (uygulama deposu; commit ve deploy bekliyor)
 - [ ] PHP: `/v1/web/lead`, `/v1/web/deletion-request`, `/v1/admin/site/publish`, `/v1/admin/lead-file`, `bin/mail_gonder.php`
@@ -80,7 +82,7 @@ Play Store / App Store başvurusu bunları ister.
 - (SAHİP) PayTR mağaza no / anahtar / tuz (yalnız Plesk gizli klasörüne), test modu onayı
 
 ## Faz 4: Web uygulamaları
-- [x] Aile Takibi izleyicisi: `https://www.ALAN/t/#<token>` (TR/EN/AR, Leaflet + OSM, `POST api/v1/track`, `/t/#demo` kipi). Ayrı alt alan (`aile.ALAN`) gerekmedi; sözleşme `/t/` yolunu istiyor. Kalan: gerçek API ile uçtan uca deneme (`umre-api` `/v1/track` bitince), alan adı gelince CSP'de `api.ALAN` zaten tanımlı
+- [x] Aile Takibi izleyicisi: `https://www.ALAN/t/#<token>` (TR/EN/AR, Leaflet + OSM, `POST api/v1/track`; yalnız gerçek paylaşım tokenı). Ayrı alt alan (`aile.ALAN`) gerekmedi; sözleşme `/t/` yolunu istiyor. Kalan: gerçek API ile uçtan uca deneme (`umre-api` `/v1/track` bitince), alan adı gelince CSP'de `api.ALAN` zaten tanımlı
 - [ ] `panel.ALAN`: Flutter Web acente paneli denemesi (uygulama deposundan derlenir)
 
 ## Faz 5
@@ -91,3 +93,9 @@ Alan adı · logo · şirket bilgileri · avukat · SMTP · PayTR bilgileri · a
 mağaza linkleri · pilot acente ekran görüntüsü izinleri.
 
 - [ ] Rehber mekân fotoğrafları: 31/40 hazır (Wikimedia Commons + Openverse/Flickr, lisanslar `site/src/data/mekan-foto.json`). Eksik 9: Ebû Kubeys (Wikimedia sınırı, `node ../tool/mekan_foto.mjs` ile tekrar dene), Kuba (uygun lisanslı foto yok), Taif/İbn Abbas (doğrulanmış foto yok), Ci'râne, Harameyn Müzesi, Mescid-i Biat, Mescid-i Cuma, Hudeybiye, Cuhfe.
+
+## Gerçek veri temizliği (11 Aralık 2026)
+- [x] Yönetim paneli demo katmanını ve giriş bağlantılarını kaldır; boş koleksiyonları açıkla.
+- [x] Salt okunur gerçek acente aktarımını derlemeye bağla; boş listeyi sitede gizle (TR/EN/AR).
+- [x] Kaynaksız ziyaretçi sayısı, örnek firma adı, destek süresi ve ödeme iddialarını temizle; aile takibindeki sahte kişi/konum kipini kaldır.
+- [x] PHP kurulumu durduruldu: `API_HAZIR=false`; PHP uçlarında çalışma yapılmaz.

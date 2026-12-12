@@ -1,6 +1,8 @@
 // Panel: Firebase Auth + Firestore.
 // Yönlendirme: #/<bölüm>[/<ek>]  ör. #/basvurular/acente
 import { Baglam, YETKI, type BolumId } from './baglam';
+import { muhasebe } from './muhasebe';
+import { mobilVeriler } from './mobil-veriler';
 import { acenteler, kisiler } from './uygulama';
 import { basvurular } from './basvurular';
 import { eposta, gelir, genel, icerik, iletisim, paketler, silme, yayin } from './bolumler';
@@ -11,10 +13,12 @@ const BOLUMLER: { id: BolumId; ad: string; ikon: string; grup: string; ciz: (k: 
   { id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: genel },
   { id: 'acenteler', ad: 'Acenteler', ikon: 'paket', grup: 'Uygulama', ciz: acenteler },
   { id: 'kisiler', ad: 'Kişiler', ikon: 'pano', grup: 'Uygulama', ciz: kisiler },
+  { id: 'mobilveriler', ad: 'Mobil veriler', ikon: 'pano', grup: 'Uygulama', ciz: mobilVeriler },
   { id: 'basvurular', ad: 'Başvurular', ikon: 'gelen', grup: 'İletişim', ciz: (k, b, _g, ek) => basvurular(k, b, ek) },
   { id: 'eposta', ad: 'E-posta', ikon: 'posta', grup: 'İletişim', ciz: eposta },
   { id: 'silme', ad: 'Hesap silme', ikon: 'silme', grup: 'İletişim', ciz: silme },
   { id: 'paketler', ad: 'Paketler', ikon: 'paket', grup: 'Satış', ciz: paketler },
+  { id: 'muhasebe', ad: 'Genel muhasebe', ikon: 'para', grup: 'Satış', ciz: muhasebe },
   { id: 'gelir', ad: 'Gelir ve ödemeler', ikon: 'para', grup: 'Satış', ciz: gelir },
   { id: 'icerik', ad: 'Site içeriği', ikon: 'metin', grup: 'Site', ciz: icerik },
   { id: 'iletisim', ad: 'Destek ve bakım', ikon: 'bakim', grup: 'Site', ciz: iletisim },
@@ -37,7 +41,7 @@ function girisEkrani(veri: Veri, hata?: string) {
   const form = el(
     'form',
     { class: 'yn-giris-kart', novalidate: true },
-    el('div', { class: 'yn-logo' }, el('span', { class: 'yn-logo-isaret' }, 'UR'), el('div', {}, el('strong', {}, 'Umre Rehberim'), el('span', {}, 'Yönetim paneli'))),
+    el('div', { class: 'yn-logo' }, el('img', { class: 'yn-logo-isaret', src: new URL('../logo.png', document.baseURI).pathname, alt: '', width: '40', height: '40' }), el('div', {}, el('strong', {}, 'KASVİA'), el('span', {}, 'Yönetim paneli'))),
     el('label', { class: 'yn-alan' }, el('span', {}, 'Kullanıcı ID'), id),
     el('label', { class: 'yn-alan' }, el('span', {}, 'Şifre'), sifre),
     mesaj,
@@ -76,7 +80,7 @@ function kabuk(veri: Veri, ben: Kullanici) {
   const yanCubuk = el(
     'aside',
     { class: 'yn-yan' },
-    el('div', { class: 'yn-logo' }, el('span', { class: 'yn-logo-isaret' }, 'UR'), el('div', {}, el('strong', {}, 'Umre Rehberim'), el('span', {}, 'Yönetim paneli'))),
+    el('div', { class: 'yn-logo' }, el('img', { class: 'yn-logo-isaret', src: new URL('../logo.png', document.baseURI).pathname, alt: '', width: '40', height: '40' }), el('div', {}, el('strong', {}, 'KASVİA'), el('span', {}, 'Yönetim paneli'))),
     menu,
     el(
       'div',
@@ -126,7 +130,7 @@ function kabuk(veri: Veri, ben: Kullanici) {
         return parca;
       }),
     );
-    document.title = `${yeni ? `(${yeni}) ` : ''}${BOLUMLER.find((x) => x.id === aktif)?.ad ?? ''} · Yönetim · Umre Rehberim`;
+    document.title = `${yeni ? `(${yeni}) ` : ''}${BOLUMLER.find((x) => x.id === aktif)?.ad ?? ''} · Yönetim · KASVİA`;
   };
   b.dinle(menuCiz);
 

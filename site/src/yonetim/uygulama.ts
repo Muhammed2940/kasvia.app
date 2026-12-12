@@ -1,3 +1,4 @@
+import { acenteMuhasebesi } from './muhasebe';
 import type { Baglam } from './baglam';
 import { alan, bildir, doldur, dugme, el, onayla, pencere } from './ui';
 import type { Acente, Kisi } from './uygulama-verisi';
@@ -40,18 +41,108 @@ function acenteFormu(b: Baglam, acente?: Acente) {
   }]);
 }
 
+function bilgiListesi(degerler: [string, string][]) {
+  return el('dl', { class: 'yn-uygulama-form' },
+    degerler.map(([etiket, deger]) => el('div', {}, el('dt', {}, el('strong', {}, etiket)), el('dd', {}, deger || '—'))));
+}
+
+function kisiYonetilebilir(b: Baglam, kisi: Kisi) {
+  return (b.superMi || b.ben.rol === 'yonetici') && kisi.tasinabilir && kisi.id !== b.ben.uid;
+}
+
+async function kisiKaldir(b: Baglam, kisi: Kisi) {
+  if (!await onayla(`${kisi.ad} uygulamanın kişi listesinden kaldırılacak ve uygulama profiline erişimi sona erecek. Firebase kimlik kaydı kalır.`, 'Kaldır', true)) return;
+  await b.veri.uygulama.kisiKaldir(kisi);
+  bildir('Kişi profili kaldırıldı.');
+}
+
+function kisiDetayi(b: Baglam, kisi: Kisi, acenteAdi: string) {
+  const konum = el('div');
+  const konumuGorebilir = b.superMi || b.ben.rol === 'yonetici';
+  const govde = el('div', {}, bilgiListesi([
+    ['Kullanıcı ID', kisi.loginId],
+    ['Rol', roller[kisi.rol] ?? kisi.rol],
+    ['Acente', acenteAdi],
+    ['Telefon', kisi.telefon],
+    ['E-posta', kisi.eposta],
+    ['Kayıt durumu', `${kisi.demo ? 'Deneme' : 'Normal'}${kisi.devreDisi ? ' · Devre dışı' : ''}`],
+  ]), konumuGorebilir ? el('h4', {}, 'Uygulamadaki son konum') : null, konum);
+  let kapat: (() => void) | undefined;
+  if (konumuGorebilir) {
+    doldur(konum, bos('Konum kaydı okunuyor…'));
+    kapat = b.veri.uygulama.konumuDinle(kisi, (k) => {
+      doldur(konum, k ? bilgiListesi([
+        ['Kayıt zamanı', k.zaman.toLocaleString('tr-TR')],
+        ['Koordinatlar', `${k.enlem.toFixed(6)}, ${k.boylam.toFixed(6)}`],
+        ['Doğruluk', k.dogruluk === undefined ? '' : `±${Math.round(k.dogruluk)} metre`],
+      ]) : bos('Paylaşılan acente konumu bulunamadı.'));
+    }, (e) => doldur(konum, hata(e)));
+  }
+  pencere(kisi.ad || 'Kişi detayı', govde, [{ metin: 'Kapat' }], false, () => kapat?.());
+}
+
+function acenteDetayi(b: Baglam, a: Acente) {
+  const finansYetkisi = b.superMi || b.ben.rol === 'muhasebe';
+  const muhasebe = el('div');
+  const kisiler = el('div', {}, bos('Bağlı kişiler yükleniyor…'));
+  const degerler: [string, string][] = [
+    ['Durum', a.is_active ? 'Aktif' : 'Pasif'],
+    ['Kayıt türü', a.demo ? 'Deneme' : 'Normal'],
+    ['Telefon', a.phone],
+    ['E-posta', a.email],
+    ['Adres', a.address],
+    ['Açıklama', a.description],
+  ];
+  const yonetebilir = b.superMi || b.ben.rol === 'yonetici';
+  const govde = el('div', {}, bilgiListesi(degerler), el('h4', {}, 'Bağlı kişiler'),
+    yonetebilir && a.is_active ? dugme('Bu acenteye kişi ekle', () => kisiFormu(b, [a], a.id), 'ana') : null,
+    kisiler, finansYetkisi ? muhasebe : null);
+  const kapat = b.veri.uygulama.kisileriDinle((liste) => {
+    doldur(kisiler, el('p', { class: 'yn-ipucu' }, `${liste.length} kişi`),
+      tablo(['Ad soyad', 'Rol', 'Kayıt türü', ...(yonetebilir ? ['İşlem'] : [])], liste.map((k) => el('tr', {},
+        el('td', {}, dugme(k.ad || 'Adsız kişi', () => kisiDetayi(b, k, a.name), 'sade')),
+        el('td', {}, roller[k.rol] ?? k.rol),
+        el('td', {}, k.demo ? 'Deneme' : 'Normal'),
+        yonetebilir ? el('td', {},
+          kisiYonetilebilir(b, k) && !k.bireysel ? dugme('Kaldır', () => kisiKaldir(b, k), 'tehlike') : null) : null,
+      )), 'Bu acenteye bağlı kişi yok.'));
+  }, (e) => doldur(kisiler, hata(e)), a.id);
+  const kapatMuhasebe = finansYetkisi ? acenteMuhasebesi(b, a.id, muhasebe) : undefined;
+  const islemler: NonNullable<Parameters<typeof pencere>[2]> = [{ metin: 'Kapat' }];
+  if (b.superMi) {
+    const durumIslemi = a.is_active ? 'Pasife al' : 'Aktif et';
+    islemler.push({ metin: durumIslemi, tik: async () => {
+      if (!await onayla(`${a.name} ${a.is_active ? 'pasife alınacak' : 'aktif edilecek'}.`, durumIslemi)) return false;
+      await b.veri.uygulama.acenteDurumuDegistir(a.id, !a.is_active);
+      bildir(a.is_active ? 'Acente pasife alındı.' : 'Acente aktif edildi.');
+    } });
+    islemler.push({ metin: 'Düzenle', tik: () => { acenteFormu(b, a); return false; } });
+    if (!a.is_active) islemler.push({ metin: 'Acenteyi sil', tur: 'tehlike', tik: async () => {
+      if (!await onayla(`${a.name} acente kaydı kalıcı olarak silinecek.`, 'Acenteyi sil', true)) return false;
+      await b.veri.uygulama.acenteSil(a);
+      bildir('Acente silindi.');
+    } });
+  }
+  pencere(a.name || 'Acente detayı', govde, islemler, true, () => {
+    kapat();
+    kapatMuhasebe?.();
+  });
+}
+
 export function acenteler(k: HTMLElement, b: Baglam) {
   const liste = el('div', {}, bos('Acenteler yükleniyor…'));
   doldur(k, el('div', { class: 'yn-bolum-bas' }, el('h2', {}, 'Acenteler'),
     b.superMi ? dugme('Acente ekle', () => acenteFormu(b), 'ana') : null), liste);
   return b.veri.uygulama.acenteleriDinle((acenteler) => {
-    doldur(liste, tablo(['Acente', 'Durum', 'İletişim', ...(b.superMi ? ['İşlem'] : [])],
+    doldur(liste, el('p', { class: 'yn-ipucu' }, `${acenteler.length} acente · ${acenteler.filter((a) => a.demo).length} deneme kaydı`),
+      tablo(['Acente', 'Durum', 'Kayıt türü', 'İletişim', ...(b.superMi ? ['İşlem'] : [])],
       acenteler.map((a) => el('tr', {},
-        el('td', {}, a.name || 'Adsız acente'),
+        el('td', {}, dugme(a.name || 'Adsız acente', () => acenteDetayi(b, a), 'sade')),
         el('td', {}, a.is_active ? 'Aktif' : 'Pasif'),
+        el('td', {}, a.demo ? 'Deneme' : 'Normal'),
         el('td', {}, [a.phone, a.email].filter(Boolean).join(' · ') || '—'),
         b.superMi ? el('td', {}, dugme('Düzenle', () => acenteFormu(b, a))) : null,
-      )), 'Henüz gerçek acente kaydı yok.'));
+      )), 'Henüz acente kaydı yok.'));
   }, (e) => doldur(liste, hata(e)));
 }
 
@@ -65,13 +156,13 @@ function acenteSec(acenteler: Acente[], aktifId = '', ayrilabilir = false) {
   return secim;
 }
 
-function kisiFormu(b: Baglam, acenteler: Acente[]) {
+function kisiFormu(b: Baglam, acenteler: Acente[], seciliAcente?: string) {
   const ad = el('input', { required: true, maxlength: '60' });
   const tc = el('input', { required: true, inputmode: 'numeric', pattern: '[1-9][0-9]{10}', maxlength: '11' });
   const tel = el('input', { type: 'tel', maxlength: '30' });
   const rol = el('select', {}, el('option', { value: 'misafir' }, roller.misafir),
     el('option', { value: 'acente_admin' }, roller.acente_admin));
-  const acente = acenteSec(acenteler);
+  const acente = acenteSec(acenteler, seciliAcente);
   const form = el('form', { class: 'yn-uygulama-form', autocomplete: 'off' }, alan('Ad soyad', ad), alan('T.C. kimlik numarası', tc),
     alan('Telefon', tel), alan('Hesap türü', rol), alan('Acente', acente));
   form.onsubmit = (e) => e.preventDefault();
@@ -91,7 +182,7 @@ function kisiFormu(b: Baglam, acenteler: Acente[]) {
 }
 
 function atamaFormu(b: Baglam, kisi: Kisi, acenteler: Acente[]) {
-  const secenekler = kisi.bireysel && kisi.agencyId ? acenteler.filter((a) => a.id === kisi.agencyId) : acenteler;
+  const secenekler = acenteler.filter((a) => !kisi.bireysel || !kisi.agencyId || a.id === kisi.agencyId);
   const secim = acenteSec(secenekler, kisi.agencyId, kisi.bireysel);
   const form = el('form', { class: 'yn-uygulama-form' }, alan('Acente', secim),
     el('p', { class: 'yn-ipucu' }, 'Acente değişince önceki sefer, otel ve oda atamaları temizlenir.'),
@@ -125,26 +216,25 @@ export function kisiler(k: HTMLElement, b: Baglam) {
     const terim = arama.value.trim().toLocaleLowerCase('tr');
     const sonuc = kisiler.filter((p) => p.ad.toLocaleLowerCase('tr').includes(terim) || p.loginId.toLowerCase().includes(terim));
     const satirlar = sonuc.map((p) => {
-      const islemler = yonetebilir && p.tasinabilir && p.id !== b.ben.uid;
+      const islemler = kisiYonetilebilir(b, p);
+      const acenteAdi = !p.agencyId ? 'Acentesiz' : acenteAdlari.get(p.agencyId) || 'Acente adı alınamadı';
       return el('tr', {},
-        el('td', {}, p.ad || 'Adsız kişi'),
+        el('td', {}, dugme(p.ad || 'Adsız kişi', () => kisiDetayi(b, p, acenteAdi), 'sade')),
         el('td', {}, p.loginId || '—'),
         el('td', {}, roller[p.rol] ?? p.rol, p.bireysel ? ' · Bireysel' : ''),
-        el('td', {}, !p.agencyId ? 'Acentesiz' : acenteAdlari.get(p.agencyId) || 'Acente adı alınamadı'),
+        el('td', {}, p.demo ? 'Deneme' : 'Normal', p.devreDisi ? ' · Devre dışı' : ''),
+        el('td', {}, acenteAdi),
         yonetebilir ? el('td', {}, el('div', { class: 'yn-uygulama-islemler' },
-          islemler && acenteler ? dugme('Acente ata', () => atamaFormu(b, p, acenteler!)) : null,
-          islemler && !p.bireysel ? dugme('Kaldır', async () => {
-            if (!await onayla(`${p.ad} uygulamanın kişi listesinden kaldırılacak ve uygulama profiline erişimi sona erecek. Firebase kimlik kaydı kalır.`, 'Kaldır', true)) return;
-            await b.veri.uygulama.kisiKaldir(p);
-            bildir('Kişi profili kaldırıldı.');
-          }, 'tehlike') : null,
+          islemler && !p.devreDisi && acenteler ? dugme('Acente ata', () => atamaFormu(b, p, acenteler!)) : null,
+          islemler && !p.bireysel ? dugme('Kaldır', () => kisiKaldir(b, p), 'tehlike') : null,
         )) : null,
       );
     });
     doldur(liste, acenteHatasi ? hata(acenteHatasi) : null,
       yonetebilir && acenteler && ekle.disabled ? el('p', { class: 'yn-ipucu' }, 'Kişi eklemek için önce aktif bir acente oluşturun.') : null,
-      tablo(['Ad soyad', 'Kullanıcı ID', 'Hesap türü', 'Acente', ...(yonetebilir ? ['İşlemler'] : [])],
-        satirlar, terim ? 'Aramaya uyan kişi yok.' : 'Henüz gerçek kişi kaydı yok.'));
+      el('p', { class: 'yn-ipucu' }, `${sonuc.length} / ${kisiler.length} kişi · ${sonuc.filter((p) => p.demo).length} deneme kaydı`),
+      tablo(['Ad soyad (A–Z)', 'Kullanıcı ID', 'Hesap türü', 'Kayıt durumu', 'Acente', ...(yonetebilir ? ['İşlemler'] : [])],
+        satirlar, terim ? 'Aramaya uyan kişi yok.' : 'Henüz kişi kaydı yok.'));
   };
 
   arama.oninput = ciz;

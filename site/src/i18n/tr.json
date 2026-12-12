@@ -1,7 +1,7 @@
 {
   "site": {
-    "ad": "Umre Rehberim",
-    "aciklama": "Umre Rehberim: dualar, Kur'an-ı Kerim, ezan vakitleri, kıble, gezilecek yerler, sesli rehber ve aile takibiyle umrenizde yanınızda olan rehber uygulaması."
+    "ad": "KASVİA",
+    "aciklama": "KASVİA: dualar, Kur'an-ı Kerim, ezan vakitleri, kıble, gezilecek yerler, sesli rehber ve aile takibiyle umrenizde yanınızda olan rehber uygulaması."
   },
   "nav": {
     "anaSayfa": "Anasayfa",
@@ -80,9 +80,9 @@
   },
   "silme": {
     "baslik": "Hesap silme",
-    "giris": "Umre Rehberim hesabınızı ve ilişkili verilerinizi istediğiniz zaman silebilirsiniz. Bu sayfa hem uygulama içinden silmeyi hem de uygulamaya erişemeyenler için talep yolunu anlatır.",
+    "giris": "KASVİA hesabınızı ve ilişkili verilerinizi istediğiniz zaman silebilirsiniz. Bu sayfa hem uygulama içinden silmeyi hem de uygulamaya erişemeyenler için talep yolunu anlatır.",
     "uygulamaBaslik": "Uygulama içinden silme",
-    "adim1": "Umre Rehberim uygulamasını açın ve Google hesabınızla giriş yapın.",
+    "adim1": "KASVİA uygulamasını açın ve Google hesabınızla giriş yapın.",
     "adim2": "Alt menüden Profil sekmesine gidin.",
     "adim3": "Sayfanın altındaki “Hesabımı sil” düğmesine dokunun.",
     "adim4": "Onay penceresinde “Kalıcı olarak sil” seçin ve Google hesabınızla yeniden doğrulayın.",
@@ -109,7 +109,7 @@
     "whatsappYaz": "WhatsApp'tan yazın",
     "bilgiYok": "Yakında eklenecek",
     "ipucuBaslik": "Hızlı yardım",
-    "ipucu1": "Konum, bildirim veya mikrofon çalışmıyorsa telefonunuzun Ayarlar > Uygulamalar > Umre Rehberim > İzinler bölümünü kontrol edin.",
+    "ipucu1": "Konum, bildirim veya mikrofon çalışmıyorsa telefonunuzun Ayarlar > Uygulamalar > KASVİA > İzinler bölümünü kontrol edin.",
     "ipucu2": "Paket ve ödeme sorularında ödeme tarihini ve uygulamada kullandığınız Google hesabını belirtin.",
     "ipucu3": "Hesabınızı silmek için Hesap silme sayfasına bakın."
   },
@@ -148,7 +148,7 @@
   },
   "indir": {
     "baslik": "Uygulamayı indirin",
-    "metin": "Umre Rehberim Android ve iPhone için hazırlanıyor. Mağaza bağlantıları açıldığında burada yer alacak."
+    "metin": "KASVİA Android ve iPhone için hazırlanıyor. Mağaza bağlantıları açıldığında burada yer alacak."
   },
   "hazirlaniyor": {
     "metin": "Bu sayfa hazırlanıyor. Kısa süre içinde burada olacak.",

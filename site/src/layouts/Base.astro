@@ -23,7 +23,25 @@ const tamBaslik = baslik ? `${baslik} | ${siteAdi}` : siteAdi;
 const acik = aciklama ?? t('site.aciklama');
 const mutlak = (p: string) => new URL(p, SITE_URL).href;
 const kanonik = mutlak(yol(dil, yalin));
-const ogGorsel = mutlak('/og.png');
+const markaIkonu = '/img/kasvia-simge.png';
+const ogGorsel = mutlak(`/img/og-${dil === 'tr' ? 'tr' : 'en'}.png`);
+const anaSayfa = mutlak('/');
+const markaVerisi = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: siteAdi, url: anaSayfa },
+    { '@type': 'Organization', name: siteAdi, url: anaSayfa, logo: mutlak(markaIkonu) },
+    {
+      '@type': 'MobileApplication',
+      name: siteAdi,
+      operatingSystem: 'Android, iOS',
+      applicationCategory: 'TravelApplication',
+      description: acik,
+      inLanguage: DILLER,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -38,8 +56,15 @@ const ogGorsel = mutlak('/og.png');
     {!noindex && DILLER.map((d) => <link rel="alternate" hreflang={d} href={mutlak(yol(d, yalin))} />)}
     {!noindex && <link rel="alternate" hreflang="x-default" href={mutlak(yol(VARSAYILAN, yalin))} />}
     <meta name="theme-color" content="#235347" />
-    <link rel="icon" type="image/png" href="/og.png" />
-    <link rel="apple-touch-icon" href="/og.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href={markaIkonu} />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    {!noindex && <link rel="sitemap" type="application/xml" href="/sitemap.xml" />}
+    <meta name="application-name" content={siteAdi} />
+    <meta name="apple-mobile-web-app-title" content={siteAdi} />
+    {yalin === '/' && !noindex && (
+      <script type="application/ld+json" set:html={JSON.stringify(markaVerisi).replace(/</g, '\\u003c')} />
+    )}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteAdi} />
@@ -47,9 +72,15 @@ const ogGorsel = mutlak('/og.png');
     <meta property="og:description" content={acik} />
     <meta property="og:url" content={kanonik} />
     <meta property="og:image" content={ogGorsel} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={siteAdi} />
     <meta property="og:locale" content={OG_YEREL[dil]} />
     {DILLER.filter((d) => d !== dil).map((d) => <meta property="og:locale:alternate" content={OG_YEREL[d]} />)}
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tamBaslik} />
+    <meta name="twitter:description" content={acik} />
+    <meta name="twitter:image" content={ogGorsel} />
   </head>
   <body class="min-h-screen flex flex-col bg-zemin text-metin antialiased">
     <a

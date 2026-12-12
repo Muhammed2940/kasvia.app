@@ -1,22 +1,30 @@
 ---
-// Umre Rehberim logosu (uygulamadaki assets/icons/logo.png ile aynı).
-// Açık zemin: özgün renkler (/img/logo.webp). Koyu zemin: siyah kısımlar mint (#DAF1DE) (/img/logo-koyu.webp).
-// Logonun yanında her zaman site adı yazılı olduğu için görsel dekoratiftir (alt="").
+// KASVİA simgesi, yanında site adı yazıldığı için dekoratiftir.
 interface Props {
-  /** Yükseklik (px) */
   boyut?: number;
   koyu?: boolean;
   class?: string;
 }
 const { boyut = 44, koyu = false, class: sinif } = Astro.props;
-const genislik = Math.round((boyut * 201) / 192);
 ---
 
-<img
-  src={koyu ? '/img/logo-koyu.webp' : '/img/logo.webp'}
-  width={genislik}
-  height={boyut}
-  alt=""
-  decoding="async"
-  class:list={['shrink-0 select-none', sinif]}
-/>
+<span
+  class:list={['kasvia-simge shrink-0 select-none', koyu && 'kasvia-simge-koyu', sinif]}
+>
+  <img src="/img/kasvia-simge.png" alt="" width={boyut} height={boyut} decoding="async" />
+</span>
+
+<style>
+  .kasvia-simge {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 0.75rem;
+  }
+  .kasvia-simge-koyu {
+    background: #f3f8f4;
+  }
+  .kasvia-simge img {
+    display: block;
+  }
+</style>

@@ -1,7 +1,7 @@
 {
   "site": {
-    "ad": "My Umrah Guide",
-    "aciklama": "My Umrah Guide: a guide app by your side during Umrah, with prayers, the Holy Quran, prayer times, qibla, places to visit, an audio guide and family tracking."
+    "ad": "KASVİA",
+    "aciklama": "KASVİA: a guide app by your side during Umrah, with prayers, the Holy Quran, prayer times, qibla, places to visit, an audio guide and family tracking."
   },
   "nav": {
     "anaSayfa": "Home",
@@ -80,9 +80,9 @@
   },
   "silme": {
     "baslik": "Account deletion",
-    "giris": "You can delete your My Umrah Guide account and associated data at any time. This page explains how to delete in the app and how to request deletion if you cannot access the app.",
+    "giris": "You can delete your KASVİA account and associated data at any time. This page explains how to delete in the app and how to request deletion if you cannot access the app.",
     "uygulamaBaslik": "Delete in the app",
-    "adim1": "Open the My Umrah Guide app and sign in with your Google account.",
+    "adim1": "Open the KASVİA app and sign in with your Google account.",
     "adim2": "Go to the Profile tab in the bottom menu.",
     "adim3": "Tap “Delete my account” at the bottom of the page.",
     "adim4": "Choose “Delete permanently” in the confirmation dialog and verify again with your Google account.",
@@ -109,7 +109,7 @@
     "whatsappYaz": "Message on WhatsApp",
     "bilgiYok": "Coming soon",
     "ipucuBaslik": "Quick help",
-    "ipucu1": "If location, notifications or the microphone do not work, check Settings > Apps > My Umrah Guide > Permissions on your phone.",
+    "ipucu1": "If location, notifications or the microphone do not work, check Settings > Apps > KASVİA > Permissions on your phone.",
     "ipucu2": "For package and payment questions, include the payment date and the Google account you use in the app.",
     "ipucu3": "To delete your account, see the Account deletion page."
   },
@@ -148,7 +148,7 @@
   },
   "indir": {
     "baslik": "Get the app",
-    "metin": "My Umrah Guide is being prepared for Android and iPhone. Store links will appear here once available."
+    "metin": "KASVİA is being prepared for Android and iPhone. Store links will appear here once available."
   },
   "hazirlaniyor": {
     "metin": "This page is being prepared and will be available soon.",

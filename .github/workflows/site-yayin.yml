@@ -1,24 +1,27 @@
-# Tanıtım sitesini derler ve açık site deposuna (GitHub Pages) yayınlar.
-# Tetikleyiciler: bu depoya push, uygulama deposundan "uygulama-guncellendi" sinyali, yönetim panelinden
-# "icerik-guncellendi" (umre-api /v1/admin/site/publish), elle çalıştırma (panel PHP'siz yayında buraya yönlendirir).
-# Gizli anahtar: SITE_TOKEN (Settings → Secrets). Uygulama deposunu okur, site deposuna yazar.
+# KASVİA tanıtım sitesini derler ve GitHub Pages'e (kasvia.app deposu, gh-pages dalı) yayınlar.
+# Depo düzeni (Muhammed2940/kasvia.app): main = uygulama, web = bu web kaynağı, gh-pages = derlenmiş site.
+# Tetikleyici: web dalına push. (repository_dispatch / workflow_dispatch yalnız varsayılan daldaki
+# iş akışlarında çalışır; o yüzden elle yayın için web dalına boş commit atmak yeterli.)
+# Aynı depo olduğu için ek gizli anahtar gerekmez: GITHUB_TOKEN (contents: write).
 name: Site yayini
 
 on:
   push:
-    branches: [main]
+    branches: [web]
   repository_dispatch:
     types: [uygulama-guncellendi, icerik-guncellendi]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: site-yayin
   cancel-in-progress: true
 
 env:
-  UYGULAMA_DEPO: Muhammed2940/umrerehberim
-  SITE_DEPO: Muhammed2940/umrerehberim-site
-  BASE: /umrerehberim-site
+  BASE: /kasvia.app
+  YAYIN_URL: https://muhammed2940.github.io/kasvia.app
 
 jobs:
   yayin:
@@ -30,8 +33,7 @@ jobs:
       - name: Uygulama kodu (veri kaynağı, salt okunur)
         uses: actions/checkout@v4
         with:
-          repository: ${{ env.UYGULAMA_DEPO }}
-          token: ${{ secrets.SITE_TOKEN }}
+          ref: main
           path: _uygulama
           sparse-checkout: lib
 
@@ -48,11 +50,11 @@ jobs:
         run: |
           npm ci
           npm run build
-          node ../tool/gh_pages.mjs "$BASE"
+          node ../tool/gh_pages.mjs "$BASE" "$YAYIN_URL"
 
-      - name: Site deposuna yayınla
+      - name: gh-pages dalına yayınla
         env:
-          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+          TOKEN: ${{ github.token }}
         run: |
           cd site/dist-gh
           git init -q -b main
@@ -60,4 +62,4 @@ jobs:
           git config user.email "site-yayin@users.noreply.github.com"
           git add -A
           git commit -q -m "Site: ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ))"
-          git push -f "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_DEPO}.git" main
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" main:gh-pages

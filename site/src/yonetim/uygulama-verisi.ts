@@ -1,11 +1,42 @@
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { createUserWithEmailAndPassword, deleteUser, initializeAuth, inMemoryPersistence } from 'firebase/auth';
-import { forceWebSockets, getDatabase, ref, remove, set } from 'firebase/database';
+import { forceWebSockets, getDatabase, onValue, ref, remove, set } from 'firebase/database';
 import {
-  addDoc, collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, onSnapshot, query,
-  runTransaction, serverTimestamp, setDoc, updateDoc, where, type Firestore,
+  addDoc, collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, limit, onSnapshot, query,
+  runTransaction, serverTimestamp, setDoc, updateDoc, where, Timestamp, type Firestore, type FirestoreError,
 } from 'firebase/firestore';
 import { FIREBASE_WEB, RTDB_URL } from '../config';
+import type { Rol } from './tipler';
+
+const yonetim: Rol[] = ['super_admin', 'yonetici'];
+const personel: Rol[] = [...yonetim, 'destek', 'muhasebe'];
+export interface MobilListeTanimi {
+  ad: string;
+  roller: Rol[];
+  basliklar: string[];
+  alanlar: string[];
+}
+
+export const MOBIL_LISTELER = {
+  trips: { ad: 'Seferler', roller: yonetim, basliklar: ['Sefer', 'Konum', 'Başlangıç', 'Bitiş'], alanlar: ['name', 'location', 'start_date', 'end_date'] },
+  hotels: { ad: 'Oteller', roller: yonetim, basliklar: ['Otel', 'Şehir', 'Adres', 'Kapasite'], alanlar: ['name', 'city', 'address', 'capacity'] },
+  rooms: { ad: 'Odalar', roller: yonetim, basliklar: ['Oda numarası', 'Kapasite'], alanlar: ['room_number', 'capacity'] },
+  events: { ad: 'Etkinlikler', roller: yonetim, basliklar: ['Etkinlik', 'Tarih', 'Saat'], alanlar: ['title', 'date', 'time'] },
+  notifications: { ad: 'Duyurular', roller: yonetim, basliklar: ['Duyuru', 'Mesaj', 'Tarih'], alanlar: ['title', 'message', 'created_at'] },
+  currencies: { ad: 'Kurlar', roller: yonetim, basliklar: ['Para birimi', 'Değer'], alanlar: ['name', 'value'] },
+  shops: { ad: 'Anlaşmalı işletmeler', roller: ['super_admin', 'muhasebe'], basliklar: ['İşletme', 'Şehir', 'Kategori', 'Aktif'], alanlar: ['name', 'city', 'category', 'is_active'] },
+  mekke_prayer_times: { ad: 'Mekke namaz vakitleri', roller: personel, basliklar: ['Tarih', 'İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], alanlar: ['date', 'imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'] },
+  medine_prayer_times: { ad: 'Medine namaz vakitleri', roller: personel, basliklar: ['Tarih', 'İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], alanlar: ['date', 'imsak', 'gunes', 'ogle', 'ikindi', 'aksam', 'yatsi'] },
+} satisfies Record<string, MobilListeTanimi>;
+export type MobilListe = keyof typeof MOBIL_LISTELER;
+const tarihBicimi = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Asia/Riyadh' });
+
+function hucreMetni(deger: unknown) {
+  if (deger instanceof Timestamp) return tarihBicimi.format(deger.toDate());
+  if (typeof deger === 'boolean') return deger ? 'Evet' : 'Hayır';
+  if (typeof deger === 'number' || typeof deger === 'string') return String(deger);
+  return '';
+}
 
 export interface AcenteAlanlari {
   name: string;
@@ -18,6 +49,7 @@ export interface AcenteAlanlari {
 
 export interface Acente extends AcenteAlanlari {
   id: string;
+  demo: boolean;
 }
 
 export interface Kisi {
@@ -27,9 +59,14 @@ export interface Kisi {
   agencyId: string;
   loginId: string;
   bireysel: boolean;
+  demo: boolean;
+  devreDisi: boolean;
+  telefon: string;
+  eposta: string;
   tasinabilir: boolean;
 }
 
+const adSirasi = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' });
 const metin = (v: unknown) => typeof v === 'string' ? v : '';
 const acenteRolleri = ['misafir', 'acente_admin'];
 const guvenliSayi = (sinir: number) => {
@@ -55,27 +92,40 @@ function sifreUret() {
 export class UygulamaVerisi {
   constructor(private db: Firestore, private app: FirebaseApp, private girisEpostasi: (id: string) => string) {}
 
+  mobilListeyiDinle(liste: MobilListe, cb: (satirlar: string[][], onbellekten: boolean) => void, hata: (e: FirestoreError) => void) {
+    const { alanlar } = MOBIL_LISTELER[liste];
+    return onSnapshot(collection(this.db, liste), { includeMetadataChanges: true }, (s) => {
+      const satirlar = s.docs.flatMap((d) => {
+        const veri = d.data();
+        return [[...alanlar.map((alan) => hucreMetni(veri[alan])), veri.demo_seed === true ? 'Deneme' : 'Normal']];
+      });
+      satirlar.sort((a, b) => a[0].localeCompare(b[0], 'tr', { numeric: true }));
+      cb(satirlar, s.metadata.fromCache);
+    }, hata);
+  }
+
   acenteleriDinle(cb: (a: Acente[]) => void, hata: (e: Error) => void) {
     return onSnapshot(collection(this.db, 'agencies'), (s) => cb(s.docs.flatMap((d) => {
       const x = d.data();
-      if (x.demo_seed === true) return [];
       return [{
-        id: d.id, name: metin(x.name), description: metin(x.description), address: metin(x.address),
+        id: d.id, demo: x.demo_seed === true, name: metin(x.name), description: metin(x.description), address: metin(x.address),
         phone: metin(x.phone), email: metin(x.email), is_active: x.is_active === true,
       }];
     }).sort((a, b) => a.name.localeCompare(b.name, 'tr'))), hata);
   }
 
-  kisileriDinle(cb: (k: Kisi[]) => void, hata: (e: Error) => void) {
-    return onSnapshot(collection(this.db, 'users'), (s) => cb(s.docs.flatMap((d) => {
+  kisileriDinle(cb: (k: Kisi[]) => void, hata: (e: Error) => void, acenteId?: string) {
+    const kisiler = collection(this.db, 'users');
+    const kaynak = acenteId ? query(kisiler, where('agency_id', '==', acenteId)) : kisiler;
+    return onSnapshot(kaynak, (s) => cb(s.docs.flatMap((d) => {
       const x = d.data();
-      if (x.demo_seed === true) return [];
       const bireysel = x.account_kind === 'bireysel';
       return [{
-        id: d.id, ad: metin(x.user_name), rol: metin(x.user_type), agencyId: metin(x.agency_id),
-        loginId: metin(x.login_id), bireysel, tasinabilir: acenteRolleri.includes(x.user_type),
+        id: d.id, ad: metin(x.user_name).trim(), rol: metin(x.user_type), agencyId: metin(x.agency_id),
+        loginId: metin(x.login_id), bireysel, demo: x.demo_seed === true, devreDisi: x.disabled === true, tasinabilir: acenteRolleri.includes(x.user_type),
+        telefon: metin(x.user_tel), eposta: metin(x.email),
       }];
-    }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))), hata);
+    }).sort((a, b) => Number(!a.ad) - Number(!b.ad) || adSirasi.compare(a.ad, b.ad) || a.id.localeCompare(b.id))), hata);
   }
 
   async acenteKaydet(alanlar: AcenteAlanlari, id?: string) {
@@ -84,11 +134,76 @@ export class UygulamaVerisi {
     else await addDoc(collection(this.db, 'agencies'), { ...veri, created_at: serverTimestamp() });
   }
 
+  async acenteDurumuDegistir(id: string, aktif: boolean) {
+    await updateDoc(doc(this.db, 'agencies', id), { is_active: aktif, updated_at: serverTimestamp() });
+  }
+
+  async acenteSil(acente: Acente) {
+    const belge = doc(this.db, 'agencies', acente.id);
+    const guncel = await getDocFromServer(belge);
+    if (!guncel.exists()) return;
+    if (guncel.data().is_active === true) throw new Error('Silmeden önce acenteyi pasife alın.');
+    const koleksiyonlar = [
+      'users', 'trips', 'hotels', 'rooms', 'events', 'currencies', 'notifications', 'trip_managers',
+      'shops', 'telsiz', 'agency_codes', 'agency_link_requests', 'agency_messages', 'muhasebe_hareketleri',
+    ];
+    const [ucret, ...baglilar] = await Promise.all([
+      getDocFromServer(doc(this.db, 'acente_ucretleri', acente.id)),
+      ...koleksiyonlar.map((ad) => getDocsFromServer(query(collection(this.db, ad), where(ad === 'muhasebe_hareketleri' ? 'acente_id' : 'agency_id', '==', acente.id), limit(1)))),
+    ]);
+    if (ucret.exists() || baglilar.some((sonuc) => !sonuc.empty)) {
+      throw new Error('Bu acenteye bağlı kayıt var. Bağlı kayıtları taşımadan veya kaldırmadan acente silinemez.');
+    }
+    await runTransaction(this.db, async (islem) => {
+      const son = await islem.get(belge);
+      if (son.data()?.is_active === true) throw new Error('Acente yeniden etkinleştirildi.');
+      if (son.exists()) islem.delete(belge);
+    });
+  }
+
+  konumuDinle(kisi: Kisi, cb: (koordinat: { enlem: number; boylam: number; zaman: Date; dogruluk?: number } | null) => void, hata: (e: Error) => void) {
+    if (!kisi.agencyId) {
+      cb(null);
+      return () => {};
+    }
+    forceWebSockets();
+    const konum = ref(getDatabase(this.app, RTDB_URL), `locations/${kisi.agencyId}/${kisi.id}`);
+    let konumuKapat: (() => void) | undefined;
+    const profiliKapat = onSnapshot(doc(this.db, 'users', kisi.id), { includeMetadataChanges: true }, (profil) => {
+      const veri = profil.data();
+      if (profil.metadata.fromCache || !veri || veri.agency_id !== kisi.agencyId || veri.disabled === true
+        || (veri.account_kind === 'bireysel' && veri.location_consent !== true)) {
+        konumuKapat?.();
+        konumuKapat = undefined;
+        cb(null);
+        return;
+      }
+      konumuKapat ??= onValue(konum, (sonuc) => {
+        const { latitude, longitude, timestamp, accuracy } = sonuc.val() ?? {};
+        if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude)
+          || Math.abs(longitude) > 180 || !Number.isFinite(timestamp) || timestamp <= 0 || timestamp > Date.now() + 300000) {
+          cb(null);
+          return;
+        }
+        cb({ enlem: latitude, boylam: longitude, zaman: new Date(timestamp),
+          dogruluk: Number.isFinite(accuracy) && accuracy >= 0 ? accuracy : undefined });
+      }, hata);
+    }, (e) => {
+      konumuKapat?.();
+      hata(e);
+    });
+    return () => {
+      profiliKapat();
+      konumuKapat?.();
+    };
+  }
+
   private async aktifAcente(id: string) {
     const belge = await getDocFromServer(doc(this.db, 'agencies', id));
-    if (!belge.exists() || belge.data().demo_seed === true || belge.data().is_active !== true) {
+    if (!belge.exists() || belge.data().is_active !== true) {
       throw new Error('Aktif bir acente seçin.');
     }
+    return belge.data();
   }
 
   private rolRef(uid: string) {
@@ -98,7 +213,7 @@ export class UygulamaVerisi {
 
   async kisiEkle(ad: string, tc: string, telefon: string, rol: string, agencyId: string) {
     if (!acenteRolleri.includes(rol)) throw new Error('Geçerli bir hesap türü seçin.');
-    await this.aktifAcente(agencyId);
+    const acente = await this.aktifAcente(agencyId);
     const ayniTc = await getDocsFromServer(query(collection(this.db, 'users'), where('user_tc', '==', tc)));
     if (!ayniTc.empty) throw new Error('Bu T.C. kimlik numarasıyla kayıtlı bir profil var.');
 
@@ -131,6 +246,7 @@ export class UygulamaVerisi {
           rolYazildi = true;
           await setDoc(doc(this.db, 'users', uid), {
             user_name: ad, user_tc: tc, user_tel: telefon, user_type: rol, agency_id: agencyId, login_id: loginId,
+            ...(acente.demo_seed === true ? { demo_seed: true } : {}),
             created_at: serverTimestamp(), updated_at: serverTimestamp(),
           });
           return { loginId, sifre };
@@ -167,7 +283,7 @@ export class UygulamaVerisi {
     if (kisi.agencyId) await remove(rol);
     await runTransaction(this.db, async (islem) => {
       const guncel = (await islem.get(profil)).data();
-      if (!guncel || guncel.demo_seed === true || guncel.user_type !== kisi.rol
+      if (!guncel || (guncel.demo_seed === true) !== kisi.demo || guncel.user_type !== kisi.rol
         || metin(guncel.agency_id) !== kisi.agencyId || (guncel.account_kind === 'bireysel') !== kisi.bireysel) {
         throw new Error('Kişi kaydı değişti. Güncel kayıttan tekrar deneyin.');
       }
@@ -200,7 +316,7 @@ export class UygulamaVerisi {
     await runTransaction(this.db, async (islem) => {
       const guncel = (await islem.get(profil)).data();
       if (!guncel) return;
-      if (guncel.demo_seed === true || guncel.account_kind === 'bireysel' || guncel.user_type !== kisi.rol
+      if ((guncel.demo_seed === true) !== kisi.demo || guncel.account_kind === 'bireysel' || guncel.user_type !== kisi.rol
         || metin(guncel.agency_id) !== kisi.agencyId) throw new Error('Kişi kaydı değişti. Güncel kayıttan tekrar deneyin.');
       islem.delete(profil);
     });

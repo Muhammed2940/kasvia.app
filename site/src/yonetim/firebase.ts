@@ -1,5 +1,6 @@
 // Canlı veri katmanı: Firebase Auth + Firestore (rol kurallarıyla korunur), e-posta/yayın/dosya için umre-api.
 // Sözleşme: docs/YONETIM_SOZLESME.md. Uygulamadaki giriş: lib/core/utils/auth_utils.dart (loginIdToAuthEmail).
+import { MuhasebeVerisi } from './muhasebe-verisi';
 import { UygulamaVerisi } from './uygulama-verisi';
 import { initializeApp } from 'firebase/app';
 import {
@@ -97,6 +98,7 @@ export class FirebaseVeri implements Veri {
   // yüklenmez → apis.google.com betiği ve auth iframe'i gerekmez (panel CSP'si: script-src 'self').
   private auth = initializeAuth(this.app, { persistence: browserSessionPersistence });
   private db = initializeFirestore(this.app, { experimentalAutoDetectLongPolling: true });
+  readonly muhasebe = new MuhasebeVerisi(this.db, () => this.k);
   readonly uygulama = new UygulamaVerisi(this.db, this.app, girisEpostasi);
   private ben: Kullanici | null = null;
 
