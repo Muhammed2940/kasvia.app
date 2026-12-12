@@ -51,6 +51,24 @@ Demo kipi (`?demo`, yalnız DEV) her panelde olur. Kişisel veri URL'ye girmez (
 ## Acente paneli
 Kapsam her zaman `agency_id == benim acentem`; sorgular buna göre süzülür, kurallar `sameAgency()` ile korur.
 
+### Teslim durumu (2026-12-12)
+Acente panelinde yayında (kod `site/src/acente/`): Genel bakış (açık SOS en üstte: ara/konum/gördüm/çözüldü,
+sayılar, bu hafta program, katılım talepleri, KASVİA ödemesi), Hacılar (liste, arama/süzgeç, ekle/düzenle: Mekke ve
+Medine sefer/otel/oda + kişi bazlı rehber, sil; **Excel'den yükle** ve **Excel'e indir**), Oteller ve odalar (şehir
+sekmesi, oda kartları dolu/kapasite, hacı yerleştir/çıkar, aralıkla oda ekleme), Seferler, Program (events),
+Rehberler (hesap ekle/sil, sefere ata = trip_managers sabit kimlik, kişi bazlı hacı ata = rehber_uid, RTDB
+guide_assignments eşitlenir), Katılım (kod üret/iptal, talep onay/ret), KASVİA ödemeleri.
+- **Excel:** `acente/excel.ts`, read/write-excel-file (MIT, yalnız düğmede yüklenir). Başlık adına göre eşleşir
+  (eş anlamlılar), tanınmayan sütunlar yok sayılır; eşleştirme Kullanıcı ID → T.C. → ad; önizleme (yeni/güncellenecek/
+  değişiklik yok/işlenmeyecek + neden); boş hücre var olan bilgiyi silmez; isteğe bağlı eksik sefer/otel/oda oluşturur;
+  yeni hesapların ID+şifresi bir kez Excel olarak indirilebilir.
+- **KASVİA ücreti iki taraflı:** `acente_ucretleri.donem` = aylik | yillik | **kisi_basi**. Hesap tek yerde
+  (`lib/acente-ucret.ts`): kişi başında tahakkuk = kayıtlı hacı (misafir) × ücret; kalan = tahakkuk − tahsilat.
+  Yönetim (Acenteler > acente > muhasebe) ve acente paneli aynı işlevi kullanır. **Kural bekliyor** (uygulama
+  oturumundan istendi): kisi_basi yazımı, acente adminine kendi `acente_ucretleri` ve `muhasebe_hareketleri`
+  (acente_borcu/acente_tahsilati) okuma, `muhasebe_hareketleri` silme. Kural gelene kadar acente panelinde "yakında" uyarısı.
+- Bilinen eksik: Genel muhasebe "Acente alacakları" toplamı kişi başı acenteleri henüz hesaba katmaz.
+
 ### A1 — Genel bakış + hacılar (ilk teslim)
 - **Genel bakış:** açık SOS uyarıları (en üstte, kırmızı), bekleyen katılım talepleri, aktif sefer, bugünün programı,
   sayılar (hacı, odası atanmamış, sefersiz).

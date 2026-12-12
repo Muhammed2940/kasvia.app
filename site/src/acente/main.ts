@@ -2,11 +2,15 @@
 // Rehber ve esnaf ekranları mobil uygulamada. Plan ve teslim sırası: docs/PANEL_PLAN.md
 import { kabukKur, panelBaslat, type Bolum, type OrtakMarka } from '../panel-ortak/kabuk';
 import { panelAdresi, type OturumKisi } from '../panel-ortak/oturum';
-import { doldur, el, hataKutu, iskelet, kart, rozet, sayiYaz } from '../panel-ortak/ui';
 import type { AcenteVeri } from './veri';
+import { genel, katilim, type BolumId } from './genel';
+import { hacilar } from './hacilar';
+import { konaklama } from './konaklama';
+import { odeme } from './odeme';
+import { Depo, type Baglam } from './ortak';
+import { rehberler } from './rehberler';
+import { program, seferler } from './seferler';
 
-type BolumId = 'genel';
-type Baglam = { veri: AcenteVeri; ben: OturumKisi };
 const ALT_YAZI = 'Acente paneli';
 const kok = document.getElementById('acente')!;
 // Acenteye özel giriş sayfası (/<slug>/): sayfaya derlemede gömülen acente adı, logosu ve kimliği.
@@ -38,41 +42,16 @@ function markaYaz(ad: string, logo: string) {
   }
 }
 
-const bolumBas = (baslik: string, aciklama: string) => el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, baslik), el('p', {}, aciklama)));
-const kpi = (etiket: string, deger: number | null, alt: string) =>
-  el('div', { class: 'yn-kpi' }, el('span', { class: 'yn-kpi-etiket' }, etiket), el('strong', {}, deger === null ? '—' : sayiYaz(deger)), el('span', { class: 'yn-kpi-alt' }, alt));
-
-/** Sıradaki teslimler (docs/PANEL_PLAN.md). Bölüm hazır oldukça menüye taşınır. */
-const YAKINDA: [string, string][] = [
-  ['Hacılar', 'Liste, ekleme, giriş kartı, katılım kodları ve talepleri, Excel’den toplu aktarma'],
-  ['Sefer, otel ve oda', 'Seferler, oteller, sürükle-bırak oda dağılımı, gün gün program'],
-  ['Rehberler', 'Rehber hesapları, sefere ve hacıya atama, rehberin takvimi'],
-  ['Duyuru, mesaj, SOS', 'Hacılara duyuru, merkezle yazışma, SOS uyarılarını görme ve çözme'],
-  ['Harita ve raporlar', 'Canlı konum, yazdırılabilir oda ve sefer listeleri'],
+const BOLUMLER: Bolum<BolumId, Baglam>[] = [
+  { id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: (k, b, git) => genel(k, b, git) },
+  { id: 'hacilar', ad: 'Hacılar', ikon: 'kullanici', grup: 'Kafile', ciz: (k, b) => hacilar(k, b) },
+  { id: 'konaklama', ad: 'Oteller ve odalar', ikon: 'yatak', grup: 'Kafile', ciz: (k, b) => konaklama(k, b) },
+  { id: 'seferler', ad: 'Seferler', ikon: 'bayrak', grup: 'Kafile', ciz: (k, b) => seferler(k, b) },
+  { id: 'program', ad: 'Program', ikon: 'takvim', grup: 'Kafile', ciz: (k, b) => program(k, b) },
+  { id: 'rehberler', ad: 'Rehberler', ikon: 'rehber', grup: 'Ekip', ciz: (k, b) => rehberler(k, b) },
+  { id: 'katilim', ad: 'Katılım', ikon: 'katil', grup: 'Ekip', ciz: (k, b) => katilim(k, b) },
+  { id: 'odeme', ad: 'KASVİA ödemeleri', ikon: 'para', grup: 'Hesap', ciz: (k, b) => odeme(k, b) },
 ];
-
-function genel(alan: HTMLElement, b: Baglam) {
-  const ust = el('div', {}, iskelet(1));
-  const sayilar = el('div', { class: 'yn-kpi-satir' }, iskelet(3, 'kart'));
-  doldur(alan,
-    ust,
-    sayilar,
-    kart('Yakında bu panelde',
-      el('ul', { class: 'yn-durum-liste' }, ...YAKINDA.map(([ad, aciklama]) => el('li', {}, el('div', {}, el('strong', {}, ad), el('div', { class: 'yn-alt-metin' }, aciklama)), rozet('Hazırlanıyor', 'yn-r-sonuk')))),
-      el('p', { class: 'yn-ipucu' }, 'Bu işlerin hepsini şimdilik mobil uygulamadaki acente ekranlarından yapabilirsiniz; panelde yaptıklarınız uygulamada da görünecek.'),
-    ),
-  );
-  const ciz = async () => {
-    const [a, o] = await Promise.all([b.veri.acente().catch(() => null), b.veri.ozet()]);
-    if (a?.ad) markaYaz(a.ad, a.logo);
-    doldur(ust, bolumBas(a?.ad || 'Acenteniz', `Hoş geldiniz, ${b.ben.ad}. Acentenizin özeti aşağıda.`));
-    doldur(sayilar, kpi('Hacı', o.haci, 'acentenize kayıtlı'), kpi('Sefer', o.sefer, 'tanımlı sefer'), kpi('Otel', o.otel, 'tanımlı otel'));
-  };
-  ciz().catch((e) => doldur(sayilar, hataKutu(e, () => genel(alan, b))));
-  return () => {};
-}
-
-const BOLUMLER: Bolum<BolumId, Baglam>[] = [{ id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: (k, b) => genel(k, b) }];
 
 async function veriKatmani(): Promise<AcenteVeri> {
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) {
@@ -95,13 +74,26 @@ void panelBaslat<AcenteVeri, OturumKisi>({
   ortak: () => (sayfaMarkasi ? { ad: sayfaMarkasi.ad, logo: sayfaMarkasi.logo } : markaOku()),
   digerPanel: { metin: 'Yönetim paneli girişi', href: panelAdresi('yonetim') },
   veriKatmani,
-  kabuk: (veri, ben) =>
-    kabukKur(kok, {
+  kabuk: (veri, ben) => {
+    const depo = new Depo(veri);
+    let acenteAd = sayfaMarkasi?.ad ?? markaOku()?.ad ?? '';
+    veri.acente().then((a) => {
+      if (a?.ad) {
+        acenteAd = a.ad;
+        markaYaz(a.ad, a.logo);
+      }
+    }).catch(() => {});
+    return kabukKur(kok, {
       altYazi: ALT_YAZI,
       sekmeAd: 'Acente paneli',
       bolumler: BOLUMLER,
-      baglam: { veri, ben },
+      baglam: { veri, ben, depo, acenteAd: () => acenteAd, girisAdresi: () => location.href.split('#')[0] },
       ben: { ad: ben.ad, rolAd: 'Acente yetkilisi', loginId: ben.loginId },
       cikis: () => veri.cikis(),
-    }),
+      // Menüde: açık SOS (genel bakış), bekleyen katılım talebi.
+      sayac: (id) => (id === 'genel' ? depo.durum?.sos.length ?? 0 : id === 'katilim' ? depo.durum?.talepler.length ?? 0 : 0),
+      baslikSayac: () => depo.durum?.sos.length ?? 0,
+      dinle: (cb) => void depo.abone(cb),
+    });
+  },
 });

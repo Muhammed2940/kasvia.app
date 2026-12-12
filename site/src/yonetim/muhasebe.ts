@@ -3,6 +3,7 @@ import type { GiderTuru, Hareket, HareketTuru, Sozlesme } from './muhasebe-veris
 import { alan, bildir, doldur, dugme, el, hataGoster, kart, onayla, para as tlYaz, pencere } from '../panel-ortak/ui';
 import type { HakEdis, SatinAlma } from './tipler';
 import { paketFiyatlari } from './bolumler';
+import { DONEM_AD, ucretHesapla } from '../lib/acente-ucret';
 
 const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 const tl = (kurus: number) => para.format(kurus / 100);
@@ -114,12 +115,13 @@ export function acenteMuhasebesi(b: Baglam, acenteId: string, govde: HTMLElement
     const donem = el('select', {},
       el('option', { value: 'aylik' }, 'Aylık'),
       el('option', { value: 'yillik' }, 'Yıllık'),
+      el('option', { value: 'kisi_basi' }, 'Kişi başı (her hacı için)'),
     );
     donem.value = sozlesme?.donem ?? 'aylik';
     const tutar = tutarGirdisi(sozlesme?.tutar);
-    formAc('Acente ücretini düzenle', 'Kaydet', [alan('Ödeme dönemi', donem), alan('Dönem ücreti (TL)', tutar)],
+    formAc('Acente ücretini düzenle', 'Kaydet', [alan('Ödeme dönemi', donem, 'Kişi başında acentenin borcu, kayıtlı hacı sayısı × ücret olarak kendiliğinden hesaplanır; acente de aynı tutarı panelinde görür.'), alan('Ücret (TL)', tutar)],
       () => veri.sozlesmeKaydet(acenteId, {
-        donem: donem.value === 'yillik' ? 'yillik' : 'aylik', tutar: Math.round(tutar.valueAsNumber * 100),
+        donem: donem.value === 'yillik' || donem.value === 'kisi_basi' ? donem.value : 'aylik', tutar: Math.round(tutar.valueAsNumber * 100),
       }), 'Acente ücreti kaydedildi.');
   }
 
@@ -132,24 +134,23 @@ export function acenteMuhasebesi(b: Baglam, acenteId: string, govde: HTMLElement
   function ciz() {
     if (okunamadi) return doldur(govde, hata());
     if (sozlesme === undefined || !hareketler) return doldur(govde, bos('Acente ödemeleri yükleniyor…'));
-    let borc = 0;
-    let tahsilat = 0;
-    for (const h of hareketler) {
-      if (h.tur === 'acente_borcu') borc += h.tutar;
-      if (h.tur === 'acente_tahsilati') tahsilat += h.tutar;
-    }
+    const kisiBasi = sozlesme?.donem === 'kisi_basi';
+    const h = ucretHesapla(sozlesme, hareketler, haciSayisi ?? 0);
     doldur(govde,
-      el('h4', {}, 'Acente ödemeleri'),
-      el('p', {}, sozlesme ? `${sozlesme.donem === 'yillik' ? 'Yıllık' : 'Aylık'} ücret ${tl(sozlesme.tutar)}` : 'Dönem ücreti henüz tanımlanmadı.'),
-      el('div', { class: 'yn-uygulama-islemler' }, b.superMi ? dugme('Dönem ücretini düzenle', ayarla) : null,
-        sozlesme ? dugme('Dönem borcu ekle', borclandir) : null,
+      el('h4', {}, 'Acente ödemeleri (KASVİA’ya)'),
+      el('p', {}, sozlesme ? `${DONEM_AD[sozlesme.donem]} ücret ${tl(sozlesme.tutar)}${kisiBasi ? ` · ${haciSayisi ?? '…'} kayıtlı hacı` : ''}` : 'Ücret henüz tanımlanmadı.'),
+      el('div', { class: 'yn-uygulama-islemler' }, b.superMi ? dugme('Ücreti düzenle', ayarla) : null,
+        sozlesme && !kisiBasi ? dugme('Dönem borcu ekle', borclandir) : null,
         dugme('Tahsilat kaydet', () => hareketFormu(b, 'acente_tahsilati', acenteId), 'ana')),
-      el('div', { class: 'yn-kpi-satir' }, kpi('Toplam borçlandırılan', borc), kpi('Toplam tahsilat', tahsilat),
-        kpi('Kalan acente borcu', Math.max(0, borc - tahsilat)), tahsilat > borc ? kpi('Fazla ödeme', tahsilat - borc) : null),
+      el('div', { class: 'yn-kpi-satir' }, kpi('Toplam tahakkuk', h.tahakkuk), kpi('Toplam tahsilat', h.tahsilat),
+        kpi('Kalan acente borcu', h.kalan), h.fazla ? kpi('Fazla ödeme', h.fazla) : null),
+      el('p', { class: 'yn-ipucu' }, `${h.aciklama} Acente, panelindeki "KASVİA ödemeleri" bölümünde aynı rakamları görür.`),
       hareketTablosu(b, hareketler),
     );
   }
 
+  let haciSayisi: number | undefined;
+  veri.haciSayisi(acenteId).then((n) => { haciSayisi = n; ciz(); }, () => {});
   const basarisiz = () => { okunamadi = true; ciz(); };
   const kapatSozlesme = veri.sozlesmeDinle(acenteId, (s) => { sozlesme = s; ciz(); }, basarisiz);
   const kapatHareket = veri.hareketleriDinle((h) => { hareketler = h; ciz(); }, basarisiz, acenteId);

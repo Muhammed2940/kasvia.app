@@ -1,12 +1,12 @@
 import {
-  addDoc, collection, deleteDoc, doc, onSnapshot, query, runTransaction,
+  addDoc, collection, deleteDoc, doc, getCountFromServer, onSnapshot, query, runTransaction,
   serverTimestamp, setDoc, where, type DocumentData, type Firestore,
 } from 'firebase/firestore';
 import type { Kullanici } from './tipler';
 
 export type HareketTuru = 'gelir' | 'gider' | 'borc' | 'acente_borcu' | 'acente_tahsilati';
 export type GiderTuru = 'diger' | 'vergi' | 'calisan';
-export type Donem = 'aylik' | 'yillik';
+export type Donem = 'aylik' | 'yillik' | 'kisi_basi';
 export type Sozlesme = { donem: Donem; tutar: number };
 export type HareketGirdisi = {
   tur: HareketTuru;
@@ -37,7 +37,7 @@ export class MuhasebeVerisi {
   sozlesmeDinle(acenteId: string, oku: (s: Sozlesme | null) => void, hata: (e: Error) => void) {
     return onSnapshot(doc(this.db, 'acente_ucretleri', acenteId), (b) => {
       const v = b.data();
-      oku(v ? { donem: v.donem, tutar: v.tutar } : null);
+      oku(v ? { donem: v.donem === 'yillik' || v.donem === 'kisi_basi' ? v.donem : 'aylik', tutar: v.tutar } : null);
     }, hata);
   }
 
@@ -76,6 +76,12 @@ export class MuhasebeVerisi {
         aciklama: `${donem} ${ucret.donem === 'yillik' ? 'yıllık' : 'aylık'} acente ücreti`, tutar: ucret.tutar, tarih,
       }));
     });
+  }
+
+  /** Kişi başı ücret için acentenin hacı (misafir) sayısı; acente panelindeki hesapla aynı kaynak. */
+  async haciSayisi(acenteId: string) {
+    const r = await getCountFromServer(query(collection(this.db, 'users'), where('agency_id', '==', acenteId), where('user_type', '==', 'misafir')));
+    return r.data().count;
   }
 
   async hareketSil(id: string) {

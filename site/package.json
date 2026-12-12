@@ -20,6 +20,8 @@
     "astro": "^7.4.13",
     "firebase": "^12.19.0",
     "leaflet": "^1.9.4",
-    "tailwindcss": "^4.3.5"
+    "read-excel-file": "^9.3.26",
+    "tailwindcss": "^4.3.5",
+    "write-excel-file": "^4.1.13"
   }
 }
