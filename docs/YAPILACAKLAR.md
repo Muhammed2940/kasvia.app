@@ -88,7 +88,13 @@ Play Store / App Store başvurusu bunları ister.
 
 ## Faz 4: Web uygulamaları
 - [x] Aile Takibi izleyicisi: `https://www.ALAN/t/#<token>` (TR/EN/AR, Leaflet + OSM, `POST api/v1/track`; yalnız gerçek paylaşım tokenı). Ayrı alt alan (`aile.ALAN`) gerekmedi; sözleşme `/t/` yolunu istiyor. Kalan: gerçek API ile uçtan uca deneme (`umre-api` `/v1/track` bitince), alan adı gelince CSP'de `api.ALAN` zaten tanımlı
-- [ ] `panel.ALAN`: Flutter Web acente paneli denemesi (uygulama deposundan derlenir)
+- [ ] Acente ve esnaf web panelleri — plan `docs/PANEL_PLAN.md` (sahip kararı 2026-12-12: yönetim paneliyle aynı altyapı, Flutter Web değil)
+  - [ ] A0 ortak kabuk ve `/acente-paneli/` girişi
+  - [ ] A1 genel bakış, hacılar, katılım, içe aktarma (ön koşul: kural açığı 1, uygulama deposu)
+  - [ ] A2 sefer, otel, oda dağılımı, takvim
+  - [ ] A3 duyuru, merkez mesajı, SOS
+  - [ ] A4 canlı harita, raporlar
+  - [ ] E1 esnaf paneli `/isletme/` (QR okutma uygulamada kalır)
 
 ## Faz 5
 - [ ] Tam acente web paneli, white-label

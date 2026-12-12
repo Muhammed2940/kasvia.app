@@ -38,7 +38,7 @@ Alan adı henüz belli değil; her yerde `ALAN` yer tutucusu kullanılır (tek a
 | `www` | Tanıtım sitesi, yasal sayfalar, rehber içerik | Astro (statik) | 1–2 |
 | `api` | Kimlik + form + ödeme + silme talebi | PHP 8.1+ (umre-api) | 1 (form), 3 (ödeme) |
 | `www/t/` | Aile Takibi izleyicisi (`/t/#<token>`; ayrı alt alan değil, `www` içinde) | Astro sayfası + `POST api/v1/track` | 4 |
-| `panel` | Acente web paneli | Flutter Web (uygulama deposundan) | 4–5 |
+| `www/acente-paneli/`, `www/isletme/` | Acente ve esnaf panelleri (`docs/PANEL_PLAN.md`) | Astro + TypeScript, yönetim paneliyle ortak kabuk | 4 |
 
 Hepsi Plesk'te, Let's Encrypt SSL, http → https yönlendirme.
 
