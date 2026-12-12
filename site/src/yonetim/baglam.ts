@@ -23,6 +23,8 @@ export const YETKI: Record<BolumId, Rol[]> = {
 export class Baglam {
   leads: Lead[] = [];
   leadsHazir = false;
+  /** Canlı dinleme hata verdiyse mesajı (yükleniyor göstergesi sonsuza dek dönmesin; "Tekrar dene" ile yeniden abone olunur). */
+  leadsHata: string | null = null;
   private dinleyiciler = new Set<() => void>();
   private kapat?: () => void;
 
@@ -41,11 +43,32 @@ export class Baglam {
   /** Başvurular canlı dinlenir (yeni başvuru anında listeye düşer). Yalnız yetkili rollerde. */
   baslat(hata: (e: Error) => void) {
     if (!this.yetkili('basvurular')) return;
-    this.kapat = this.veri.leadleriDinle((l) => {
-      this.leads = l;
-      this.leadsHazir = true;
-      this.dinleyiciler.forEach((f) => f());
-    }, hata);
+    this.kapat?.();
+    this.leadsHata = null;
+    this.kapat = this.veri.leadleriDinle(
+      (l) => {
+        this.leads = l;
+        this.leadsHazir = true;
+        this.leadsHata = null;
+        this.haber();
+      },
+      (e) => {
+        this.leadsHata = /permission|insufficient/i.test(e.message)
+          ? 'Başvuruları okuma yetkiniz yok ya da Firestore kuralları henüz yayında değil.'
+          : `Başvurular yüklenemedi: ${e.message}`;
+        this.haber();
+        hata(e);
+      },
+    );
+  }
+  /** Hata sonrası yeniden abone ol. */
+  yenidenDene() {
+    this.leadsHata = null;
+    this.haber();
+    this.baslat(() => {});
+  }
+  private haber() {
+    this.dinleyiciler.forEach((f) => f());
   }
   durdur() {
     this.kapat?.();

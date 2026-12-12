@@ -30,7 +30,9 @@ function siteHaritasi() {
     hooks: {
       'astro:build:done': async ({ dir }) => {
         const kok = fileURLToPath(dir);
+        /** @type {string[]} */
         const yollar = [];
+        /** @param {string} d */
         const gez = async (d) => {
           for (const g of await readdir(d, { withFileTypes: true })) {
             const p = join(d, g.name);
@@ -46,7 +48,9 @@ function siteHaritasi() {
         await gez(kok);
         yollar.sort();
         const tarih = new Date().toISOString().slice(0, 10);
+        /** @param {string} y */
         const yalin = (y) => y.replace(/^\/(en|ar)\//, '/');
+        /** @param {string} d @param {string} y */
         const dilYolu = (d, y) => (d === 'tr' ? y : `/${d}${y}`);
         const kume = new Set(yollar);
         const xml = [

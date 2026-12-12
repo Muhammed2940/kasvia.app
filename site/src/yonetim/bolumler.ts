@@ -6,9 +6,9 @@ import arJson from '../i18n/ar.json';
 import { YAYIN_ELLE_URL } from '../config';
 import { fiyatMetni, PAKET_IDLER, PAKET_ONEK, PAKET_VARSAYILAN, type PaketId, type UcDil } from '../lib/paket';
 import type { Baglam, BolumId } from './baglam';
-import { epostaPenceresi } from './basvurular';
+import { DURUM_SINIF, epostaPenceresi, uzerimeAl } from './basvurular';
 import { DURUM_AD, LEAD_TUR_KISA, type Eposta, type IcerikBelgesi, type Hak, type HakEdis, type Lead, type Paket, type SatinAlma } from './tipler';
-import { alan, ayrilmaKontrolu, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, ikon, kart, onayla, onceYaz, para, pencere, rozet, sayiYaz, tarihKisa, tarihSaat, yukleniyor } from './ui';
+import { alan, ayrilmaKontrolu, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kart, onayla, onceYaz, para, pencere, rozet, sayiYaz, tarihKisa, tarihSaat, yukleniyor } from './ui';
 
 type Git = (b: BolumId, ek?: string) => void;
 const DILLER = ['tr', 'en', 'ar'] as const;
@@ -22,106 +22,201 @@ const kpi = (etiket: string, deger: string, alt?: string, tik?: () => void) =>
 // GENEL BAKIŞ
 // =====================================================================================
 export function genel(kok: HTMLElement, b: Baglam, git: Git) {
-  const ust = el('div', { class: 'yn-kpi-satir' });
+  const akis = el('div', { class: 'yn-akis' });
   const sol = el('div', { class: 'yn-sutun' });
   const sag = el('div', { class: 'yn-sutun' });
-  doldur(kok, 
-    bolumBas('Genel bakış', `Hoş geldiniz, ${b.ben.ad}. Sitenin ve başvuruların özeti.`),
-    ust,
+  const alt = el('p', {});
+  const hizli = [
+    b.yetkili('eposta') ? dugme('Yeni e-posta', () => git('eposta'), 'ana', 'posta') : null,
+    b.yetkili('yayin') ? dugme('Siteyi yayınla', () => git('yayin'), 'sade', 'yayin') : null,
+    b.yetkili('paketler') ? dugme('Paket düzenle', () => git('paketler'), 'sade', 'paket') : null,
+    b.yetkili('icerik') ? dugme('Site metni düzenle', () => git('icerik'), 'sade', 'metin') : null,
+  ];
+  doldur(kok,
+    el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Genel bakış'), alt), el('div', { class: 'yn-bas-sag' }, ...hizli)),
+    b.yetkili('basvurular') ? akis : null,
     el('div', { class: 'yn-iki-sutun' }, sol, sag),
   );
-  const durumKarti = kart('Site durumu', yukleniyor());
-  const gelirKarti = b.yetkili('gelir') ? kart('Bu ay satışlar', yukleniyor()) : null;
+  const isiKarti = el('section', { class: 'yn-kart yn-kart-sifir' });
+  const durumSerit = el('div', { class: 'yn-site-serit' }, iskelet(1));
+  const gelirGovde = el('div', {}, el('div', { class: 'yn-kart-sifir' }, iskelet(2)));
+  const satisKarti = el(
+    'section',
+    { class: 'yn-kart yn-kart-sifir' },
+    el('h3', { class: 'yn-kart-bas' }, b.yetkili('gelir') ? 'Bu ay satışlar' : 'Site durumu', b.yetkili('gelir') ? el('button', { type: 'button', class: 'yn-bag', onclick: () => git('gelir') }, 'Gelir', ikon('ileri', 16)) : null),
+    b.yetkili('gelir') ? gelirGovde : null,
+    durumSerit,
+  );
+
   const ciz = () => {
-    const ozet: Node[] = [];
-    if (b.yetkili('basvurular')) {
-      const yeni = b.leads.filter((l) => l.durum === 'yeni');
-      const hafta = b.leads.filter((l) => l.created_at && Date.now() - l.created_at.getTime() < 7 * 86400000);
-      const acik = b.leads.filter((l) => !['olumsuz', 'kapandi'].includes(l.durum));
-      const benim = acik.filter((l) => l.atanan_uid === b.ben.uid);
-      ozet.push(
-        kpi('Yeni başvuru', b.leadsHazir ? sayiYaz(yeni.length) : '…', 'henüz bakılmadı', () => git('basvurular')),
-        kpi('Son 7 gün', b.leadsHazir ? sayiYaz(hafta.length) : '…', 'gelen başvuru'),
-        kpi('Açık başvuru', b.leadsHazir ? sayiYaz(acik.length) : '…', 'sonuçlanmadı'),
-        kpi('Üzerimdekiler', b.leadsHazir ? sayiYaz(benim.length) : '…', 'açık, bana atanmış'),
-      );
-      const sonlar = b.leads.slice(0, 8);
-      doldur(sol, 
-        kart(
-          'Son başvurular',
-          !b.leadsHazir
-            ? yukleniyor()
-            : sonlar.length
-              ? el(
-                  'ul',
-                  { class: 'yn-liste' },
-                  sonlar.map((l) =>
-                    el(
-                      'li',
-                      {},
-                      el('button', { class: 'yn-liste-satir', type: 'button', onclick: () => git('basvurular', l.tur) },
-                        el('span', { class: l.okundu ? '' : 'yn-nokta' }),
-                        el('span', { class: 'yn-ad' }, l.ad || '(adsız)'),
-                        rozet(LEAD_TUR_KISA[l.tur], 'yn-r-tur'),
-                        el('span', { class: 'yn-alt-metin' }, l.firma || DURUM_AD[l.durum]),
-                        el('span', { class: 'yn-alt-metin yn-sag' }, onceYaz(l.created_at)),
-                      ),
-                    ),
-                  ),
-                )
-              : bos('Henüz başvuru yok.'),
-          el('div', { class: 'yn-kart-alt' }, dugme('Tüm başvurular', () => git('basvurular'), 'sade')),
-        ),
-        kart(
-          'Türe göre açık başvurular',
-          el(
-            'div',
-            { class: 'yn-tur-dagilim' },
-            (Object.keys(LEAD_TUR_KISA) as Lead['tur'][]).map((t) => {
-              const n = b.leads.filter((l) => l.tur === t && !['olumsuz', 'kapandi'].includes(l.durum)).length;
-              const y = b.leads.filter((l) => l.tur === t && l.durum === 'yeni').length;
-              return el('button', { class: 'yn-tur-kutu', type: 'button', onclick: () => git('basvurular', t) }, el('strong', {}, String(n)), el('span', {}, LEAD_TUR_KISA[t]), y ? el('em', {}, `${y} yeni`) : null);
-            }),
-          ),
-        ),
-      );
-    } else {
-      doldur(sol, kart('Rolünüz', el('p', {}, 'Muhasebe rolüyle gelir ve hak ediş bölümünü görebilirsiniz.'), dugme('Gelir ve ödemeler', () => git('gelir'), 'ana')));
+    if (!b.yetkili('basvurular')) {
+      doldur(alt, `Hoş geldiniz, ${b.ben.ad}.`);
+      doldur(sol, kart('Rolünüz', el('p', {}, 'Muhasebe rolüyle gelir, muhasebe ve hak ediş bölümlerini görebilirsiniz.'), el('div', { class: 'yn-kart-alt' }, dugme('Gelir ve ödemeler', () => git('gelir'), 'ana'))));
+      doldur(sag, satisKarti);
+      return;
     }
-    doldur(ust, ...ozet);
-    doldur(sag, durumKarti, ...(gelirKarti ? [gelirKarti] : []));
+    const hazir = b.leadsHazir && !b.leadsHata;
+    const say = (f: (l: Lead) => boolean) => (hazir ? sayiYaz(b.leads.filter(f).length) : b.leadsHata ? '—' : '…');
+    const yeniN = b.leads.filter((l) => l.durum === 'yeni').length;
+    doldur(alt, `Hoş geldiniz, ${b.ben.ad}.${hazir ? (yeniN ? ` ${yeniN} başvuru ilk bakışı bekliyor.` : ' Bekleyen yeni başvuru yok.') : ''}`);
+    const acik = (l: Lead) => !['olumsuz', 'kapandi'].includes(l.durum);
+    const asama = (d: Lead['durum'], alt: string) =>
+      el(
+        'button',
+        { type: 'button', class: `yn-kpi yn-asama ${d}`, onclick: () => git('basvurular', `hepsi/${d}`), 'aria-label': `${DURUM_AD[d]}: ${say((l) => l.durum === d)} başvuru, listele` },
+        el('span', { class: 'yn-kpi-etiket' }, DURUM_AD[d]),
+        el('span', { class: 'yn-asama-alt' }, el('strong', {}, say((l) => l.durum === d)), el('span', { class: 'yn-kpi-alt' }, alt)),
+      );
+    doldur(akis,
+      asama('yeni', 'henüz bakılmadı'),
+      asama('inceleniyor', 'açık'),
+      asama('iletisimde', 'açık'),
+      asama('olumlu', 'kapatılacak'),
+      el(
+        'div',
+        { class: 'yn-ozet' },
+        el('div', {}, el('span', {}, 'Son 7 gün'), el('b', {}, say((l) => !!l.created_at && Date.now() - l.created_at.getTime() < 7 * 86400000))),
+        el('div', {}, el('span', {}, 'Açık başvuru'), el('b', {}, say(acik))),
+        el('div', {}, el('span', {}, 'Üzerimdekiler'), el('b', {}, say((l) => acik(l) && l.atanan_uid === b.ben.uid))),
+      ),
+    );
+
+    // Bekleyen başvurular: önce yeni olanlar (eskiden yeniye değil, en yeni üstte), sonra incelenenler.
+    const sira = (l: Lead) => (l.durum === 'yeni' ? 0 : 1);
+    const bekleyen = b.leads.filter((l) => l.durum === 'yeni' || l.durum === 'inceleniyor').sort((a, c) => sira(a) - sira(c) || (c.created_at?.getTime() ?? 0) - (a.created_at?.getTime() ?? 0));
+    const kuyrukIcerik = b.leadsHata
+      ? hataKutu(new Error(b.leadsHata), () => b.yenidenDene())
+      : !b.leadsHazir
+        ? iskelet(5)
+        : bekleyen.length
+          ? el(
+              'ul',
+              { class: 'yn-kuyruk' },
+              bekleyen.slice(0, 7).map((l) =>
+                el(
+                  'li',
+                  { class: l.okundu ? '' : 'okunmadi' },
+                  el('time', { datetime: l.created_at?.toISOString() ?? '', title: tarihSaat(l.created_at) }, onceYaz(l.created_at)),
+                  el(
+                    'div',
+                    { style: { minWidth: '0' } },
+                    el('button', { type: 'button', class: 'yn-kuyruk-ad', onclick: () => git('basvurular', `kayit/${l.id}`) }, el('bdi', {}, l.ad || l.eposta || '(adsız)')),
+                    el('span', { class: 'yn-alt' }, el('bdi', {}, [LEAD_TUR_KISA[l.tur], l.firma || l.alanlar?.konu || l.alanlar?.bolge, l.telefon].filter(Boolean).join(' · '))),
+                  ),
+                  el('span', {}, rozet(DURUM_AD[l.durum], DURUM_SINIF[l.durum])),
+                  el(
+                    'div',
+                    { class: 'yn-kuyruk-ey' },
+                    l.atanan_uid !== b.ben.uid
+                      ? (() => {
+                          const d = dugme('Üzerime al', async () => {
+                            await uzerimeAl(b, l);
+                            bildir(`${l.ad || 'Başvuru'} üzerinize alındı.`);
+                          }, 'sade', 'kullanici');
+                          d.classList.add('yn-kucuk-d');
+                          return d;
+                        })()
+                      : el('span', { class: 'yn-alt' }, 'Sizde'),
+                    (() => {
+                      const d = dugme('Aç', () => git('basvurular', `kayit/${l.id}`), 'ana');
+                      d.classList.add('yn-kucuk-d');
+                      d.setAttribute('aria-label', `${l.ad || 'Başvuruyu'} aç`);
+                      return d;
+                    })(),
+                  ),
+                ),
+              ),
+            )
+          : el('div', { class: 'yn-kuyruk-bos' }, bos('Bekleyen başvuru yok. Hepsine bakılmış.'));
+    // Son işlemler: her başvurunun son_islem özeti (ortak olay akışı için dizin/kural değişikliği gerekir; sözleşmeye bakın).
+    const islemler = b.leads
+      .filter((l) => l.son_islem && l.updated_at)
+      .sort((a, c) => (c.updated_at?.getTime() ?? 0) - (a.updated_at?.getTime() ?? 0))
+      .slice(0, 6);
+    const islemIkon = (m: string) => (/Durum:/.test(m) ? 'onay' : /e-posta/i.test(m) ? 'posta' : 'not');
+    doldur(sol,
+      el(
+        'section',
+        { class: 'yn-kart yn-kart-sifir' },
+        el('h3', { class: 'yn-kart-bas' }, 'Bekleyen başvurular', el('small', {}, 'önce yeni olanlar'), el('button', { type: 'button', class: 'yn-bag', onclick: () => git('basvurular') }, 'Tüm başvurular', ikon('ileri', 16))),
+        kuyrukIcerik,
+      ),
+      el(
+        'section',
+        { class: 'yn-kart yn-kart-sifir' },
+        el('h3', { class: 'yn-kart-bas' }, 'Son işlemler'),
+        !hazir
+          ? b.leadsHata ? null : iskelet(4)
+          : islemler.length
+            ? el(
+                'ul',
+                { class: 'yn-islemler' },
+                islemler.map((l) =>
+                  el(
+                    'li',
+                    {},
+                    el('span', { class: 'yn-islem-ikon' }, ikon(islemIkon(l.son_islem), 16)),
+                    el('button', { type: 'button', class: 'yn-islem-metin', title: l.son_islem, onclick: () => git('basvurular', `kayit/${l.id}`) }, el('strong', {}, l.son_islem), el('span', {}, ' · ', el('bdi', {}, l.ad || l.eposta), ` · ${LEAD_TUR_KISA[l.tur]}`)),
+                    el('time', { title: tarihSaat(l.updated_at) }, onceYaz(l.updated_at)),
+                  ),
+                ),
+              )
+            : el('div', { class: 'yn-kuyruk-bos' }, bos('Henüz işlem yok.')),
+      ),
+    );
+
+    // Tür × durum ısı tablosu (açık durumlar + toplam açık)
+    const sutunlar: Lead['durum'][] = ['yeni', 'inceleniyor', 'iletisimde', 'olumlu'];
+    const turler = Object.keys(LEAD_TUR_KISA) as Lead['tur'][];
+    const n = (t: Lead['tur'] | null, d: Lead['durum'] | null) => b.leads.filter((l) => (!t || l.tur === t) && (d ? l.durum === d : acik(l))).length;
+    const enCok = Math.max(1, ...turler.flatMap((t) => sutunlar.map((d) => n(t, d))));
+    const hucre = (v: number) => el('td', {}, el('span', { class: v ? `h${Math.min(4, Math.ceil((v / enCok) * 4))}` : 'h0' }, String(v)));
+    doldur(isiKarti,
+      el('h3', { class: 'yn-kart-bas' }, 'Türe göre açık başvurular'),
+      !hazir
+        ? b.leadsHata ? null : iskelet(6)
+        : el(
+            'table',
+            { class: 'yn-isi' },
+            el('caption', { class: 'yn-gorunmez' }, 'Başvuru türü ve durumuna göre sayılar'),
+            el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Tür'), el('th', { scope: 'col', title: 'Yeni' }, 'Yeni'), el('th', { scope: 'col', title: 'İnceleniyor' }, 'İncele.'), el('th', { scope: 'col', title: 'İletişimde' }, 'İletişim'), el('th', { scope: 'col' }, 'Olumlu'), el('th', { scope: 'col', title: 'Açık başvuru toplamı' }, 'Toplam'))),
+            el('tbody', {}, turler.map((t) => el('tr', {}, el('td', {}, el('button', { type: 'button', onclick: () => git('basvurular', t) }, LEAD_TUR_KISA[t])), ...sutunlar.map((d) => hucre(n(t, d))), el('td', {}, el('b', {}, String(n(t, null))))))),
+            el('tfoot', {}, el('tr', {}, el('td', {}, 'Toplam'), ...sutunlar.map((d) => el('td', {}, String(n(null, d)))), el('td', {}, String(n(null, null))))),
+          ),
+    );
+    doldur(sag, isiKarti, satisKarti);
   };
   ciz();
   // site durumu (bakım, yayın)
   Promise.all([b.veri.ayarlar().catch(() => null), b.yetkili('yayin') ? b.veri.yayinDurumu().catch(() => null) : null]).then(([a, y]) => {
     const bekleyen = y?.son_icerik_at && (!y.istendi_at || y.son_icerik_at > y.istendi_at);
-    doldur(durumKarti, 
-      el('h3', { class: 'yn-kart-bas' }, 'Site durumu'),
-      el(
-        'ul',
-        { class: 'yn-durum-liste' },
-        el('li', {}, a?.web_bakim ? rozet('Bakımda', 'yn-r-kotu') : rozet('Yayında', 'yn-r-iyi'), el('span', {}, a?.web_bakim ? 'Ziyaretçiler bakım ekranını görüyor.' : 'Site herkese açık.')),
-        y
-          ? el('li', {}, bekleyen ? rozet('Yayın bekliyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi'), el('span', {}, bekleyen ? `Son içerik değişikliği ${onceYaz(y.son_icerik_at)}; site henüz yeniden derlenmedi.` : y.istendi_at ? `Son yayın isteği ${onceYaz(y.istendi_at)}.` : 'Panelden içerik değişikliği yok.'))
-          : null,
-      ),
-      el('div', { class: 'yn-kart-alt' }, b.yetkili('iletisim') ? dugme('Bakım ve iletişim', () => git('iletisim'), 'sade') : null, bekleyen ? dugme('Yayınla', () => git('yayin'), 'ana') : null),
+    doldur(durumSerit,
+      a ? (a.web_bakim ? rozet('Bakımda', 'yn-r-kotu') : rozet('Site yayında', 'yn-r-iyi')) : rozet('Durum okunamadı', 'yn-r-sonuk'),
+      y ? (bekleyen ? rozet('Yayın bekliyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi')) : null,
+      el('span', {}, bekleyen ? `değişiklik ${onceYaz(y!.son_icerik_at)}` : y?.istendi_at ? `son yayın ${onceYaz(y.istendi_at)}` : ''),
+      bekleyen && b.yetkili('yayin') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('yayin') }, 'Yayınla', ikon('ileri', 16)) : null,
+      a?.web_bakim && b.yetkili('iletisim') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('iletisim') }, 'Bakım ayarı', ikon('ileri', 16)) : null,
     );
   });
-  if (gelirKarti)
+  const gelirYukle = () => {
+    doldur(gelirGovde, el('div', { class: 'yn-kart-sifir' }, iskelet(2)));
     // Kota için yalnız bu ayın satışları ve onay bekleyen Full Umre hakları okunur; fiyat panelden.
     Promise.all([b.veri.satinAlmalar(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), b.veri.haklar(true), b.veri.paketler().catch(() => [])]).then(
       ([buAy, h, pk]) => {
         for (const p of pk) FIYATLAR[p.id] = p.fiyat;
         const bekleyen = h.filter((x) => x.paket === 'full' && x.status === 'pending_approval').length;
-        doldur(gelirKarti, 
-          el('h3', { class: 'yn-kart-bas' }, 'Bu ay satışlar'),
-          el('div', { class: 'yn-kpi-satir yn-kucuk' }, kpi('Mağaza satışı', sayiYaz(buAy.length)), kpi('Tahmini brüt', para(buAy.reduce((t, x) => t + listeFiyati(x.paket), 0))), kpi('Full Umre onayı', sayiYaz(bekleyen), 'bekliyor')),
-          el('div', { class: 'yn-kart-alt' }, dugme('Gelir ve ödemeler', () => git('gelir'), 'sade')),
+        doldur(gelirGovde,
+          el('div', { class: 'yn-satis' },
+            el('div', {}, el('span', {}, 'Mağaza satışı'), el('b', {}, sayiYaz(buAy.length))),
+            el('div', {}, el('span', {}, 'Tahmini brüt'), el('b', {}, para(buAy.reduce((t, x) => t + listeFiyati(x.paket), 0)))),
+            el('div', {}, el('span', {}, 'Full Umre onayı'), el('b', {}, sayiYaz(bekleyen))),
+          ),
         );
       },
-      (e) => doldur(gelirKarti, el('h3', { class: 'yn-kart-bas' }, 'Bu ay satışlar'), bos((e as Error).message)),
+      (e) => doldur(gelirGovde, el('div', { class: 'yn-kart-sifir' }, hataKutu(e, gelirYukle))),
     );
+  };
+  if (b.yetkili('gelir')) gelirYukle();
   return b.dinle(ciz);
 }
 
@@ -148,13 +243,13 @@ export function silme(kok: HTMLElement, b: Baglam, git: Git) {
             )
           : bos('Bekleyen talep yok.'),
       ),
-    (e) => doldur(uyg, bos((e as Error).message)),
+    (e) => doldur(uyg, hataKutu(e)),
   );
   const ciz = () => {
     const l = b.leads.filter((x) => x.tur === 'silme' && x.durum !== 'kapandi');
     doldur(web, 
       l.length
-        ? el('ul', { class: 'yn-liste' }, l.map((x) => el('li', {}, el('button', { class: 'yn-liste-satir', type: 'button', onclick: () => git('basvurular', 'silme') }, el('span', { class: 'yn-ad' }, x.ad || x.eposta), el('span', { class: 'yn-alt-metin' }, x.eposta), rozet(DURUM_AD[x.durum]), el('span', { class: 'yn-alt-metin yn-sag' }, onceYaz(x.created_at))))))
+        ? el('ul', { class: 'yn-liste' }, l.map((x) => el('li', {}, el('button', { class: 'yn-liste-satir', type: 'button', onclick: () => git('basvurular', `kayit/${x.id}`) }, el('span', { class: 'yn-ad' }, el('bdi', {}, x.ad || x.eposta)), el('span', { class: 'yn-alt-metin' }, x.eposta), rozet(DURUM_AD[x.durum], DURUM_SINIF[x.durum]), el('span', { class: 'yn-alt-metin yn-sag' }, onceYaz(x.created_at))))))
         : bos('Açık web talebi yok.'),
     );
   };
@@ -223,7 +318,8 @@ export function paketler(kok: HTMLElement, b: Baglam) {
       ),
     );
   };
-  yukle().catch((e) => doldur(izgara, bos((e as Error).message)));
+  const dene = (): Promise<unknown> => yukle().catch((e) => doldur(izgara, hataKutu(e, () => (doldur(izgara, iskelet(3, 'kart')), dene()))));
+  void dene();
   return () => {};
 }
 
@@ -354,7 +450,7 @@ export function gelir(kok: HTMLElement, b: Baglam) {
       const sinirda = s.length >= 2000 || h.length >= 2000;
       doldur(govde, sinirda ? el('div', { class: 'yn-bilgi yn-uyari-kutu' }, ikon('bakim', 18), el('div', {}, 'Kayıt sayısı okuma sınırına (2000) ulaştı; toplamlar eksik olabilir. Kesin rakam için mağaza raporlarına bakın.')) : null, ...gelirCiz(s, h, he));
     })
-    .catch((e) => doldur(govde, bos(/permission/i.test(String(e)) ? 'Bu veriyi okumak için yetkiniz yok ya da Firestore kuralları henüz yayında değil.' : (e as Error).message)));
+    .catch((e) => doldur(govde, hataKutu(e, () => gelir(kok, b))));
   return () => {};
 }
 
@@ -561,6 +657,9 @@ export function icerik(kok: HTMLElement, b: Baglam, git: Git) {
     const sadeceDegisen = el('input', { type: 'checkbox' });
     const sadeceEksik = el('input', { type: 'checkbox' });
     const kaydetB = el('button', { class: 'yn-dugme yn-ana', type: 'button', disabled: true }, 'Kaydet');
+    // Üç dil yan yana dar kalıyordu: Türkçe her zaman, yanında seçilen dil (ya da ikisi).
+    const dilSec = el('select', { 'aria-label': 'Türkçenin yanında gösterilecek dil' }, el('option', { value: 'en' }, 'TR + English'), el('option', { value: 'ar' }, 'TR + العربية'), el('option', { value: 'hepsi' }, 'Üç dil birden'));
+    dilSec.value = sessionStorage.getItem('yn-icerik-dil') ?? 'en';
     const sayac = el('span', { class: 'yn-alt-metin' });
     const durumGuncelle = () => {
       degisen = hucre.filter((h) => h.t.value !== h.ilk).length;
@@ -589,7 +688,7 @@ export function icerik(kok: HTMLElement, b: Baglam, git: Git) {
           boyutla(t);
           durumGuncelle();
         };
-        tr.append(el('td', { class: d !== 'tr' && !deger ? 'yn-eksik' : u[d][k] !== undefined && u[d][k] !== varsay ? 'yn-ozel' : '' }, t, geri));
+        tr.append(el('td', { 'data-dil': d, class: d !== 'tr' && !deger ? 'yn-eksik' : u[d][k] !== undefined && u[d][k] !== varsay ? 'yn-ozel' : '' }, t, geri));
       }
       tr.dataset.eksik = eksik ? '1' : '';
       tr.dataset.ozel = ozel ? '1' : '';
@@ -634,10 +733,22 @@ export function icerik(kok: HTMLElement, b: Baglam, git: Git) {
         durumGuncelle();
       }
     };
-    doldur(govde, 
-      el('div', { class: 'yn-suzgec' }, ara, el('label', { class: 'yn-onay' }, sadeceDegisen, 'Yalnız değiştirilenler'), el('label', { class: 'yn-onay' }, sadeceEksik, 'Eksik çeviriler'), sayac, el('span', { class: 'yn-sag' }), kaydetB),
+    const tabloEl = el(
+      'table',
+      { class: 'yn-tablo yn-metin-tablo', 'data-goster': dilSec.value },
+      el('thead', {}, el('tr', {}, el('th', { class: 'yn-anahtar-sutun' }, 'Anahtar'), el('th', { 'data-dil': 'tr' }, 'Türkçe'), el('th', { 'data-dil': 'en' }, 'English'), el('th', { 'data-dil': 'ar' }, 'العربية'))),
+      tbody,
+    );
+    const tablo = el('div', { class: 'yn-tablo-kap yn-uzun' }, tabloEl);
+    dilSec.onchange = () => {
+      tabloEl.dataset.goster = dilSec.value;
+      sessionStorage.setItem('yn-icerik-dil', dilSec.value);
+      requestAnimationFrame(() => hucre.forEach((h) => boyutla(h.t)));
+    };
+    doldur(govde,
+      el('div', { class: 'yn-suzgec' }, ara, dilSec, el('label', { class: 'yn-onay' }, sadeceDegisen, 'Yalnız değiştirilenler'), el('label', { class: 'yn-onay' }, sadeceEksik, 'Eksik çeviriler'), sayac, el('span', { class: 'yn-sag' }), kaydetB),
       uzakB?.updated_at ? el('p', { class: 'yn-ipucu' }, `Son değişiklik: ${uzakB.updated_by_ad} · ${tarihSaat(uzakB.updated_at)}`) : !uzakB ? bos('Henüz bu sayfa için Firestore kaydı yok. Depodaki site metinleri gösteriliyor.') : null,
-      el('div', { class: 'yn-tablo-kap yn-uzun' }, el('table', { class: 'yn-tablo yn-metin-tablo' }, el('thead', {}, el('tr', {}, el('th', {}, 'Anahtar'), el('th', {}, 'Türkçe'), el('th', {}, 'English'), el('th', {}, 'العربية'))), tbody)),
+      tablo,
     );
     suz();
     requestAnimationFrame(() => hucre.forEach((h) => boyutla(h.t)));
@@ -709,7 +820,7 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
         ),
       ),
     );
-  }, (e) => doldur(govde, bos((e as Error).message)));
+  }, (e) => doldur(govde, hataKutu(e, () => iletisim(kok, b))));
   return () => {};
 }
 
@@ -746,8 +857,8 @@ export function eposta(kok: HTMLElement, b: Baglam, git: Git) {
           ? l.map((e) =>
               el(
                 'tr',
-                { tabindex: '0', onclick: () => pencere(e.konu, el('div', { class: 'yn-form' }, el('p', { class: 'yn-alt-metin' }, `${e.kime_ad} <${e.kime}> · ${tarihSaat(e.created_at)}`), e.hata ? el('p', { class: 'yn-uyari' }, e.hata) : null, el('pre', { class: 'yn-eposta-govde' }, e.govde)), e.lead_id ? [{ metin: 'Başvuruya git', tik: () => git('basvurular') }, { metin: 'Kapat', tur: 'ana' }] : [{ metin: 'Kapat', tur: 'ana' }], true) },
-                el('td', {}, el('div', { class: 'yn-ad' }, e.kime_ad), el('div', { class: 'yn-alt' }, e.kime)),
+                { tabindex: '0', onclick: () => pencere(e.konu, el('div', { class: 'yn-form' }, el('p', { class: 'yn-alt-metin' }, `${e.kime_ad} <${e.kime}> · ${tarihSaat(e.created_at)}`), e.hata ? el('p', { class: 'yn-uyari' }, e.hata) : null, el('pre', { class: 'yn-eposta-govde' }, e.govde)), e.lead_id ? [{ metin: 'Başvuruya git', tik: () => git('basvurular', `kayit/${e.lead_id}`) }, { metin: 'Kapat', tur: 'ana' }] : [{ metin: 'Kapat', tur: 'ana' }], true) },
+                el('td', {}, el('div', { class: 'yn-ad' }, el('bdi', {}, e.kime_ad)), el('div', { class: 'yn-alt', dir: 'ltr' }, e.kime)),
                 el('td', {}, e.konu),
                 el('td', {}, rozet(...EPOSTA_DURUM[e.durum] ?? [e.durum, ''])),
                 el('td', { class: 'yn-alt-metin' }, e.olusturan_ad),
@@ -756,10 +867,7 @@ export function eposta(kok: HTMLElement, b: Baglam, git: Git) {
             )
           : [el('tr', {}, el('td', { colspan: '5' }, bos('Henüz e-posta yok.')))]),
       ),
-    (e) => {
-      doldur(tbody, el('tr', {}, el('td', { colspan: '5' }, bos(e.message))));
-      hataGoster(e);
-    },
+    (e) => doldur(tbody, el('tr', {}, el('td', { colspan: '5' }, hataKutu(e, () => kok.isConnected && location.reload())))),
   );
 }
 
@@ -806,6 +914,7 @@ export function yayin(kok: HTMLElement, b: Baglam) {
       ),
     );
   };
-  ciz().catch((e) => doldur(govde, bos((e as Error).message)));
+  const dene = (): Promise<unknown> => ciz().catch((e) => doldur(govde, hataKutu(e, () => (doldur(govde, iskelet(3)), dene()))));
+  void dene();
   return () => {};
 }

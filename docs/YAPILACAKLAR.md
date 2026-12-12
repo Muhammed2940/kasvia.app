@@ -20,6 +20,11 @@ sağlaması gereken bilgi/karar.
       e-posta, CSV), hesap silme, paketler, gelir ve ödemeler (grafik + tablo, hak edişler), site içeriği (TR/EN/AR),
       destek bilgileri + bakım modu, e-posta kuyruğu, yayın; yalnız canlı Firebase girişi
 - [x] Panelde mobil uygulamanın acente ve kişi kayıtlarını canlı göster. Acente ekle/düzenle, acente hesabı aç, kişiyi ata ve acente hesabının profilini kaldır.
+- [x] Panel tasarımı D "Ferah iş kuyruğu" (2026-12-12): üst çubuk + Ctrl K arama, durum sayaçları, bekleyen
+      başvuru kuyruğu (Üzerime al / Aç), son işlemler, tür × durum tablosu; başvurularda durum şeridi, sıralama,
+      sayfalama, sabit sağ ayrıntı paneli ve klavye (↑ ↓ Enter E N Esc). `tasarim/yonetim-secenekler/INCELEME.md`
+      bulgularının 20'si de ele alındı (5. maddede panel arayüz dili seçimi yok; kullanıcı metinleri `bdi` ile yalıtıldı).
+      Tasarım denetimi: `npm run dev` → `/yonetim/?demo` (uydurma veri, yalnız geliştirmede; `?demo=hata` hata görünümü)
 - [ ] Tek panelden yönetim akışlarını canlı ortamda doğrula.
 - [x] Site: `firestore_aktar.mjs` (içerik + paketler), bakım ekranı, CSP, iş akışına `icerik-guncellendi`
 - [x] Firestore kuralları + 219 test (uygulama deposu; commit ve deploy bekliyor)

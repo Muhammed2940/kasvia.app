@@ -1,0 +1,115 @@
+// Yalnız geliştirme: `npm run dev` → /yonetim/?demo. Uydurma verilerle paneli girişsiz gösterir (tasarım denetimi).
+// main.ts bunu import.meta.env.DEV koşuluyla yükler; yayın derlemesine girmez. Firestore'a hiçbir şey yazılmaz.
+import type { Eposta, Kullanici, Lead, LeadDurum, LeadTur, Olay, Veri } from './tipler';
+
+const ADLAR = ['Ayşe Demir', 'Mehmet Kaya', 'Fatma Şahin', 'عبد الله الحربي', 'Mustafa Çelik', 'Zeynep Arslan', 'Hüseyin Koç', 'Elif Aydın', 'İbrahim Öztürk', 'Hatice Kılıç', 'Yusuf Doğan', 'Emine Yıldız', 'Ali Aksoy', 'Meryem Kara', 'Ömer Polat', 'Kübra Erdoğan', 'Abdullah Yılmaz', 'Hasan Kurt', 'Esra Çetin', 'Ahmet Özkan', 'Sümeyye Aslan', 'Murat Bulut', 'Rabia Güneş', 'Osman Tekin', 'Selin Uçar', 'Bilal Şimşek', 'Nur Yavuz', 'Kemal Acar', 'Büşra Ateş', 'Halil Korkmaz', 'Seda Özdemir', 'Eren Kaplan'];
+const FIRMALAR = ['Nur Turizm', 'Safa Seyahat', 'Mavi Kubbe Turizm', 'Zemzem Hediyelik', 'Mekke Parfüm', 'بيت التمور', 'Taif Gül Yağı', ''];
+const TURLER: LeadTur[] = ['acente', 'esnaf', 'rehber', 'destek', 'full_umre', 'silme'];
+const DURUMLAR: LeadDurum[] = ['yeni', 'yeni', 'inceleniyor', 'iletisimde', 'olumlu', 'olumsuz', 'kapandi', 'inceleniyor', 'iletisimde'];
+const ISLEMLER = ['Durum: Yeni → İnceleniyor', 'Telefonla arandı', 'E-posta kuyruğa alındı', 'Başvuruyu üzerine aldı', 'Fiyat teklifi gönderildi', ''];
+
+const ben: Kullanici = { uid: 'demo', ad: 'Demo Yönetici', rol: 'super_admin', loginId: '1234567' };
+const simdi = Date.now();
+const leads: Lead[] = ADLAR.map((ad, i): Lead => {
+  const tur = TURLER[i % TURLER.length];
+  const durum = DURUMLAR[(i * 7) % DURUMLAR.length];
+  const islem = ISLEMLER[i % ISLEMLER.length];
+  const arapca = /[؀-ۿ]/.test(ad);
+  return {
+    id: `demo${String(i).padStart(3, '0')}`,
+    tur,
+    durum,
+    ad,
+    eposta: arapca ? 'abdullah@example.com' : `${ad.split(' ')[0].toLocaleLowerCase('tr').replace(/[^a-z]/g, '')}@example.com`,
+    telefon: arapca ? '+966 55 410 2287' : `05${30 + (i % 20)} ${100 + i * 7} ${10 + i} ${20 + i}`,
+    firma: tur === 'acente' || tur === 'esnaf' ? FIRMALAR[i % FIRMALAR.length] : '',
+    sehir: ['Konya', 'İstanbul', 'Ankara', 'Bursa', 'Kayseri'][i % 5],
+    mesaj: tur === 'destek' ? 'Ödeme yaptım ama paket hesabımda görünmüyor. Yardımcı olur musunuz?' : arapca ? 'نرغب في الانضمام كمتجر شريك.' : 'Ramazan dönemi için demo rica ediyoruz. Kafile takibi ve telsiz özelliğini görmek istiyoruz.',
+    alanlar: (tur === 'full_umre' ? { kisi: String(2 + (i % 4)), ay: 'Ramazan' } : tur === 'rehber' ? { bolge: 'Mekke ve Medine', diller: 'Türkçe, Arapça' } : tur === 'destek' ? { konu: 'Ödeme' } : tur === 'acente' ? { yillikHaci: '500-1000' } : {}) as Record<string, string>,
+    dil: arapca ? 'ar' : 'tr',
+    okundu: durum !== 'yeni' || i % 3 === 0,
+    atanan_uid: i % 4 === 0 ? 'demo' : '',
+    atanan_ad: i % 4 === 0 ? 'Demo Yönetici' : i % 5 === 0 ? 'Merve Aksoy' : '',
+    son_islem: islem ? `${i % 2 ? 'Merve Aksoy' : 'Demo Yönetici'}: ${islem}` : '',
+    created_at: new Date(simdi - (i * i * 37 + 25) * 60000),
+    updated_at: new Date(simdi - (i * 53 + 40) * 60000),
+  };
+});
+
+let dinleyici: ((l: Lead[]) => void) | null = null;
+const yay = () => dinleyici?.([...leads].map((l) => ({ ...l })));
+const bekle = <T>(v: T, ms = 300) => new Promise<T>((r) => setTimeout(() => r(v), ms));
+
+export class DemoVeri {
+  muhasebe = {} as Veri['muhasebe'];
+  uygulama = {} as Veri['uygulama'];
+  oturum(cb: (k: Kullanici | null) => void) {
+    setTimeout(() => cb(ben), 50);
+  }
+  async girisYap() {}
+  async cikis() {
+    location.reload();
+  }
+  leadleriDinle(cb: (l: Lead[]) => void, hata: (e: Error) => void) {
+    dinleyici = cb;
+    // ?demo=hata: yükleme hatası görünümünü dener
+    setTimeout(() => (location.search.includes('hata') ? hata(new Error('Ağ bağlantısı kurulamadı (demo).')) : yay()), location.search.includes('yavas') ? 4000 : 500);
+    return () => (dinleyici = null);
+  }
+  async leadGuncelle(id: string, alanlar: Partial<Lead>, olay?: { tip: string; metin: string }) {
+    const l = leads.find((x) => x.id === id);
+    if (l) Object.assign(l, alanlar, olay ? { son_islem: `${ben.ad}: ${olay.metin}`, updated_at: new Date() } : {});
+    setTimeout(yay, 50);
+  }
+  async olaylar(id: string): Promise<Olay[]> {
+    const l = leads.find((x) => x.id === id)!;
+    return bekle([
+      { id: '1', tip: 'not', metin: 'Perşembe 14.00 için uygun olduklarını söylediler.', yazan_ad: 'Demo Yönetici', zaman: new Date(simdi - 3600000) },
+      { id: '2', tip: 'durum', metin: 'Durum: Yeni → İnceleniyor', yazan_ad: 'Merve Aksoy', zaman: new Date(simdi - 7200000) },
+      { id: '3', tip: 'sistem', metin: 'Başvuru web sitesinden alındı', yazan_ad: 'Sistem', zaman: l.created_at },
+    ]);
+  }
+  async notEkle() {}
+  async leadSil(id: string) {
+    leads.splice(leads.findIndex((x) => x.id === id), 1);
+    yay();
+  }
+  async leadDosyasi() {}
+  async epostaKuyruga(e: unknown[]) {
+    return e.length;
+  }
+  epostalariDinle(cb: (e: Eposta[]) => void) {
+    setTimeout(() => cb([]), 200);
+    return () => {};
+  }
+  async silmeTalepleri() {
+    return bekle([]);
+  }
+  async paketler() {
+    return bekle([]);
+  }
+  async paketKaydet() {}
+  async icerik() {
+    return bekle(null);
+  }
+  async icerikKaydet() {}
+  async yayinDurumu() {
+    return bekle({ istendi_at: new Date(simdi - 2 * 86400000), istendi_by_ad: 'Demo Yönetici', not: '', son_icerik_at: new Date(simdi - 86400000) });
+  }
+  async yayinIste(): Promise<'elle'> {
+    return 'elle';
+  }
+  async ayarlar() {
+    return bekle({ support_phone_1: '0555 000 00 00', support_phone_2: '', support_whatsapp: '', support_email_1: 'destek@example.com', support_email_2: '', web_bakim: false, web_bakim_mesaj: { tr: '', en: '', ar: '' }, web_bakim_updated_at: null });
+  }
+  async ayarlarKaydet() {}
+  async satinAlmalar() {
+    return bekle(Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, uid: 'u', platform: 'android', product: 'umre_paketi_30g', paket: i % 3 ? 'umre' : 'aile', paid_until: null, created_at: new Date(simdi - i * 86400000) })));
+  }
+  async haklar() {
+    return bekle([{ uid: 'u1', paket: 'full', status: 'pending_approval', source: 'web', paid_until: null, updated_at: new Date() }, { uid: 'u2', paket: 'full', status: 'pending_approval', source: 'web', paid_until: null, updated_at: new Date() }]);
+  }
+  async hakEdisler() {
+    return bekle([]);
+  }
+}

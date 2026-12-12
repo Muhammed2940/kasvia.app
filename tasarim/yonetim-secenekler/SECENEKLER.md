@@ -1,5 +1,7 @@
 # Yönetim paneli: üç tasarım seçeneği
 
+> **Karar (2026-12-12, sahip):** D seçildi ve panele uygulandı (`site/src/yonetim/`), INCELEME.md bulgularıyla birlikte.
+
 Her seçenekte iki ekran var (`<harf>-genel.html`, `<harf>-basvurular.html`), 1440×900 için. Üçünde de aynı örnek
 veri kullanılıyor (kişiler ve firmalar uydurma). Dosyalar çift tıklayınca açılır. Adresin sonuna `#rtl` eklenirse
 düzen sağdan sola döner (metinler Türkçe kalır).

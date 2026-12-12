@@ -53,7 +53,15 @@ const IKON: Record<string, string> = {
   kullanici: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-7 9a7 7 0 0 1 14 0',
   yenile: 'M20 11a8 8 0 1 0-2 5.3M20 4v7h-7',
   menu: 'M4 6h16M4 12h16M4 18h16',
+  onay: 'M5 12l5 5L20 7',
+  not: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5',
+  ileri: 'M9 6l6 6-6 6',
+  geri: 'M15 6l-6 6 6 6',
+  uyari: 'M12 4 2 20h20zM12 10v4M12 17v.01',
+  sirala: 'M8 5v14m-3-3 3 3 3-3M16 19V5m-3 3 3-3 3 3',
 };
+/** Sağdan sola düzende aynalanması gereken yön ikonları. */
+const YONLU = new Set(['ileri', 'geri', 'cikis', 'disari']);
 export function ikon(ad: string, boyut = 20): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const s = document.createElementNS(ns, 'svg');
@@ -66,6 +74,7 @@ export function ikon(ad: string, boyut = 20): SVGSVGElement {
   s.setAttribute('stroke-linecap', 'round');
   s.setAttribute('stroke-linejoin', 'round');
   s.setAttribute('aria-hidden', 'true');
+  if (YONLU.has(ad)) s.classList.add('yn-yon');
   const p = document.createElementNS(ns, 'path');
   p.setAttribute('d', IKON[ad] ?? IKON.metin);
   s.appendChild(p);
@@ -121,6 +130,25 @@ export function kapatHepsi() {
   document.getElementById('yn-bildirim')?.replaceChildren();
 }
 
+// ---------- odak ----------
+const ODAKLANIR = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+/** Tab / Shift+Tab katmanın içinde döner (modal pencerede odak dışarı kaçmaz). */
+export function odakTuzagi(kap: HTMLElement, e: KeyboardEvent) {
+  if (e.key !== 'Tab') return;
+  const l = Array.from(kap.querySelectorAll<HTMLElement>(ODAKLANIR)).filter((x) => x.offsetParent !== null);
+  if (!l.length) return;
+  const [ilk, son] = [l[0], l[l.length - 1]];
+  if (e.shiftKey && (document.activeElement === ilk || !kap.contains(document.activeElement))) {
+    e.preventDefault();
+    son.focus();
+  } else if (!e.shiftKey && document.activeElement === son) {
+    e.preventDefault();
+    ilk.focus();
+  }
+}
+let kimlikSayac = 0;
+export const kimlik = (on: string) => `${on}-${++kimlikSayac}`;
+
 // ---------- pencere (modal) ----------
 export function pencere(
   baslik: string,
@@ -141,7 +169,13 @@ export function pencere(
     kapaninca?.();
   };
   acikKatmanlar.add(kapat);
-  const tus = (e: KeyboardEvent) => e.key === 'Escape' && kapat();
+  const tus = (e: KeyboardEvent) => {
+    // Yalnız en üstteki pencere tepki verir (onay penceresi başka pencerenin üstünde açılabilir).
+    if (arka !== Array.from(document.querySelectorAll('.yn-arka')).at(-1)) return;
+    if (e.key === 'Escape') kapat();
+    else odakTuzagi(kutu, e);
+  };
+  const baslikId = kimlik('yn-pencere');
   const alt = el(
     'div',
     { class: 'yn-pencere-alt' },
@@ -164,8 +198,8 @@ export function pencere(
   );
   const kutu = el(
     'div',
-    { class: `yn-pencere${genis ? ' yn-genis' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': baslik },
-    el('div', { class: 'yn-pencere-bas' }, el('h3', {}, baslik), el('button', { class: 'yn-ikon-dugme', 'aria-label': 'Kapat', onclick: () => kapat() }, ikon('kapat'))),
+    { class: `yn-pencere${genis ? ' yn-genis' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': baslikId },
+    el('div', { class: 'yn-pencere-bas' }, el('h3', { id: baslikId }, baslik), el('button', { class: 'yn-ikon-dugme', 'aria-label': 'Kapat', onclick: () => kapat() }, ikon('kapat'))),
     el('div', { class: 'yn-pencere-govde' }, govde),
     dugmeler.length ? alt : null,
   );
@@ -173,6 +207,7 @@ export function pencere(
   document.body.append(arka);
   document.addEventListener('keydown', tus);
   (kutu.querySelector('input,textarea,select,button.yn-ana') as HTMLElement | null)?.focus();
+  if (!kutu.contains(document.activeElement)) (kutu.querySelector(ODAKLANIR) as HTMLElement | null)?.focus();
   return kapat;
 }
 export function onayla(metin: string, evet = 'Evet', tehlike = false): Promise<boolean> {
@@ -195,6 +230,7 @@ export function onayla(metin: string, evet = 'Evet', tehlike = false): Promise<b
 let oncekiCekmece: (() => void) | undefined;
 export function cekmece(baslik: Node | string, govde: Node, kapaninca?: () => void) {
   oncekiCekmece?.();
+  const onceki = document.activeElement as HTMLElement | null;
   let kapandi = false;
   const kapat = () => {
     if (kapandi) return;
@@ -203,23 +239,29 @@ export function cekmece(baslik: Node | string, govde: Node, kapaninca?: () => vo
     if (oncekiCekmece === kapat) oncekiCekmece = undefined;
     arka.remove();
     document.removeEventListener('keydown', tus);
+    if (onceki?.isConnected) onceki.focus();
     kapaninca?.();
   };
   acikKatmanlar.add(kapat);
   oncekiCekmece = kapat;
-  const tus = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.yn-arka') && kapat();
-  const arka = el(
-    'div',
-    { class: 'yn-cekmece-arka', onmousedown: (e: Event) => e.target === arka && kapat() },
-    el(
-      'aside',
-      { class: 'yn-cekmece', role: 'dialog', 'aria-modal': 'true' },
-      el('div', { class: 'yn-cekmece-bas' }, typeof baslik === 'string' ? el('h3', {}, baslik) : baslik, el('button', { class: 'yn-ikon-dugme', 'aria-label': 'Kapat', onclick: () => kapat() }, ikon('kapat'))),
-      el('div', { class: 'yn-cekmece-govde' }, govde),
-    ),
+  const tus = (e: KeyboardEvent) => {
+    if (document.querySelector('.yn-arka')) return;
+    if (e.key === 'Escape') kapat();
+    else odakTuzagi(kutu, e);
+  };
+  const baslikId = kimlik('yn-cekmece');
+  const basDugum = typeof baslik === 'string' ? el('h3', {}, baslik) : baslik;
+  (basDugum as HTMLElement).id ||= baslikId;
+  const kutu = el(
+    'aside',
+    { class: 'yn-cekmece', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': (basDugum as HTMLElement).id, tabindex: '-1' },
+    el('div', { class: 'yn-cekmece-bas' }, basDugum, el('button', { class: 'yn-ikon-dugme', 'aria-label': 'Kapat', onclick: () => kapat() }, ikon('kapat'))),
+    el('div', { class: 'yn-cekmece-govde' }, govde),
   );
+  const arka = el('div', { class: 'yn-cekmece-arka', onmousedown: (e: Event) => e.target === arka && kapat() }, kutu);
   document.body.append(arka);
   document.addEventListener('keydown', tus);
+  kutu.focus();
   return kapat;
 }
 
@@ -227,7 +269,27 @@ export function cekmece(baslik: Node | string, govde: Node, kapaninca?: () => vo
 export const rozet = (metin: string, tur = '') => el('span', { class: `yn-rozet ${tur}` }, metin);
 export const kart = (baslik: string | null, ...cocuk: Cocuk[]) => el('section', { class: 'yn-kart' }, baslik ? el('h3', { class: 'yn-kart-bas' }, baslik) : null, ...cocuk);
 export const bos = (metin: string) => el('div', { class: 'yn-bos' }, metin);
-export const yukleniyor = () => el('div', { class: 'yn-bos' }, el('span', { class: 'yn-donen' }), 'Yükleniyor…');
+/** Hata kutusu: boş durumdan ayrı görünür (ikon, renk) ve varsa "Tekrar dene" sunar. */
+export function hataKutu(e: unknown, tekrar?: () => unknown) {
+  const m = (e as Error)?.message ?? String(e);
+  const metin = /permission|insufficient/i.test(m) ? 'Bu veriyi okuma yetkiniz yok ya da Firestore kuralları henüz yayında değil.' : m;
+  return el(
+    'div',
+    { class: 'yn-hata', role: 'alert' },
+    ikon('uyari', 20),
+    el('div', {}, el('strong', {}, 'Yüklenemedi'), el('p', {}, metin)),
+    tekrar ? dugme('Tekrar dene', tekrar, 'sade', 'yenile') : null,
+  );
+}
+/** Yerleşimi zıplatmayan yükleniyor görünümü: gri satırlar. */
+export function iskelet(satir = 4, tur: 'satir' | 'kart' = 'satir') {
+  return el(
+    'div',
+    { class: `yn-iskelet yn-iskelet-${tur}`, 'aria-busy': 'true', 'aria-label': 'Yükleniyor' },
+    Array.from({ length: satir }, () => el('span', {})),
+  );
+}
+export const yukleniyor = () => iskelet(3);
 export function alan(etiket: string, girdi: HTMLElement, ipucu?: string) {
   return el('label', { class: 'yn-alan' }, el('span', {}, etiket), girdi, ipucu ? el('small', {}, ipucu) : null);
 }

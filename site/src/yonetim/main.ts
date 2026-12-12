@@ -7,7 +7,8 @@ import { acenteler, kisiler } from './uygulama';
 import { basvurular } from './basvurular';
 import { eposta, gelir, genel, icerik, iletisim, paketler, silme, yayin } from './bolumler';
 import { ROL_AD, type Kullanici, type Veri } from './tipler';
-import { doldur, el, hataGoster, ikon, kapatHepsi, kaydedilmemisVar, onayla } from './ui';
+import { komutAc } from './komut';
+import { doldur, el, hataGoster, ikon, kapatHepsi, kaydedilmemisVar, onayla, onceYaz, hataKutu } from './ui';
 
 const BOLUMLER: { id: BolumId; ad: string; ikon: string; grup: string; ciz: (k: HTMLElement, b: Baglam, git: Git, ek?: string) => () => unknown }[] = [
   { id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: genel },
@@ -29,6 +30,11 @@ const OTURUM_SURESI_MS = 60 * 60 * 1000; // 60 dk hareketsizlikte çıkış
 
 const kok = document.getElementById('yonetim')!;
 async function veriKatmani(): Promise<Veri> {
+  // Yalnız `npm run dev`: /yonetim/?demo uydurma veriyle girişsiz açar (yayın derlemesinde bu dal silinir).
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) {
+    const { DemoVeri } = await import('./demo-veri');
+    return new DemoVeri() as unknown as Veri;
+  }
   const { FirebaseVeri } = await import('./firebase');
   return new FirebaseVeri();
 }
@@ -41,7 +47,7 @@ function girisEkrani(veri: Veri, hata?: string) {
   const form = el(
     'form',
     { class: 'yn-giris-kart', novalidate: true },
-    el('div', { class: 'yn-logo' }, el('img', { class: 'yn-logo-isaret', src: new URL('../logo.png', document.baseURI).pathname, alt: '', width: '40', height: '40' }), el('div', {}, el('strong', {}, 'KASVİA'), el('span', {}, 'Yönetim paneli'))),
+    logo(),
     el('label', { class: 'yn-alan' }, el('span', {}, 'Kullanıcı ID'), id),
     el('label', { class: 'yn-alan' }, el('span', {}, 'Şifre'), sifre),
     mesaj,
@@ -77,51 +83,87 @@ function kabuk(veri: Veri, ben: Kullanici) {
   const izinli = BOLUMLER.filter((x) => YETKI[x.id].includes(ben.rol));
   const icerikAlani = el('main', { class: 'yn-icerik', id: 'yn-icerik', tabindex: '-1' });
   const menu = el('nav', { class: 'yn-menu', 'aria-label': 'Bölümler' });
+  const siteDurum = el('div', { class: 'yn-yan-alt', 'aria-live': 'polite' });
   const yanCubuk = el(
     'aside',
-    { class: 'yn-yan' },
-    el('div', { class: 'yn-logo' }, el('img', { class: 'yn-logo-isaret', src: new URL('../logo.png', document.baseURI).pathname, alt: '', width: '40', height: '40' }), el('div', {}, el('strong', {}, 'KASVİA'), el('span', {}, 'Yönetim paneli'))),
+    { class: 'yn-yan', id: 'yn-yan' },
+    logo(),
     menu,
+    siteDurum,
+  );
+  const menuKapat = () => {
+    document.body.classList.remove('yn-menu-acik');
+    menuDugme.setAttribute('aria-expanded', 'false');
+  };
+  const menuDugme = el(
+    'button',
+    {
+      class: 'yn-ikon-dugme yn-menu-ac',
+      type: 'button',
+      'aria-label': 'Menü',
+      'aria-expanded': 'false',
+      'aria-controls': 'yn-yan',
+      onclick: () => {
+        const acik = document.body.classList.toggle('yn-menu-acik');
+        menuDugme.setAttribute('aria-expanded', String(acik));
+        if (acik) (menu.querySelector('a.secili, a') as HTMLElement | null)?.focus();
+      },
+    },
+    ikon('menu'),
+  );
+  const ustBaslik = el('div', { class: 'yn-ust-baslik' });
+  const komut = () => komutAc(b, izinli, git);
+  const ustCubuk = el(
+    'header',
+    { class: 'yn-ust-cubuk' },
+    menuDugme,
+    ustBaslik,
+    el('button', { class: 'yn-komut-ac', type: 'button', 'aria-label': 'Ara (Ctrl K)', 'aria-keyshortcuts': 'Control+K', onclick: komut }, ikon('ara', 18), el('span', {}, 'Kişi, firma ya da bölüm ara…'), el('kbd', {}, 'Ctrl K')),
     el(
       'div',
       { class: 'yn-ben' },
-      el('span', { class: 'yn-avatar' }, ben.ad.split(' ').map((s) => s[0]).slice(0, 2).join('')),
-      el('div', {}, el('strong', {}, ben.ad), el('span', {}, `${ROL_AD[ben.rol]}${ben.loginId ? ` · ${ben.loginId}` : ''}`)),
+      el('span', { class: 'yn-avatar', 'aria-hidden': 'true' }, ben.ad.split(' ').map((s) => s[0]).slice(0, 2).join('')),
+      el('div', {}, el('strong', {}, ben.ad), el('small', {}, `${ROL_AD[ben.rol]}${ben.loginId ? ` · ${ben.loginId}` : ''}`)),
       el('button', { class: 'yn-ikon-dugme', type: 'button', 'aria-label': 'Çıkış yap', title: 'Çıkış yap', onclick: () => veri.cikis() }, ikon('cikis')),
     ),
   );
-  const menuDugme = el('button', { class: 'yn-ikon-dugme yn-menu-ac', type: 'button', 'aria-label': 'Menü', onclick: () => document.body.classList.toggle('yn-menu-acik') }, ikon('menu'));
   doldur(
     kok,
     el(
       'div',
       { class: 'yn-duzen' },
       yanCubuk,
-      el(
-        'div',
-        { class: 'yn-sag-alan' },
-        el('div', { class: 'yn-ust-cubuk' }, menuDugme),
-        icerikAlani,
-      ),
+      el('div', { class: 'yn-menu-arka', onclick: menuKapat }),
+      el('div', { class: 'yn-sag-alan' }, ustCubuk, icerikAlani),
     ),
   );
+
+  // Site durumu (sol alt): bakım / yayın bekliyor / yayında.
+  Promise.all([veri.ayarlar().catch(() => null), YETKI.yayin.includes(ben.rol) ? veri.yayinDurumu().catch(() => null) : null]).then(([a, y]) => {
+    const bekleyen = !!y?.son_icerik_at && (!y.istendi_at || y.son_icerik_at > y.istendi_at);
+    doldur(
+      siteDurum,
+      el('span', { class: `yn-durum-nokta${a?.web_bakim ? ' bakim' : bekleyen ? ' bekliyor' : ''}` }),
+      a?.web_bakim ? 'Site bakımda' : bekleyen ? `Yayın bekliyor · ${onceYaz(y!.son_icerik_at)}` : a ? 'Site yayında' : 'Site durumu okunamadı',
+    );
+  });
 
   let temizle: (() => unknown) | undefined;
   let aktif: BolumId = 'genel';
   const menuCiz = () => {
     const yeni = b.leads.filter((l) => l.durum === 'yeni').length;
     let grup = '-';
-    doldur(menu, 
+    doldur(menu,
       ...izinli.flatMap((x) => {
         const parca: Node[] = [];
         if (x.grup !== grup) {
           grup = x.grup;
-          if (grup) parca.push(el('div', { class: 'yn-menu-grup' }, grup));
+          if (grup) parca.push(el('div', { class: 'yn-menu-grup', role: 'presentation' }, grup));
         }
         parca.push(
           el(
             'a',
-            { href: `#/${x.id}`, class: x.id === aktif ? 'secili' : '', 'aria-current': x.id === aktif ? 'page' : undefined, onclick: () => document.body.classList.remove('yn-menu-acik') },
+            { href: `#/${x.id}`, class: x.id === aktif ? 'secili' : '', 'aria-current': x.id === aktif ? 'page' : undefined, onclick: menuKapat },
             ikon(x.ikon),
             el('span', {}, x.ad),
             x.id === 'basvurular' && yeni ? el('span', { class: 'yn-sayac', title: `${yeni} yeni başvuru` }, String(yeni)) : null,
@@ -130,7 +172,9 @@ function kabuk(veri: Veri, ben: Kullanici) {
         return parca;
       }),
     );
-    document.title = `${yeni ? `(${yeni}) ` : ''}${BOLUMLER.find((x) => x.id === aktif)?.ad ?? ''} · Yönetim · KASVİA`;
+    const ad = BOLUMLER.find((x) => x.id === aktif)?.ad ?? '';
+    ustBaslik.textContent = ad;
+    document.title = `${yeni ? `(${yeni}) ` : ''}${ad} · Yönetim · KASVİA`;
   };
   b.dinle(menuCiz);
 
@@ -152,11 +196,13 @@ function kabuk(veri: Veri, ben: Kullanici) {
       history.replaceState(null, '', hedef);
     }
     sonHash = location.hash;
-    const [, id, ek] = location.hash.match(/^#\/([a-z]+)(?:\/([a-z_-]+))?/) ?? [];
+    // #/<bölüm>[/<ek>]  ek: başvurularda "<tür>[/<durum>]" ya da "kayit/<id>"
+    const [, id, ek] = location.hash.match(/^#\/([a-z]+)(?:\/([A-Za-z0-9_/-]{1,80}))?/) ?? [];
     const bolum = izinli.find((x) => x.id === id) ?? izinli[0];
     aktif = bolum.id;
     temizle?.();
     kapatHepsi();
+    menuKapat();
     doldur(icerikAlani);
     try {
       temizle = bolum.ciz(icerikAlani, b, git, ek);
@@ -170,8 +216,26 @@ function kabuk(veri: Veri, ben: Kullanici) {
   window.onhashchange = () => void yonlendir();
   void yonlendir();
 
-  // Hareketsizlikte oturumu kapat (paylaşılan bilgisayarlar için).
   const iptal = new AbortController();
+  // Kısayollar: Ctrl K ya da "/" arama; Esc açık mobil menüyü kapatır.
+  addEventListener(
+    'keydown',
+    (e) => {
+      const yaziyor = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (!document.querySelector('.yn-arka:not(.yn-komut-arka)')) komut();
+      } else if (e.key === '/' && !yaziyor && !document.querySelector('.yn-arka')) {
+        e.preventDefault();
+        komut();
+      } else if (e.key === 'Escape' && document.body.classList.contains('yn-menu-acik')) {
+        menuKapat();
+        menuDugme.focus();
+      }
+    },
+    { signal: iptal.signal },
+  );
+  // Hareketsizlikte oturumu kapat (paylaşılan bilgisayarlar için).
   let son = Date.now();
   for (const o of ['mousemove', 'keydown', 'click', 'scroll']) addEventListener(o, () => (son = Date.now()), { passive: true, signal: iptal.signal });
   const sayac = setInterval(() => Date.now() - son > OTURUM_SURESI_MS && veri.cikis(), 60000);
@@ -185,12 +249,21 @@ function kabuk(veri: Veri, ben: Kullanici) {
   };
 }
 
+function logo() {
+  return el(
+    'div',
+    { class: 'yn-logo' },
+    el('img', { class: 'yn-logo-isaret', src: new URL('../img/kasvia-simge.png', document.baseURI).pathname, alt: '', width: '40', height: '40' }),
+    el('div', {}, el('strong', {}, 'KASVİA'), el('span', {}, 'Yönetim paneli')),
+  );
+}
+
 async function baslat() {
   let veri: Veri;
   try {
     veri = await veriKatmani();
   } catch (e) {
-    doldur(kok, el('div', { class: 'yn-bos' }, `Panel başlatılamadı: ${(e as Error).message}`));
+    doldur(kok, el('main', { class: 'yn-giris' }, el('div', { class: 'yn-giris-kart' }, logo(), hataKutu(e, () => location.reload()))));
     return;
   }
   let kapat: (() => void) | undefined;
