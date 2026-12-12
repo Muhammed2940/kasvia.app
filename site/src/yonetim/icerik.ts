@@ -7,7 +7,7 @@ import enJson from '../i18n/en.json';
 import arJson from '../i18n/ar.json';
 import type { Baglam, BolumId } from './baglam';
 import { YAYIN_ARALIK_DK, type IcerikBelgesi } from './tipler';
-import { ayrilmaKontrolu, bildir, bos, boyutla, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kimlik, onayla, tarihSaat } from './ui';
+import { ayrilmaKontrolu, bildir, bos, boyutla, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kimlik, onayla, tarihSaat } from '../panel-ortak/ui';
 
 type Git = (b: BolumId, ek?: string) => void;
 type Dil = 'tr' | 'en' | 'ar';

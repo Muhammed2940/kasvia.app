@@ -1,0 +1,32 @@
+---
+// Acente paneli: /acente-paneli/ (yalnız TR, arama motorlarına kapalı). Tüm mantık istemcide (src/acente/*).
+// Giriş yalnız canlı Firebase oturumuyla yapılır. Veri erişimini Firestore kuralları korur; bu sayfanın kodu herkese açık olsa da veri değildir.
+// Plan: docs/PANEL_PLAN.md
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-ext-400.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/latin-ext-500.css';
+import '@fontsource/roboto/latin-700.css';
+import '@fontsource/roboto/latin-ext-700.css';
+import '@fontsource/noto-naskh-arabic/arabic-400.css';
+import '../../panel-ortak/panel.css';
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Acente paneli · KASVİA</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+  </head>
+  <body class="yn">
+    <div id="acente"><div class="yn-bos yn-tam-ekran"><span class="yn-donen"></span>Yükleniyor…</div></div>
+    <noscript><p class="yn-bos">Acente paneli için JavaScript gerekir.</p></noscript>
+    <script>
+      import '../../acente/main';
+    </script>
+  </body>
+</html>

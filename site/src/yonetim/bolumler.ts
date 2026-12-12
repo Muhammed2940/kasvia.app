@@ -5,7 +5,7 @@ import { fiyatMetni, PAKET_IDLER, PAKET_ONEK, PAKET_VARSAYILAN, type PaketId, ty
 import type { Baglam, BolumId } from './baglam';
 import { DURUM_SINIF, epostaPenceresi, uzerimeAl } from './basvurular';
 import { DURUM_AD, LEAD_TUR_KISA, YAYIN_ARALIK_DK, yayinBekliyor, type Eposta, type Hak, type HakEdis, type Lead, type Paket, type SatinAlma } from './tipler';
-import { alan, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kart, onayla, onceYaz, para, pencere, rozet, sayiYaz, tarihKisa, tarihSaat, yukleniyor } from './ui';
+import { alan, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kart, onayla, onceYaz, para, pencere, rozet, sayiYaz, tarihKisa, tarihSaat, yukleniyor } from '../panel-ortak/ui';
 
 type Git = (b: BolumId, ek?: string) => void;
 const DILLER = ['tr', 'en', 'ar'] as const;

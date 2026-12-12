@@ -1,6 +1,6 @@
 import type { Baglam } from './baglam';
 import type { GiderTuru, Hareket, HareketTuru, Sozlesme } from './muhasebe-verisi';
-import { alan, bildir, doldur, dugme, el, pencere } from './ui';
+import { alan, bildir, doldur, dugme, el, pencere } from '../panel-ortak/ui';
 
 const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 const tl = (kurus: number) => para.format(kurus / 100);

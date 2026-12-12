@@ -172,7 +172,7 @@ export const YAYIN_ARALIK_DK = 10;
 export interface Veri {
   muhasebe: import('./muhasebe-verisi').MuhasebeVerisi;
   uygulama: import('./uygulama-verisi').UygulamaVerisi;
-  oturum(cb: (k: Kullanici | null, hata?: string) => void): void;
+  oturum(cb: (k: Kullanici | null, hata?: import('../panel-ortak/oturum').GirisHatasi) => void): void;
   girisYap(loginId: string, sifre: string): Promise<void>;
   cikis(): Promise<void>;
 

@@ -2,15 +2,7 @@
 // Sözleşme: docs/YONETIM_SOZLESME.md. Uygulamadaki giriş: lib/core/utils/auth_utils.dart (loginIdToAuthEmail).
 import { MuhasebeVerisi } from './muhasebe-verisi';
 import { UygulamaVerisi } from './uygulama-verisi';
-import { initializeApp } from 'firebase/app';
-import {
-  browserSessionPersistence,
-  initializeAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut,
-  type User,
-} from 'firebase/auth';
+import { cikisYap, firebaseKur, girisEpostasi, girisYap, oturumDinle, type GirisHatasi } from '../panel-ortak/oturum';
 import {
   Timestamp,
   collection,
@@ -18,7 +10,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  initializeFirestore,
   limit,
   where,
   onSnapshot,
@@ -29,7 +20,7 @@ import {
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
-import { API_HAZIR, API_URL, FIREBASE_WEB } from '../config';
+import { API_HAZIR, API_URL } from '../config';
 import type {
   Eposta,
   Hak,
@@ -47,16 +38,7 @@ import type {
   YayinDurumu,
 } from './tipler';
 
-const KOK_TC = '10000000146';
-const KOK_ID = '1000146';
-const ALAN = 'umrerehberim.app';
-const KOK_EPOSTA = `${KOK_TC}@${ALAN}`;
-const ROLLER: Rol[] = ['super_admin', 'yonetici', 'destek', 'muhasebe'];
-
-export function girisEpostasi(loginId: string): string {
-  const id = loginId.trim().toLowerCase();
-  return id === KOK_ID ? KOK_EPOSTA : `id${id}@${ALAN}`;
-}
+export { girisEpostasi };
 
 const tarih = (v: unknown): Date | null => (v instanceof Timestamp ? v.toDate() : null);
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -93,56 +75,26 @@ function leadCoz(id: string, d: DocumentData): Lead {
 export const SATIR_SINIRI = 2000;
 
 export class FirebaseVeri implements Veri {
-  private app = initializeApp(FIREBASE_WEB, 'yonetim');
-  // initializeAuth: yalnız oturum kalıcılığı (sekme kapanınca düşer); açılır pencere/iframe çözücüsü
-  // yüklenmez → apis.google.com betiği ve auth iframe'i gerekmez (panel CSP'si: script-src 'self').
-  private auth = initializeAuth(this.app, { persistence: browserSessionPersistence });
-  private db = initializeFirestore(this.app, { experimentalAutoDetectLongPolling: true });
+  private fb = firebaseKur('yonetim');
+  private app = this.fb.app;
+  private auth = this.fb.auth;
+  private db = this.fb.db;
   readonly muhasebe = new MuhasebeVerisi(this.db, () => this.k);
   readonly uygulama = new UygulamaVerisi(this.db, this.app, girisEpostasi);
   private ben: Kullanici | null = null;
 
-  oturum(cb: (k: Kullanici | null, hata?: string) => void) {
-    onAuthStateChanged(this.auth, async (u) => {
-      if (!u) {
-        this.ben = null;
-        return cb(null);
-      }
-      try {
-        this.ben = await this.kimlik(u);
-        cb(this.ben);
-      } catch (e) {
-        await signOut(this.auth);
-        cb(null, (e as Error).message);
-      }
+  oturum(cb: (k: Kullanici | null, hata?: GirisHatasi) => void) {
+    oturumDinle(this.auth, this.db, 'yonetim', (k, hata) => {
+      this.ben = k ? { uid: k.uid, ad: k.ad, rol: k.rol as Rol, loginId: k.loginId } : null;
+      cb(this.ben, hata);
     });
   }
 
-  private async kimlik(u: User): Promise<Kullanici> {
-    const sosyal = u.providerData.some((p) => p.providerId === 'google.com' || p.providerId === 'apple.com');
-    if (sosyal) throw new Error('Google/Apple hesabıyla panele girilemez.');
-    const kok = u.email === KOK_EPOSTA;
-    const s = await getDoc(doc(this.db, 'users', u.uid)).catch(() => null);
-    const d = s?.exists() ? s.data() : {};
-    const rol = (kok ? 'super_admin' : d.user_type) as Rol;
-    if (!ROLLER.includes(rol)) throw new Error('Bu hesabın yönetim paneli yetkisi yok.');
-    if (d.disabled === true) throw new Error('Bu hesap devre dışı.');
-    const m = (u.email ?? '').match(/^id(.+)@/);
-    return { uid: u.uid, ad: str(d.user_name) || (kok ? 'Kök yönetici' : 'Personel'), rol, loginId: kok ? KOK_ID : (m?.[1] ?? '') };
-  }
-
-  async girisYap(loginId: string, sifre: string) {
-    try {
-      await signInWithEmailAndPassword(this.auth, girisEpostasi(loginId), sifre);
-    } catch (e) {
-      const kod = (e as { code?: string }).code ?? '';
-      if (kod === 'auth/too-many-requests') throw new Error('Çok fazla deneme yapıldı; biraz sonra tekrar deneyin.');
-      if (kod === 'auth/network-request-failed') throw new Error('İnternet bağlantısı yok.');
-      throw new Error('Kullanıcı ID veya şifre hatalı.');
-    }
+  girisYap(loginId: string, sifre: string) {
+    return girisYap(this.auth, loginId, sifre);
   }
   cikis() {
-    return signOut(this.auth);
+    return cikisYap(this.auth);
   }
   private get k() {
     if (!this.ben) throw new Error('Oturum yok');

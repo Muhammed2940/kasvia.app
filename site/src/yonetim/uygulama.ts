@@ -1,6 +1,6 @@
 import { acenteMuhasebesi } from './muhasebe';
 import type { Baglam } from './baglam';
-import { alan, bildir, doldur, dugme, el, onayla, pencere } from './ui';
+import { alan, bildir, doldur, dugme, el, onayla, pencere } from '../panel-ortak/ui';
 import type { Acente, Kisi } from './uygulama-verisi';
 
 const bos = (mesaj: string) => el('p', { class: 'yn-bos', role: 'status' }, mesaj);

@@ -1,5 +1,5 @@
 import type { Baglam } from './baglam';
-import { doldur, el } from './ui';
+import { doldur, el } from '../panel-ortak/ui';
 import { MOBIL_LISTELER, type MobilListe, type MobilListeTanimi } from './uygulama-verisi';
 
 export function mobilVeriler(kok: HTMLElement, baglam: Baglam) {

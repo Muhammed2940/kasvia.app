@@ -1,0 +1,71 @@
+// Acente paneli (/acente-paneli/): acente admini kendi acentesini yönetir. Kabuk ortak (panel-ortak/kabuk.ts).
+// Rehber ve esnaf ekranları mobil uygulamada. Plan ve teslim sırası: docs/PANEL_PLAN.md
+import { kabukKur, panelBaslat, type Bolum } from '../panel-ortak/kabuk';
+import type { OturumKisi } from '../panel-ortak/oturum';
+import { doldur, el, hataKutu, iskelet, kart, rozet, sayiYaz } from '../panel-ortak/ui';
+import type { AcenteVeri } from './veri';
+
+type BolumId = 'genel';
+type Baglam = { veri: AcenteVeri; ben: OturumKisi };
+const ALT_YAZI = 'Acente paneli';
+const kok = document.getElementById('acente')!;
+
+const bolumBas = (baslik: string, aciklama: string) => el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, baslik), el('p', {}, aciklama)));
+const kpi = (etiket: string, deger: number | null, alt: string) =>
+  el('div', { class: 'yn-kpi' }, el('span', { class: 'yn-kpi-etiket' }, etiket), el('strong', {}, deger === null ? '—' : sayiYaz(deger)), el('span', { class: 'yn-kpi-alt' }, alt));
+
+/** Sıradaki teslimler (docs/PANEL_PLAN.md). Bölüm hazır oldukça menüye taşınır. */
+const YAKINDA: [string, string][] = [
+  ['Hacılar', 'Liste, ekleme, giriş kartı, katılım kodları ve talepleri, Excel’den toplu aktarma'],
+  ['Sefer, otel ve oda', 'Seferler, oteller, sürükle-bırak oda dağılımı, gün gün program'],
+  ['Rehberler', 'Rehber hesapları, sefere ve hacıya atama, rehberin takvimi'],
+  ['Duyuru, mesaj, SOS', 'Hacılara duyuru, merkezle yazışma, SOS uyarılarını görme ve çözme'],
+  ['Harita ve raporlar', 'Canlı konum, yazdırılabilir oda ve sefer listeleri'],
+];
+
+function genel(alan: HTMLElement, b: Baglam) {
+  const ust = el('div', {}, iskelet(1));
+  const sayilar = el('div', { class: 'yn-kpi-satir' }, iskelet(3, 'kart'));
+  doldur(alan,
+    ust,
+    sayilar,
+    kart('Yakında bu panelde',
+      el('ul', { class: 'yn-durum-liste' }, ...YAKINDA.map(([ad, aciklama]) => el('li', {}, el('div', {}, el('strong', {}, ad), el('div', { class: 'yn-alt-metin' }, aciklama)), rozet('Hazırlanıyor', 'yn-r-sonuk')))),
+      el('p', { class: 'yn-ipucu' }, 'Bu işlerin hepsini şimdilik mobil uygulamadaki acente ekranlarından yapabilirsiniz; panelde yaptıklarınız uygulamada da görünecek.'),
+    ),
+  );
+  const ciz = async () => {
+    const [a, o] = await Promise.all([b.veri.acente().catch(() => null), b.veri.ozet()]);
+    doldur(ust, bolumBas(a?.ad || 'Acenteniz', `Hoş geldiniz, ${b.ben.ad}. Acentenizin özeti aşağıda.`));
+    doldur(sayilar, kpi('Hacı', o.haci, 'acentenize kayıtlı'), kpi('Sefer', o.sefer, 'tanımlı sefer'), kpi('Otel', o.otel, 'tanımlı otel'));
+  };
+  ciz().catch((e) => doldur(sayilar, hataKutu(e, () => genel(alan, b))));
+  return () => {};
+}
+
+const BOLUMLER: Bolum<BolumId, Baglam>[] = [{ id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: (k, b) => genel(k, b) }];
+
+async function veriKatmani(): Promise<AcenteVeri> {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) {
+    const { DemoAcenteVeri } = await import('./demo-veri');
+    return new DemoAcenteVeri();
+  }
+  const { FirebaseAcenteVeri } = await import('./veri');
+  return new FirebaseAcenteVeri();
+}
+
+void panelBaslat<AcenteVeri, OturumKisi>({
+  kok,
+  altYazi: ALT_YAZI,
+  ipucu: 'Acente yetkilisi hesabınızla (uygulamadaki Kullanıcı ID ve şifre) girin. Şifrenizi unuttuysanız merkezle iletişime geçin.',
+  veriKatmani,
+  kabuk: (veri, ben) =>
+    kabukKur(kok, {
+      altYazi: ALT_YAZI,
+      sekmeAd: 'Acente paneli',
+      bolumler: BOLUMLER,
+      baglam: { veri, ben },
+      ben: { ad: ben.ad, rolAd: 'Acente yetkilisi', loginId: ben.loginId },
+      cikis: () => veri.cikis(),
+    }),
+});

@@ -548,7 +548,8 @@ td .yn-iskelet { padding: 4px 0; }
 .yn-giris { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(900px 500px at 15% 0%, var(--mint), transparent), var(--zemin); }
 .yn-giris-kart { width: min(400px, 100%); background: var(--kart); border: 1px solid var(--cizgi); border-radius: var(--r-b); padding: 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgb(11 43 38 / 0.12); }
 .yn-giris-kart .yn-logo { padding: 0 0 6px; }
-.yn-giris-hata { color: var(--kotu); background: var(--kotu-z); border-radius: var(--r-o); padding: 10px 12px; font-size: 13px; }
+.yn-giris-hata[hidden] { display: none; }
+.yn-giris-hata { display: flex; flex-direction: column; gap: 6px; color: var(--kotu); background: var(--kotu-z); border-radius: var(--r-o); padding: 10px 12px; font-size: 13px; }
 
 .yn-tam-ekran { min-height: 100vh; }
 .yn-icerik:focus, .yn-icerik:focus-visible { outline: none; }

@@ -1,7 +1,7 @@
 // Başvurular: acente demo talepleri, esnaf, rehber, destek, Full Umre, web hesap silme (leads koleksiyonu).
 import type { Baglam } from './baglam';
 import { DURUM_AD, DURUMLAR, LEAD_TUR_AD, LEAD_TUR_KISA, type Lead, type LeadDurum, type LeadTur } from './tipler';
-import { alan, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, iskelet, ikon, kimlik, odakTuzagi, onayla, onceYaz, pencere, rozet, tarihSaat } from './ui';
+import { alan, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, iskelet, ikon, kimlik, odakTuzagi, onayla, onceYaz, pencere, rozet, tarihSaat } from '../panel-ortak/ui';
 
 export const DURUM_SINIF: Record<LeadDurum, string> = {
   yeni: 'yn-r-yeni',

@@ -1,7 +1,7 @@
 // Ctrl K / "/" arama paleti: bölümler, başvurular (ad, firma, telefon, e-posta) ve sık işler tek kutudan.
 import type { Baglam, BolumId } from './baglam';
 import { LEAD_TUR_KISA, DURUM_AD } from './tipler';
-import { doldur, el, ikon, kimlik, odakTuzagi } from './ui';
+import { doldur, el, ikon, kimlik, odakTuzagi } from '../panel-ortak/ui';
 
 type Oge = { grup: string; ikon: string; ad: string; alt?: string; calis: () => void };
 export type KomutBolum = { id: BolumId; ad: string; ikon: string };

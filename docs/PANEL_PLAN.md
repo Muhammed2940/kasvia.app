@@ -8,6 +8,11 @@ Durum: plan (2026-12-12). Kaynak: uygulama deposu keşfi (`C:\dev\umrerehberim`,
 - **Sıra:** önce acente paneli, sonra esnaf.
 - **Acente ilk sürümü:** hacılar ve oda dağılımı · sefer, otel, takvim · duyuru, merkez mesajı, SOS · canlı harita ve raporlar.
 - **Esnaf:** QR okutma (satış/indirim işlemi) uygulamada kalır; web paneli yalnız görüntüleme ve vitrin düzenleme.
+- **Rehber ayrı rol** (`rehber`, sahip kararı 2026-12-12): rehberin ekranları **mobil uygulamada**; web'de yalnız
+  acente paneli var. Rehber yalnız kendisine atanmış seferleri, hacıları, takvimi görür. Acente, web panelinde
+  rehberlerini, onların takvim/planlarını ve rehbere kayıtlı kişileri yönetir. Rol ve kurallar uygulama deposunda
+  (uygulama oturumuna iletildi; hacı→rehber alanının adı oradan gelecek).
+- **Esnaf kasaya bağlanabilir** (ileride; şimdilik kapsam dışı).
 - Telsiz web'e gelmez (ses LiveKit, token Worker'ında CORS yok; masa başında gereği az).
 
 ## Neden mümkün
@@ -52,6 +57,17 @@ Kapsam her zaman `agency_id == benim acentem`; sorgular buna göre süzülür, k
   uyarısı; Mekke ve Medine ayrı sekme.
 - **Takvim** (`events`): gün gün program, sefer bazında; uygulamadaki hacılar hemen görür.
 
+### A2b — Rehberler (rehber rolü uygulamada gelince)
+Şema tek kaynak: uygulama deposu `tool/REHBER_SEMA.md` (uygulama oturumu, 2026-12-12). Özet:
+`users.user_type = 'rehber'` + `agency_id`; RTDB `roles/{uid} = {role:'rehber', agencyId}`. Atama iki yolla, ikisi
+birlikte geçerli: sefer bazlı `trip_managers/{tripId}_{rehberUid}` (`id, trip_id, user_id, agency_id, created_at`;
+belge kimliği bu biçimde sabit) ve kişi bazlı `users/{hacıUid}.rehber_uid`. Her atamada RTDB
+`guide_assignments/{rehberUid}/{hacıUid} = true` da yazılır (rehberin konum okuma yetkisi buradan).
+Sahip sırası: önce rehber rolü, güvenlik maddeleri en son.
+- Rehber listesi, rehber hesabı açma (ID + şifre, giriş kartı), devre dışı bırakma.
+- Sefere atama (`trip_managers`), rehbere hacı atama (alan adı uygulama oturumundan), rehber başına hacı sayısı.
+- Rehberin takvimi/planı: atandığı seferlerin `events` kayıtları rehber süzgeciyle; çakışma uyarısı.
+
 ### A3 — Duyuru, mesaj, SOS
 - **Duyuru** (`notifications`: başlık, mesaj, acente, sefer): hacıların telefonu koleksiyonu dinleyip bildirim gösterir
   (sunucu push yok; uygulama kapalıysa açılınca görür — panelde bu açıkça yazılır).
@@ -95,6 +111,7 @@ Panel bu yazmaları web'e taşımadan önce uygulama oturumuna bildirilecek:
 | A0 | Ortak kabuk, `/acente-paneli/` girişi, rol yönlendirmesi | — | Yönetim paneli aynen çalışır; acente admini girer, boş genel bakış |
 | A1 | Genel bakış, hacılar, katılım, içe aktarma | Açık 1 | Hacı ekle → uygulamada o ID/PIN ile giriş; başka acentenin verisi görünmez (kural testi) |
 | A2 | Sefer/otel/oda/takvim, oda dağılımı | Açık 3 | Panelde atanan oda/program uygulamada görünür |
+| A2b | Rehberler: hesap, sefer/hacı atama, takvim | Rehber rolü (uygulama) | Panelde atanan hacılar rehberin uygulamasında görünür, başkaları görünmez |
 | A3 | Duyuru, mesaj, SOS | Açık 3 | Uygulamadan SOS → panelde 5 sn içinde uyarı; çözüldü uygulamaya yansır |
 | A4 | Canlı harita, raporlar | Açık 2 | Telefon konumu haritada; oda listesi A4 kâğıda düzgün basılır |
 | E1 | Esnaf paneli | Açık 5 (hak ediş için) | Uygulamada yapılan işlem panel özetinde ve CSV'de |
@@ -104,5 +121,4 @@ etkileşim denemesi, `tsc`, derleme, commit + `web` dalına gönderim.
 
 ## Açık sorular (sahip)
 - Acente paneli yalnız Türkçe mi, Arapça/İngilizce de gerekecek mi? (Plan: yalnız Türkçe.)
-- Rehber ayrı bir rol olmalı mı (şu an rehber de `acente_admin`)? Ayrı rol istenirse kurallar ve uygulama değişir.
 - White-label (acentenin kendi logosu/alan adı) Faz 5'te kalıyor.
