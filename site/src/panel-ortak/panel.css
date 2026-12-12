@@ -868,3 +868,6 @@ td .yn-iskelet { padding: 4px 0; }
   .yn-ac-kimlik { max-width: none; }
   .yn-kopya-etiket { min-width: 0; }
 }
+
+.yn-yetkili-islem { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
+.yn-yetkili-islem .yn-dugme { min-height: 32px; padding: 0 10px; font-size: 13px; }

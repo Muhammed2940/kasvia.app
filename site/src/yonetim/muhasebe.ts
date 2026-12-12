@@ -1,6 +1,8 @@
 import type { Baglam } from './baglam';
 import type { GiderTuru, Hareket, HareketTuru, Sozlesme } from './muhasebe-verisi';
-import { alan, bildir, doldur, dugme, el, pencere } from '../panel-ortak/ui';
+import { alan, bildir, doldur, dugme, el, hataGoster, kart, onayla, para as tlYaz, pencere } from '../panel-ortak/ui';
+import type { HakEdis, SatinAlma } from './tipler';
+import { paketFiyatlari } from './bolumler';
 
 const para = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 const tl = (kurus: number) => para.format(kurus / 100);
@@ -66,6 +68,17 @@ function borcOde(b: Baglam, h: Hareket) {
   ], () => b.veri.muhasebe.borcaOde(h.id, Math.round(tutar.valueAsNumber * 100)), 'Ödeme kaydedildi.');
 }
 
+async function hareketSil(b: Baglam, h: Hareket) {
+  const ek = h.tur === 'borc' && h.odenen > 0 ? ` Bu borca kaydedilmiş ${tl(h.odenen)} ödeme de kasadan düşer.` : '';
+  if (!(await onayla(`"${h.aciklama}" (${turAd[h.tur]}, ${tl(h.tutar)}, ${h.tarih}) kalıcı olarak silinecek.${ek}`, 'Kaydı sil', true))) return;
+  try {
+    await b.veri.muhasebe.hareketSil(h.id);
+    bildir('Kayıt silindi.');
+  } catch (e) {
+    hataGoster(e);
+  }
+}
+
 function hareketTablosu(b: Baglam, liste: Hareket[], acenteAdlari?: Map<string, string>) {
   if (!liste.length) return bos('Henüz finans hareketi yok.');
   const basliklar = ['Tarih', 'Tür', 'Açıklama', 'Tutar', 'Borç durumu', 'Kaydı giren', 'Son işlemi yapan', 'İşlem'];
@@ -80,7 +93,9 @@ function hareketTablosu(b: Baglam, liste: Hareket[], acenteAdlari?: Map<string, 
       el('td', {}, h.tur === 'borc' ? `${tl(h.odenen)} ödendi · ${tl(kalan)} kaldı` : '—'),
       el('td', {}, h.ekleyenAd || '—'),
       el('td', {}, h.guncelleyenAd || '—'),
-      el('td', {}, h.tur === 'borc' && kalan > 0 ? dugme('Ödeme kaydet', () => borcOde(b, h)) : null),
+      el('td', {}, el('div', { class: 'yn-uygulama-islemler' },
+        h.tur === 'borc' && kalan > 0 ? dugme('Ödeme kaydet', () => borcOde(b, h)) : null,
+        dugme('Sil', () => hareketSil(b, h), 'tehlike'))),
     );
   });
   return el('div', { class: 'yn-tablo-kap' }, el('table', { class: 'yn-tablo' },
@@ -187,10 +202,17 @@ export function muhasebe(kok: HTMLElement, b: Baglam) {
       el('p', { class: 'yn-ipucu' }, 'Vergi ve çalışan kategorisinde gerçekleşen ödemeler, ilgili paydan düşülür.'),
       el('div', { class: 'yn-kpi-satir' }, kpi('Vergi için ayrılacak (%20)', vergi),
         kpi('Çalışanlar için ayrılacak (%30)', calisan), kpi('Paylar ayrıldıktan sonra kalan', gelir - gider - vergi - calisan)),
+      otomatikGovde,
       el('h3', {}, 'Hareketler ve borçlar'),
       hareketTablosu(b, hareketler, acenteAdlari),
     );
   }
+  // Uygulamadan otomatik gelen (salt okunur): mağaza satışları + esnaf hak edişleri. Kasaya karışmaz,
+  // çünkü mağaza tutarı liste fiyatıyla tahmindir; gerçek tahsilatı "Gelir ekle" ile işleyin.
+  const otomatikGovde = el('div', {}, el('p', { class: 'yn-ipucu' }, 'Uygulama verileri yükleniyor…'));
+  Promise.all([b.veri.satinAlmalar(), b.veri.hakEdisler(), paketFiyatlari(b)])
+    .then(([s, he, fiyat]) => doldur(otomatikGovde, otomatikKart(s, he, fiyat)))
+    .catch(() => doldur(otomatikGovde, el('p', { class: 'yn-ipucu' }, 'Uygulama satış verileri okunamadı.')));
   ciz();
   const kapatAcente = b.veri.uygulama.acenteleriDinle((acenteler) => {
     acenteAdlari.clear();
@@ -200,4 +222,21 @@ export function muhasebe(kok: HTMLElement, b: Baglam) {
   const kapatHareket = b.veri.muhasebe.hareketleriDinle((h) => { hareketler = h; ciz(); },
     () => { okunamadi = true; ciz(); });
   return () => { kapatAcente(); kapatHareket(); };
+}
+
+function otomatikKart(s: SatinAlma[], he: HakEdis[], fiyat: (p: string) => number) {
+  const simdi = new Date();
+  const buAy = s.filter((x) => x.created_at && x.created_at.getMonth() === simdi.getMonth() && x.created_at.getFullYear() === simdi.getFullYear());
+  const brut = (l: SatinAlma[]) => l.reduce((t, x) => t + fiyat(x.paket), 0);
+  const top = (l: HakEdis[], k: 'net' | 'platform_share') => l.reduce((t, x) => t + (Number(x[k]) || 0), 0);
+  const bekleyen = he.filter((x) => x.status !== 'odendi');
+  return kart('Uygulamadan otomatik gelen',
+    el('p', { class: 'yn-ipucu' }, 'Mağaza satışları (Google Play / App Store) ve esnaf hak edişleri uygulamadan kendiliğinden gelir. Tutarlar liste fiyatıyla tahmindir, kasaya otomatik eklenmez; mağazadan ödeme geldiğinde "Gelir ekle" ile işleyin. Ayrıntı: Gelir ve ödemeler.'),
+    el('div', { class: 'yn-kpi-satir yn-kucuk' },
+      el('div', { class: 'yn-kpi' }, el('span', { class: 'yn-kpi-etiket' }, `Bu ay mağaza (${buAy.length} satış)`), el('strong', { class: 'yn-kpi-deger' }, tlYaz(brut(buAy)))),
+      el('div', { class: 'yn-kpi' }, el('span', { class: 'yn-kpi-etiket' }, `Toplam mağaza (${s.length} satış)`), el('strong', { class: 'yn-kpi-deger' }, tlYaz(brut(s)))),
+      el('div', { class: 'yn-kpi' }, el('span', { class: 'yn-kpi-etiket' }, `Esnafa ödenecek (${bekleyen.length})`), el('strong', { class: 'yn-kpi-deger' }, tlYaz(top(bekleyen, 'net')))),
+      el('div', { class: 'yn-kpi' }, el('span', { class: 'yn-kpi-etiket' }, 'Esnaftan platform payı'), el('strong', { class: 'yn-kpi-deger' }, tlYaz(top(he, 'platform_share')))),
+    ),
+    el('div', { class: 'yn-kart-alt' }, el('a', { class: 'yn-dugme yn-sade', href: '#/gelir' }, 'Gelir ve ödemeler')));
 }

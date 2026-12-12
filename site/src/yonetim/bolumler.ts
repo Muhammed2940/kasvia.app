@@ -287,6 +287,11 @@ export function varsayilanPaket(id: PaketId): Paket {
 }
 let FIYATLAR: Record<string, number> = { umre: varsayilanPaket('umre').fiyat, aile: varsayilanPaket('aile').fiyat };
 const listeFiyati = (paket: string) => FIYATLAR[paket] ?? 0;
+/** Güncel paket fiyatlarıyla liste fiyatı (Genel muhasebe de kullanır). */
+export async function paketFiyatlari(b: Baglam) {
+  for (const p of await b.veri.paketler().catch(() => [])) FIYATLAR[p.id] = p.fiyat;
+  return listeFiyati;
+}
 
 export function paketler(kok: HTMLElement, b: Baglam) {
   const izgara = el('div', { class: 'yn-paket-izgara' }, yukleniyor());
@@ -445,10 +450,25 @@ export function gelir(kok: HTMLElement, b: Baglam) {
     .then(([s, h, he, pk]) => {
       for (const p of pk) FIYATLAR[p.id] = p.fiyat;
       const sinirda = s.length >= 2000 || h.length >= 2000;
-      doldur(govde, sinirda ? el('div', { class: 'yn-bilgi yn-uyari-kutu' }, ikon('bakim', 18), el('div', {}, 'Kayıt sayısı okuma sınırına (2000) ulaştı; toplamlar eksik olabilir. Kesin rakam için mağaza raporlarına bakın.')) : null, ...gelirCiz(s, h, he));
+      doldur(govde, sinirda ? el('div', { class: 'yn-bilgi yn-uyari-kutu' }, ikon('bakim', 18), el('div', {}, 'Kayıt sayısı okuma sınırına (2000) ulaştı; toplamlar eksik olabilir. Kesin rakam için mağaza raporlarına bakın.')) : null, defterGovde, ...gelirCiz(s, h, he));
     })
     .catch((e) => doldur(govde, hataKutu(e, () => gelir(kok, b))));
-  return () => {};
+  // Genel muhasebe defteri özeti (elle girilen gelir/gider/borç) → iki ekran aynı tabloyu görür.
+  const defterGovde = el('div');
+  const kapatDefter = b.veri.muhasebe.hareketleriDinle((liste) => {
+    let gelirT = 0, giderT = 0, borcT = 0;
+    for (const x of liste) {
+      if (x.tur === 'gelir' || x.tur === 'acente_tahsilati') gelirT += x.tutar;
+      if (x.tur === 'gider') giderT += x.tutar;
+      if (x.tur === 'borc') { giderT += x.odenen; borcT += x.tutar - x.odenen; }
+    }
+    const tl = (k: number) => para(k / 100);
+    doldur(defterGovde, kart('Genel muhasebe defteri',
+      el('p', { class: 'yn-ipucu' }, `Genel muhasebe ekranına elle girilen ${liste.length} kayıttan. Kayıt eklemek/silmek için Genel muhasebe'ye gidin.`),
+      el('div', { class: 'yn-kpi-satir yn-kucuk' }, kpi('Gerçekleşen gelir', tl(gelirT)), kpi('Gerçekleşen gider', tl(giderT)), kpi('Kasa bakiyesi', tl(gelirT - giderT)), kpi('Açık borçlar', tl(borcT))),
+      el('div', { class: 'yn-kart-alt' }, el('a', { class: 'yn-dugme yn-sade', href: '#/muhasebe' }, 'Genel muhasebe'))));
+  }, () => doldur(defterGovde));
+  return kapatDefter;
 }
 
 function aylikGrafik(s: SatinAlma[]) {

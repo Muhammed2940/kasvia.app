@@ -1,5 +1,5 @@
 import {
-  addDoc, collection, doc, onSnapshot, query, runTransaction,
+  addDoc, collection, deleteDoc, doc, onSnapshot, query, runTransaction,
   serverTimestamp, setDoc, where, type DocumentData, type Firestore,
 } from 'firebase/firestore';
 import type { Kullanici } from './tipler';
@@ -75,6 +75,13 @@ export class MuhasebeVerisi {
         tur: 'acente_borcu', kategori: 'diger', acenteId,
         aciklama: `${donem} ${ucret.donem === 'yillik' ? 'yıllık' : 'aylık'} acente ücreti`, tutar: ucret.tutar, tarih,
       }));
+    });
+  }
+
+  async hareketSil(id: string) {
+    await deleteDoc(doc(this.db, 'muhasebe_hareketleri', id)).catch((e) => {
+      if (String(e?.code ?? e).includes('permission')) throw new Error('Silme izni henüz açılmadı (Firestore kuralı bekleniyor).');
+      throw e;
     });
   }
 

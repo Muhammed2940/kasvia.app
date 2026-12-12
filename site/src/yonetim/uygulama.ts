@@ -174,6 +174,16 @@ function yetkiliFormu(b: Baglam, a: Acente) {
   }]);
 }
 
+async function yetkiliKaldir(b: Baglam, a: Acente, k: Kisi) {
+  if (!(await onayla(`${k.ad} (ID ${k.loginId || '—'}) ${a.name} panel yetkilisi olmaktan çıkarılacak; acente paneline ve uygulamaya bu hesapla giriş kapanır.`, 'Yetkiyi kaldır', true))) return;
+  try {
+    await b.veri.uygulama.kisiKaldir(k);
+    bildir('Yetkili kaldırıldı.');
+  } catch (e) {
+    hataGoster(e);
+  }
+}
+
 async function girisYenile(b: Baglam, a: Acente, k: Kisi) {
   const metin = API_HAZIR
     ? `${k.ad} için yeni şifre üretilecek. Kullanıcı ID (${k.loginId}) aynı kalır; eski şifre ve açık oturumlar geçersiz olur.`
@@ -279,8 +289,11 @@ function acenteDetayi(b: Baglam, a: Acente) {
         el('span', { class: 'yn-avatar' }, basHarf(k.ad)),
         el('div', { class: 'yn-yetkili-ad' }, el('strong', {}, k.ad || 'Adsız'), el('span', {}, k.loginId ? `ID ${k.loginId}` : 'ID yok', k.devreDisi ? ' · devre dışı' : '')),
         k.loginId ? el('button', { type: 'button', class: 'yn-ikon-dugme yn-kucuk', title: 'ID kopyala', 'aria-label': `${k.ad} ID kopyala`, onclick: () => kopyala(k.loginId, 'Kullanıcı ID kopyalandı') }, ikon('kopya', 16)) : null,
-        yonetebilir && kisiYonetilebilir(b, k) ? dugme(API_HAZIR ? 'Şifre sıfırla' : 'Giriş bilgilerini yenile', () => girisYenile(b, a, k), 'sade', 'anahtar') : null)))
-      : el('p', { class: 'yn-alt-metin' }, 'Henüz yetkili hesabı yok. Acentenin panele girebilmesi için bir yetkili hesabı oluşturun.'));
+        yonetebilir && kisiYonetilebilir(b, k) ? el('div', { class: 'yn-yetkili-islem' },
+          dugme(API_HAZIR ? 'Şifre sıfırla' : 'Yeni şifre ver', () => girisYenile(b, a, k), 'sade', 'anahtar'),
+          dugme('Yetkiyi kaldır', () => yetkiliKaldir(b, a, k), 'tehlike', 'silme')) : null)))
+      : el('p', { class: 'yn-alt-metin' }, 'Henüz yetkili hesabı yok. Acentenin panele girebilmesi için bir yetkili hesabı oluşturun.'),
+      yetkili.length ? el('p', { class: 'yn-ipucu' }, 'Şifreler güvenlik gereği hiçbir yerde saklanmaz, sonradan görüntülenemez. Şifresini unutan yetkiliye "Yeni şifre ver" ile yeni giriş bilgisi üretin.') : null);
     doldur(kisiler, el('p', { class: 'yn-ipucu' }, `${liste.length} kişi`),
       tablo(['Ad soyad', 'Rol', 'Kullanıcı ID', 'Kayıt türü', ...(yonetebilir ? ['İşlem'] : [])], liste.map((k) => el('tr', {},
         el('td', {}, dugme(k.ad || 'Adsız kişi', () => kisiDetayi(b, k, a.name), 'sade')),
