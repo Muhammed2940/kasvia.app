@@ -14,7 +14,13 @@ function htaccess() {
       'astro:build:done': async ({ dir }) => {
         const tpl = await readFile(new URL('./src/htaccess.tpl', import.meta.url), 'utf8');
         const hedef = fileURLToPath(new URL('.htaccess', dir));
-        await writeFile(hedef, tpl.replaceAll('__ALAN__', ALAN), 'utf8');
+        // Panel güvenlik başlıkları: yönetim, acente paneli ve acenteye özel giriş adresleri (data/acente-girisleri.json).
+        let sluglar = [];
+        try {
+          sluglar = Object.keys(JSON.parse(await readFile(new URL('./src/data/acente-girisleri.json', import.meta.url), 'utf8'))).filter((s) => /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(s));
+        } catch {}
+        const yollar = ['yonetim', 'acente-paneli', ...sluglar].join('|');
+        await writeFile(hedef, tpl.replaceAll('__ALAN__', ALAN).replaceAll('__PANEL_YOLLARI__', yollar), 'utf8');
       },
     },
   };

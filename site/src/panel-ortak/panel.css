@@ -638,18 +638,19 @@ td .yn-iskelet { padding: 4px 0; }
 /* =====================================================================================
    GİRİŞ EKRANI (yönetim + acente): solda marka alanı, sağda giriş kartı.
    ===================================================================================== */
-.gr { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); background: var(--zemin); }
+.gr { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(460px, 1fr); background: var(--zemin); }
+
+/* ---- sol: marka ---- */
 .gr-sol {
   position: relative; overflow: hidden; isolation: isolate;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
-  padding: 48px clamp(32px, 5vw, 72px);
+  display: flex; flex-direction: column; justify-content: center; gap: 44px;
+  padding: 56px clamp(32px, 5vw, 80px) 88px;
   color: #e6f2ea;
   background:
     radial-gradient(700px 420px at 85% 110%, rgb(142 182 155 / 0.35), transparent 70%),
     radial-gradient(520px 360px at -10% -10%, rgb(218 241 222 / 0.12), transparent 70%),
     linear-gradient(155deg, #0b2b26 0%, #163832 55%, #235347 100%);
 }
-/* Sekiz köşeli yıldız deseni (süs) — sağ alta doğru belirginleşir. */
 .gr-desen {
   position: absolute; inset: 0; z-index: -1; opacity: 0.16;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23DAF1DE' stroke-width='1'%3E%3Crect x='26' y='26' width='36' height='36'/%3E%3Crect x='26' y='26' width='36' height='36' transform='rotate(45 44 44)'/%3E%3Ccircle cx='44' cy='44' r='7'/%3E%3Cpath d='M0 44h8M80 44h8M44 0v8M44 80v8'/%3E%3C/g%3E%3C/svg%3E");
@@ -657,48 +658,73 @@ td .yn-iskelet { padding: 4px 0; }
   -webkit-mask-image: linear-gradient(200deg, #000 10%, transparent 75%);
   mask-image: linear-gradient(200deg, #000 10%, transparent 75%);
 }
-.gr-markalar { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
-.gr-marka {
-  display: inline-flex; align-items: center; gap: 12px; min-width: 0;
-  padding: 10px 18px 10px 10px; border-radius: 18px;
-  background: rgb(255 255 255 / 0.96); color: var(--enkoyu);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+.gr-markalar { display: flex; align-items: center; gap: 22px; }
+.gr-logo-kart {
+  display: grid; place-items: center; gap: 10px; text-align: center;
+  background: #fff; border-radius: 28px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.6) inset;
 }
-.gr-marka img { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; flex: none; }
-.gr-marka strong { display: block; font-size: 17px; letter-spacing: 0.02em; line-height: 1.2; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gr-marka span { display: block; font-size: 12px; color: var(--ikincil); }
-.gr-monogram { width: 44px; height: 44px; border-radius: 12px; display: grid !important; place-items: center; background: var(--em); color: #fff !important; font-weight: 700; font-size: 16px !important; flex: none; }
-.gr-carpi { font-size: 22px; color: var(--sage); font-weight: 300; }
+.gr-logo-kart img { display: block; object-fit: contain; }
+.gr-tek .gr-kasvia { width: clamp(220px, 22vw, 300px); padding: 28px 30px 22px; }
+.gr-tek .gr-kasvia img { width: 100%; height: auto; }
+.gr-cift .gr-logo-kart { width: clamp(170px, 15vw, 220px); aspect-ratio: 1 / 1.08; padding: 20px; }
+.gr-cift .gr-kasvia img { width: 82%; height: auto; }
+.gr-ortak img { width: 78%; max-height: 66%; }
+.gr-ortak strong { font-size: 15px; line-height: 1.25; color: var(--enkoyu); max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gr-monogram { width: 96px; height: 96px; border-radius: 26px; display: grid; place-items: center; background: linear-gradient(145deg, #235347, #163832); color: #fff; font-weight: 700; font-size: 36px; letter-spacing: 0.02em; }
+.gr-carpi { font-size: 34px; color: var(--sage); font-weight: 300; line-height: 1; }
 .gr-tanitim { max-width: 560px; }
 .gr-etiket {
-  display: inline-block; margin-bottom: 18px; padding: 6px 12px; border-radius: 999px;
+  display: inline-block; margin-bottom: 16px; padding: 6px 12px; border-radius: 999px;
   font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--mint); background: rgb(218 241 222 / 0.1); border: 1px solid rgb(218 241 222 / 0.25);
 }
-.gr-tanitim h1 { margin: 0 0 28px; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.15; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+.gr-tanitim h1 { margin: 0 0 24px; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.15; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
 .gr-tanitim h1 em { font-style: normal; color: var(--mint); }
-.gr-tanitim ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.gr-tanitim li { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #e6f2ea; }
+.gr-tanitim ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.gr-tanitim li { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #e6f2ea; }
 .gr-tik { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgb(142 182 155 / 0.25); color: var(--mint); }
-.gr-alt { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgb(230 242 234 / 0.7); }
+.gr-alt { position: absolute; left: clamp(32px, 5vw, 80px); bottom: 32px; margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgb(230 242 234 / 0.7); }
 
-.gr-sag { display: grid; place-items: center; padding: 48px 32px; background: radial-gradient(600px 400px at 100% 0%, var(--mint), transparent 70%), var(--zemin); }
-.gr-form { width: min(400px, 100%); display: flex; flex-direction: column; gap: 8px; }
-.gr-form-bas { margin-bottom: 18px; }
-.gr-form-bas h2 { margin: 0 0 6px; font-size: 30px; color: var(--enkoyu); letter-spacing: -0.01em; }
+/* ---- sağ: giriş kartı ---- */
+.gr-sag {
+  position: relative; display: grid; place-items: center; padding: 48px 32px;
+  background:
+    radial-gradient(520px 380px at 100% 0%, rgb(218 241 222 / 0.9), transparent 70%),
+    radial-gradient(420px 320px at 0% 100%, rgb(142 182 155 / 0.18), transparent 70%),
+    var(--zemin);
+}
+.gr-sag-ic { width: min(440px, 100%); display: flex; flex-direction: column; gap: 16px; }
+.gr-form {
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  padding: 32px 32px 28px; background: #fff; border-radius: 24px;
+  border: 1px solid rgb(35 83 71 / 0.08);
+  box-shadow: 0 30px 70px rgb(11 43 38 / 0.12), 0 2px 6px rgb(11 43 38 / 0.04);
+}
+/* Kartın üstünde marka renklerinde ince şerit */
+.gr-form::before { content: ''; position: absolute; inset: 0 24px auto; height: 4px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--em), var(--sage), var(--altin)); }
+.gr-form-ust { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.gr-guvenli { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--em); background: var(--mint); }
+.gr-panel-ad { font-size: 12px; font-weight: 600; color: var(--ikincil); }
+.gr-form-bas { margin-bottom: 14px; }
+.gr-form-bas h2 { margin: 0 0 6px; font-size: 28px; color: var(--enkoyu); letter-spacing: -0.01em; }
 .gr-form-bas p { margin: 0; color: var(--ikincil); font-size: 15px; }
 .gr-alan { font-size: 13px; font-weight: 600; color: var(--enkoyu); margin-top: 8px; }
 .gr-girdi {
   display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 6px 0 16px;
-  background: #fff; border: 1.5px solid var(--cizgi); border-radius: 14px; color: var(--ikincil);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  background: #f8fbf9; border: 1.5px solid var(--cizgi); border-radius: 14px; color: var(--ikincil);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
-.gr-girdi:focus-within { border-color: var(--em); box-shadow: 0 0 0 4px rgb(35 83 71 / 0.12); color: var(--em); }
+.gr-girdi:hover { border-color: var(--sage); }
+.gr-girdi:focus-within { background: #fff; border-color: var(--em); box-shadow: 0 0 0 4px rgb(35 83 71 / 0.12); color: var(--em); }
 .gr-girdi input { flex: 1; min-width: 0; height: 100%; border: 0 !important; background: none !important; box-shadow: none !important; outline: none; padding: 0 !important; font-size: 16px; color: var(--enkoyu); }
+.gr-girdi input:focus, .gr-girdi input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; background: none !important; }
 .gr-girdi input::placeholder { color: #9bb0a8; }
 .gr-goster { flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--ikincil); cursor: pointer; display: grid; place-items: center; }
 .gr-goster:hover { background: var(--zemin); color: var(--em); }
 .gr-goster:focus-visible { outline: 2px solid var(--em); outline-offset: 1px; }
+.gr-caps { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 12px; color: #8a5a00; }
+.gr-caps[hidden] { display: none; }
 .gr-form .yn-giris-hata { margin-top: 8px; }
 .gr-gonder {
   margin-top: 18px; height: 52px; border: 0; border-radius: 14px; cursor: pointer;
@@ -713,39 +739,49 @@ td .yn-iskelet { padding: 4px 0; }
 .gr-gonder:disabled { opacity: 0.8; cursor: progress; }
 .gr-gonder:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
 .gr-gonder .yn-donen { border-color: rgb(255 255 255 / 0.35); border-top-color: #fff; }
-.gr-ipucu { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ikincil); }
-.gr-diger { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--cizgi); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--em); text-decoration: none; }
-.gr-diger:hover { text-decoration: underline; }
+.gr-ipucu { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--ikincil); }
+
+/* yardım kutusu ve alt bağlantılar */
+.gr-yardim { padding: 18px 20px; border-radius: 18px; background: rgb(255 255 255 / 0.65); border: 1px solid rgb(35 83 71 / 0.1); backdrop-filter: blur(6px); }
+.gr-yardim strong { display: block; font-size: 14px; color: var(--enkoyu); }
+.gr-yardim p { margin: 2px 0 10px; font-size: 13px; color: var(--ikincil); }
+.gr-yardim-liste { display: flex; flex-wrap: wrap; gap: 8px; }
+.gr-yardim-bag { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--cizgi); font-size: 13px; font-weight: 600; color: var(--em); text-decoration: none; }
+.gr-yardim-bag:hover { border-color: var(--sage); background: var(--mint); }
+.gr-alt-baglar { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px; font-size: 13px; }
+.gr-alt-baglar a { display: inline-flex; align-items: center; gap: 4px; color: var(--ikincil); text-decoration: none; font-weight: 600; }
+.gr-alt-baglar a:hover { color: var(--em); text-decoration: underline; }
 
 @media (max-width: 1100px) {
-  .gr { grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); }
-  .gr-tanitim li { font-size: 15px; }
+  .gr { grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr); }
+  .gr-cift .gr-logo-kart { width: 150px; }
+  .gr-monogram { width: 72px; height: 72px; font-size: 28px; border-radius: 20px; }
 }
 @media (max-width: 860px) {
   .gr { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .gr-sol { padding: 24px 20px 28px; gap: 20px; }
-  .gr-tanitim h1 { font-size: 24px; margin-bottom: 0; }
+  .gr-sol { padding: 24px 20px 24px; gap: 18px; justify-content: flex-start; }
+  .gr-markalar { gap: 12px; }
+  .gr-tek .gr-kasvia { width: 132px; padding: 14px 16px 10px; border-radius: 20px; }
+  .gr-cift .gr-logo-kart { width: 112px; padding: 10px; border-radius: 20px; gap: 6px; }
+  .gr-ortak strong { font-size: 12px; }
+  .gr-monogram { width: 52px; height: 52px; font-size: 20px; border-radius: 14px; }
+  .gr-carpi { font-size: 24px; }
+  .gr-tanitim h1 { font-size: 22px; margin-bottom: 0; }
   .gr-tanitim ul, .gr-alt { display: none; }
-  .gr-etiket { margin-bottom: 10px; }
-  .gr-sag { padding: 28px 20px 40px; place-items: start center; }
-  .gr-marka { padding: 8px 14px 8px 8px; }
-  .gr-marka img, .gr-monogram { width: 36px !important; height: 36px !important; }
-  .gr-marka strong { font-size: 15px; max-width: 150px; }
+  .gr-etiket { margin-bottom: 8px; }
+  .gr-sag { padding: 20px 16px 40px; place-items: start center; }
+  .gr-form { padding: 26px 20px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gr-girdi, .gr-gonder { transition: none; }
 }
+
 /* Yönetim > Acenteler: logo yükleme */
 .yn-logo-yukle { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .yn-logo-onizleme { width: 64px; height: 64px; object-fit: contain; border: 1px solid var(--cizgi); border-radius: 12px; background: #fff; padding: 4px; }
 .yn-logo-onizleme[hidden], .yn-logo-yukle .yn-bag[hidden] { display: none; }
-/* Girdi kutusunun odağı dış çerçevede gösterilir; genel input odak stili içeride tekrar çizilmesin. */
-.gr-girdi input:focus, .gr-girdi input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; background: none !important; }
-@media (max-width: 860px) {
-  .gr-markalar { flex-wrap: nowrap; gap: 8px; }
-  .gr-marka { gap: 8px; padding: 6px 12px 6px 6px; border-radius: 14px; }
-  .gr-marka span:not(.gr-monogram) { display: none; }
-  .gr-marka img, .gr-monogram { width: 32px !important; height: 32px !important; border-radius: 8px; font-size: 13px !important; }
-  .gr-marka strong { font-size: 14px; max-width: 120px; }
-  .gr-carpi { font-size: 18px; }
-}
+/* Yönetim > Acenteler: giriş adresi */
+.yn-slug { display: flex; align-items: stretch; border: 1px solid var(--cizgi); border-radius: var(--r-o); overflow: hidden; background: #fff; }
+.yn-slug span { display: flex; align-items: center; padding: 0 10px; background: var(--zemin); color: var(--ikincil); font-size: 13px; white-space: nowrap; border-inline-end: 1px solid var(--cizgi); }
+.yn-slug input { border: 0 !important; border-radius: 0 !important; flex: 1; min-width: 0; }
+.yn-hata-metin { color: var(--kotu) !important; }

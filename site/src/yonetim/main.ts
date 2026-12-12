@@ -85,7 +85,7 @@ void panelBaslat<Veri, Kullanici>({
     baslik: ['Başvurular, site ve satışlar', 'tek merkezden.'],
     maddeler: ['Acente, esnaf ve rehber başvuruları', 'Site içeriği, bakım ve yayın', 'Paketler, gelir ve muhasebe'],
   },
-  digerPanel: { metin: 'Acente yetkilisi misiniz? Acente paneli', href: panelAdresi('acente') },
+  digerPanel: { metin: 'Acente paneli girişi', href: panelAdresi('acente') },
   veriKatmani,
   kabuk,
   // Personel site bakımdayken de siteyi görebilsin (components/BakimKontrol.astro).

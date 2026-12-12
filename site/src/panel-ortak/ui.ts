@@ -60,6 +60,7 @@ const IKON: Record<string, string> = {
   not: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5',
   ileri: 'M9 6l6 6-6 6',
   geri: 'M15 6l-6 6 6 6',
+  mesaj: 'M4 5h16v11H9l-5 4z',
   uyari: 'M12 4 2 20h20zM12 10v4M12 17v.01',
   sirala: 'M8 5v14m-3-3 3 3 3-3M16 19V5m-3 3 3-3 3 3',
 };

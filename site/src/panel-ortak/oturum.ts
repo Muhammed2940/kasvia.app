@@ -53,7 +53,10 @@ class GirisReddi extends Error {
   }
 }
 
-async function kisiCoz(u: User, db: Firestore, panel: PanelTuru): Promise<OturumKisi> {
+/** Acenteye özel giriş sayfasında yalnız o acentenin yetkilisi girebilir. */
+export type BeklenenAcente = { id: string; ad: string };
+
+async function kisiCoz(u: User, db: Firestore, panel: PanelTuru, beklenen?: BeklenenAcente): Promise<OturumKisi> {
   const sosyal = u.providerData.some((p) => p.providerId === 'google.com' || p.providerId === 'apple.com');
   if (sosyal) throw new GirisReddi({ mesaj: 'Google/Apple hesabıyla panele girilemez.' });
   const kok = u.email === KOK_EPOSTA;
@@ -70,16 +73,18 @@ async function kisiCoz(u: User, db: Firestore, panel: PanelTuru): Promise<Oturum
   }
   const agencyId = str(d.agency_id);
   if (panel === 'acente' && !agencyId) throw new GirisReddi({ mesaj: 'Hesabınız bir acenteye bağlı değil. Merkezle iletişime geçin.' });
+  if (beklenen && agencyId !== beklenen.id)
+    throw new GirisReddi({ mesaj: `Bu giriş sayfası ${beklenen.ad} acentesine ait. Kendi acentenizin giriş bağlantısını kullanın.`, bag: { metin: 'Genel acente girişine git', href: panelAdresi('acente') } });
   const m = (u.email ?? '').match(/^id(.+)@/);
   return { uid: u.uid, ad: str(d.user_name) || (kok ? 'Kök yönetici' : 'Personel'), rol, loginId: kok ? KOK_ID : (m?.[1] ?? ''), agencyId };
 }
 
 /** Oturum değişince cb: kişi, ya da null + (varsa) giriş hatası. Reddedilen oturum kapatılır. */
-export function oturumDinle(auth: Auth, db: Firestore, panel: PanelTuru, cb: (k: OturumKisi | null, hata?: GirisHatasi) => void) {
+export function oturumDinle(auth: Auth, db: Firestore, panel: PanelTuru, cb: (k: OturumKisi | null, hata?: GirisHatasi) => void, beklenen?: BeklenenAcente) {
   return onAuthStateChanged(auth, async (u) => {
     if (!u) return cb(null);
     try {
-      cb(await kisiCoz(u, db, panel));
+      cb(await kisiCoz(u, db, panel, beklenen));
     } catch (e) {
       await signOut(auth);
       cb(null, e instanceof GirisReddi ? e.hata : { mesaj: (e as Error).message });

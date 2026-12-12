@@ -1,0 +1,38 @@
+---
+// Acente paneli sayfası: /acente-paneli/ (genel giriş) ve /<slug>/ (acenteye özel giriş, acentenin logosuyla).
+// Yalnız TR, arama motorlarına kapalı. Tüm mantık istemcide (src/acente/*). Veri erişimini Firestore kuralları korur.
+// Plan: docs/PANEL_PLAN.md
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-ext-400.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/latin-ext-500.css';
+import '@fontsource/roboto/latin-700.css';
+import '@fontsource/roboto/latin-ext-700.css';
+import '../panel-ortak/panel.css';
+import type { AcenteGiris } from '../lib/acente-giris';
+interface Props {
+  /** Acenteye özel giriş sayfasında: acentenin adı, logosu ve kimliği (giriş sonrası eşleşme denetimi). */
+  marka?: AcenteGiris;
+}
+const { marka } = Astro.props;
+const baslik = marka ? `${marka.ad} · Acente paneli · KASVİA` : 'Acente paneli · KASVİA';
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{baslik}</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+  </head>
+  <body class="yn">
+    <div id="acente" data-marka={marka ? JSON.stringify(marka) : undefined}><div class="yn-bos yn-tam-ekran"><span class="yn-donen"></span>Yükleniyor…</div></div>
+    <noscript><p class="yn-bos">Acente paneli için JavaScript gerekir.</p></noscript>
+    <script>
+      import '../acente/main';
+    </script>
+  </body>
+</html>

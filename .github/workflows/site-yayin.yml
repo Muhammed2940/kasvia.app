@@ -4,7 +4,7 @@
 #  - web dalına push: her zaman derler.
 #  - main dalındaki .github/workflows/site-zamanli.yml (10 dakikada bir + "Run workflow"): bu dosyayı
 #    workflow_call ile çağırır. Zamanlı çağrıda (kontrol: true) yönetim panelinin yazdığı Firestore verisi
-#    (site_icerik, paketler, platform_settings/app) son yayındakiyle aynıysa derlemeden çıkar.
+#    (site_icerik, paketler, platform_settings/app, acente_girisleri) son yayındakiyle aynıysa derlemeden çıkar.
 #    (GitHub zamanlı ve elle tetiklemeyi yalnız varsayılan daldaki iş akışında çalıştırır; o yüzden tetikleyici main'de.)
 # Aynı depo olduğu için ek gizli anahtar gerekmez: GITHUB_TOKEN (contents: write).
 name: Site yayini
@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           al() { curl -sf --max-time 20 "$FIRESTORE/$1" || echo "okunamadi:$1"; }
-          IMZA=$( { al 'platform_settings/app'; al 'site_icerik?pageSize=300'; al 'paketler?pageSize=50'; } | sha256sum | cut -c1-32)
+          IMZA=$( { al 'platform_settings/app'; al 'site_icerik?pageSize=300'; al 'paketler?pageSize=50'; al 'acente_girisleri?pageSize=300'; } | sha256sum | cut -c1-32)
           ESKI=$(curl -sf --max-time 20 "$YAYIN_URL/yayin.json" | sed -n 's/.*"imza": *"\([^"]*\)".*/\1/p' || true)
           echo "imza=$IMZA" >> "$GITHUB_OUTPUT"
           if [ "${{ inputs.kontrol }}" = "true" ] && [ "$IMZA" = "$ESKI" ]; then

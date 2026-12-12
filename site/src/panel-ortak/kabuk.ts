@@ -1,5 +1,6 @@
 // Panellerin ortak kabuğu: giriş ekranı, yan menü, üst çubuk, #/<bölüm>[/<ek>] yönlendirmesi, kısayollar,
 // hareketsizlikte çıkış. Yönetim ve acente paneli bunu kendi bölüm listesi ve veri katmanıyla kullanır.
+import { FIREBASE_PROJE } from '../config';
 import type { GirisHatasi } from './oturum';
 import { doldur, el, hataGoster, hataKutu, ikon, kapatHepsi, kaydedilmemisVar, logoSrc, onayla } from './ui';
 
@@ -47,27 +48,57 @@ type GirisAyar = {
 const basHarf = (ad: string) =>
   ad.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]!.toLocaleUpperCase('tr')).join('') || '•';
 
-function markaSeridi(ortak?: OrtakMarka | null) {
+const kokYol = (yol: string) => new URL(`../${yol}`, document.baseURI).pathname;
+
+function markaAlani(ortak?: OrtakMarka | null) {
   const kasvia = el(
     'div',
-    { class: 'gr-marka' },
-    el('img', { src: new URL('../img/kasvia-simge.png', document.baseURI).pathname, alt: '', width: '44', height: '44' }),
-    el('div', {}, el('strong', {}, 'KASVİA'), el('span', {}, 'Hac & Umre')),
+    { class: 'gr-logo-kart gr-kasvia' },
+    el('img', { src: kokYol('img/kasvia-logo.webp'), alt: 'KASVİA Hac & Umre', width: '511', height: '640' }),
   );
-  if (!ortak?.ad) return el('div', { class: 'gr-markalar' }, kasvia);
+  if (!ortak?.ad) return el('div', { class: 'gr-markalar gr-tek' }, kasvia);
   const src = logoSrc(ortak.logo);
   return el(
     'div',
-    { class: 'gr-markalar' },
+    { class: 'gr-markalar gr-cift' },
     kasvia,
     el('span', { class: 'gr-carpi', 'aria-hidden': 'true' }, '×'),
     el(
       'div',
-      { class: 'gr-marka gr-ortak' },
-      src ? el('img', { src, alt: '', width: '44', height: '44' }) : el('span', { class: 'gr-monogram', 'aria-hidden': 'true' }, basHarf(ortak.ad)),
-      el('div', {}, el('strong', {}, ortak.ad), el('span', {}, 'iş ortağı')),
+      { class: 'gr-logo-kart gr-ortak' },
+      src ? el('img', { src, alt: `${ortak.ad} logosu` }) : el('span', { class: 'gr-monogram', 'aria-hidden': 'true' }, basHarf(ortak.ad)),
+      el('strong', {}, ortak.ad),
     ),
   );
+}
+
+/** Destek iletişimi: platform_settings/app herkese açık okunur (uygulamadaki destek bilgileri; kişisel veri değil). */
+type Destek = { tel: string; whatsapp: string; eposta: string };
+let destekOnbellek: Promise<Destek | null> | null = null;
+function destekBilgisi(): Promise<Destek | null> {
+  destekOnbellek ??= (async () => {
+    const u = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJE}/databases/(default)/documents/platform_settings/app?mask.fieldPaths=support_phone_1&mask.fieldPaths=support_whatsapp&mask.fieldPaths=support_email_1`;
+    const r = await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const f = ((await r.json()) as { fields?: Record<string, { stringValue?: string }> }).fields ?? {};
+    const d = { tel: f.support_phone_1?.stringValue?.trim() ?? '', whatsapp: f.support_whatsapp?.stringValue?.trim() ?? '', eposta: f.support_email_1?.stringValue?.trim() ?? '' };
+    return d.tel || d.whatsapp || d.eposta ? d : null;
+  })().catch(() => null);
+  return destekOnbellek;
+}
+
+function yardimKutusu() {
+  const liste = el('div', { class: 'gr-yardim-liste' }, el('a', { href: kokYol('destek/'), class: 'gr-yardim-bag' }, ikon('gelen', 16), 'Destek sayfası'));
+  void destekBilgisi().then((d) => {
+    if (!d) return;
+    const rakam = (t: string) => t.replace(/[^\d+]/g, '');
+    doldur(liste,
+      d.tel ? el('a', { href: `tel:${rakam(d.tel)}`, class: 'gr-yardim-bag' }, ikon('telefon', 16), d.tel) : null,
+      d.whatsapp ? el('a', { href: `https://wa.me/${rakam(d.whatsapp).replace(/^\+/, '')}`, class: 'gr-yardim-bag', target: '_blank', rel: 'noopener' }, ikon('mesaj', 16), 'WhatsApp') : null,
+      d.eposta ? el('a', { href: `mailto:${d.eposta}`, class: 'gr-yardim-bag' }, ikon('posta', 16), d.eposta) : null,
+    );
+  });
+  return el('div', { class: 'gr-yardim' }, el('strong', {}, 'Yardım mı gerekiyor?'), el('p', {}, 'Giriş bilgileriniz için KASVİA destek ekibine ulaşın.'), liste);
 }
 
 export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) {
@@ -82,6 +113,8 @@ export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) 
     doldur(goster, ikon(acik ? 'gozKapali' : 'goz', 18));
     sifre.focus();
   };
+  const capsUyari = el('p', { class: 'gr-caps', hidden: true, 'aria-live': 'polite' }, ikon('uyari', 14), 'Büyük harf kilidi (Caps Lock) açık.');
+  sifre.addEventListener('keyup', (e) => (capsUyari.hidden = !e.getModifierState?.('CapsLock')));
   const mesaj = el('div', { class: 'yn-giris-hata', role: 'alert', hidden: !hata });
   const hataYaz = (h: GirisHatasi) => {
     doldur(mesaj, el('span', {}, h.mesaj), h.bag ? el('a', { href: h.bag.href, class: 'yn-bag' }, h.bag.metin, ikon('ileri', 16)) : null);
@@ -94,7 +127,7 @@ export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) 
     'section',
     { class: 'gr-sol' },
     el('div', { class: 'gr-desen', 'aria-hidden': 'true' }),
-    markaSeridi(a.ortak),
+    markaAlani(a.ortak),
     el(
       'div',
       { class: 'gr-tanitim' },
@@ -107,15 +140,16 @@ export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) 
   const form = el(
     'form',
     { class: 'gr-form', novalidate: true, 'aria-labelledby': 'gr-baslik' },
-    el('div', { class: 'gr-form-bas' }, el('h2', { id: 'gr-baslik' }, 'Hoş geldiniz'), el('p', {}, a.ortak?.ad ? `${a.ortak.ad} · ${a.altYazi}` : a.altYazi)),
+    el('div', { class: 'gr-form-ust' }, el('span', { class: 'gr-guvenli' }, ikon('kilit', 14), 'Güvenli giriş'), el('span', { class: 'gr-panel-ad' }, a.altYazi)),
+    el('div', { class: 'gr-form-bas' }, el('h2', { id: 'gr-baslik' }, 'Hoş geldiniz'), el('p', {}, a.ortak?.ad ? `${a.ortak.ad} hesabınızla giriş yapın.` : 'Hesabınızla giriş yapın.')),
     el('label', { class: 'gr-alan', for: 'yn-id' }, 'Kullanıcı ID'),
     el('div', { class: 'gr-girdi' }, ikon('kullanici', 18), id),
     el('label', { class: 'gr-alan', for: 'yn-sifre' }, 'Şifre'),
     el('div', { class: 'gr-girdi' }, ikon('kilit', 18), sifre, goster),
+    capsUyari,
     mesaj,
     gonder,
     el('p', { class: 'gr-ipucu' }, a.ipucu),
-    a.digerPanel ? el('a', { class: 'gr-diger', href: a.digerPanel.href }, a.digerPanel.metin, ikon('ileri', 14)) : null,
   );
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -134,7 +168,13 @@ export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) 
       doldur(gonder, el('span', {}, 'Giriş yap'), ikon('ileri', 18));
     }
   };
-  doldur(kok, el('main', { class: 'gr' }, sol, el('section', { class: 'gr-sag' }, form)));
+  const altBaglar = el(
+    'nav',
+    { class: 'gr-alt-baglar', 'aria-label': 'Diğer bağlantılar' },
+    el('a', { href: kokYol('') }, ikon('geri', 14), 'kasvia.app'),
+    a.digerPanel ? el('a', { href: a.digerPanel.href }, a.digerPanel.metin) : null,
+  );
+  doldur(kok, el('main', { class: 'gr' }, sol, el('section', { class: 'gr-sag' }, el('div', { class: 'gr-sag-ic' }, form, yardimKutusu(), altBaglar))));
   id.focus();
 }
 

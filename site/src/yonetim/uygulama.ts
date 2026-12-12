@@ -1,5 +1,6 @@
 import { acenteMuhasebesi } from './muhasebe';
 import type { Baglam } from './baglam';
+import { slugHatasi, slugOner } from '../lib/acente-giris';
 import { alan, bildir, doldur, dugme, el, hataGoster, logoKucult, logoSrc, onayla, pencere } from '../panel-ortak/ui';
 import type { Acente, Kisi } from './uygulama-verisi';
 
@@ -48,9 +49,33 @@ function acenteFormu(b: Baglam, acente?: Acente) {
   };
   kaldir.onclick = () => ((logo = ''), logoCiz());
   logoCiz();
+  // Acenteye özel giriş adresi: kasvia.app/<slug>/ (acente_girisleri; site 10 dk içinde sayfayı üretir).
+  const kokAdres = new URL('../', document.baseURI).href.replace(/^https?:\/\//, '');
+  const slug = el('input', { maxlength: '40', value: acente?.giris_slug ?? '', placeholder: 'ornek-turizm', spellcheck: 'false', autocapitalize: 'off', pattern: '[a-z0-9][a-z0-9-]{1,38}[a-z0-9]' });
+  let elleDegisti = !!acente?.giris_slug;
+  const slugBilgi = el('p', { class: 'yn-ipucu' });
+  const slugCiz = () => {
+    const h = slugHatasi(slug.value.trim());
+    slug.setCustomValidity(h);
+    slugBilgi.textContent = h || (slug.value.trim() ? `Acentenin giriş adresi: ${kokAdres}${slug.value.trim()}/ (kaydettikten sonra en geç 10–15 dakikada açılır)` : 'Boş bırakılırsa acente genel girişi kullanır.');
+    slugBilgi.classList.toggle('yn-hata-metin', !!h);
+  };
+  slug.oninput = () => {
+    slug.value = slug.value.toLocaleLowerCase('tr').replace(/\s+/g, '-');
+    elleDegisti = true;
+    slugCiz();
+  };
+  ad.addEventListener('input', () => {
+    if (!elleDegisti) {
+      slug.value = slugOner(ad.value);
+      slugCiz();
+    }
+  });
+  slugCiz();
   const form = el('form', { class: 'yn-uygulama-form' }, alan('Acente adı', ad), alan('Telefon', telefon), alan('E-posta', eposta),
     alan('Adres', adres), alan('Açıklama', aciklama),
     alan('Logo (acente paneli girişinde görünür)', el('div', { class: 'yn-logo-yukle' }, onizleme, logoDosya, kaldir)),
+    alan('Giriş adresi', el('div', { class: 'yn-slug' }, el('span', {}, kokAdres), slug)), slugBilgi,
     el('label', {}, aktif, ' Aktif'));
   form.onsubmit = (e) => e.preventDefault();
   pencere(acente ? 'Acenteyi düzenle' : 'Acente ekle', form, [{
@@ -60,6 +85,7 @@ function acenteFormu(b: Baglam, acente?: Acente) {
       await b.veri.uygulama.acenteKaydet({
         name: ad.value.trim(), phone: telefon.value.trim(), email: eposta.value.trim(),
         address: adres.value.trim(), description: aciklama.value.trim(), is_active: aktif.checked, logo_base64: logo,
+        giris_slug: slug.value.trim(),
       }, acente?.id);
       bildir('Acente kaydedildi.');
     },
@@ -117,6 +143,7 @@ function acenteDetayi(b: Baglam, a: Acente) {
     ['E-posta', a.email],
     ['Adres', a.address],
     ['Açıklama', a.description],
+    ['Giriş adresi', a.giris_slug ? `${new URL(`../${a.giris_slug}/`, document.baseURI).href}` : ''],
   ];
   const yonetebilir = b.superMi || b.ben.rol === 'yonetici';
   const govde = el('div', {}, bilgiListesi(degerler), el('h4', {}, 'Bağlı kişiler'),

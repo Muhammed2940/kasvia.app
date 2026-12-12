@@ -9,6 +9,15 @@ type BolumId = 'genel';
 type Baglam = { veri: AcenteVeri; ben: OturumKisi };
 const ALT_YAZI = 'Acente paneli';
 const kok = document.getElementById('acente')!;
+// Acenteye özel giriş sayfası (/<slug>/): sayfaya derlemede gömülen acente adı, logosu ve kimliği.
+const sayfaMarkasi = (() => {
+  try {
+    const m = JSON.parse(kok.dataset.marka || 'null') as { agency_id?: string; ad?: string; logo?: string } | null;
+    return m?.agency_id && m.ad ? { id: m.agency_id, ad: m.ad, logo: m.logo ?? '' } : null;
+  } catch {
+    return null;
+  }
+})();
 
 // Giriş ekranında KASVİA'nın yanında bu cihazda en son giren acentenin adı ve logosu (kişisel veri değil;
 // giriş öncesi Firestore okunamadığı için cihazda tutulur). Çıkışta silinmez: aynı acente tekrar girer.
@@ -71,7 +80,7 @@ async function veriKatmani(): Promise<AcenteVeri> {
     return new DemoAcenteVeri();
   }
   const { FirebaseAcenteVeri } = await import('./veri');
-  return new FirebaseAcenteVeri();
+  return new FirebaseAcenteVeri(sayfaMarkasi ? { id: sayfaMarkasi.id, ad: sayfaMarkasi.ad } : undefined);
 }
 
 void panelBaslat<AcenteVeri, OturumKisi>({
@@ -83,8 +92,8 @@ void panelBaslat<AcenteVeri, OturumKisi>({
     baslik: ['Kafileniz, rehberleriniz ve programınız', 'tek ekranda.'],
     maddeler: ['Hacılar, oda dağılımı ve sefer programı', 'Rehberlerinizin takvimi ve atamaları', 'Canlı konum, duyuru ve SOS uyarıları'],
   },
-  ortak: markaOku,
-  digerPanel: { metin: 'KASVİA personeli misiniz? Yönetim paneli', href: panelAdresi('yonetim') },
+  ortak: () => (sayfaMarkasi ? { ad: sayfaMarkasi.ad, logo: sayfaMarkasi.logo } : markaOku()),
+  digerPanel: { metin: 'Yönetim paneli girişi', href: panelAdresi('yonetim') },
   veriKatmani,
   kabuk: (veri, ben) =>
     kabukKur(kok, {

@@ -12,6 +12,9 @@ const hedef = fileURLToPath(new URL('../site/src/data/uzak.json', import.meta.ur
 // Bakım bayrağı: site bunu aynı sunucudan okur (Firestore'a ziyaretçi isteği gitmez, kota harcanmaz).
 const bakimHedef = fileURLToPath(new URL('../site/public/bakim.json', import.meta.url));
 const PAKETLER = ['ucretsiz', 'umre', 'aile', 'full'];
+// Acenteye özel giriş adresleri (kasvia.app/<slug>/): yalnız aktif olanlar; ad + logo herkese açık veridir.
+const girisHedef = fileURLToPath(new URL('../site/src/data/acente-girisleri.json', import.meta.url));
+const SLUG = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 
 /** Firestore REST değeri → düz JS */
 export function coz(v) {
@@ -94,6 +97,24 @@ async function main() {
     console.log(`[firestore_aktar] paketler: ${Object.keys(paketler).length}`);
   } catch (e) {
     console.warn(`[firestore_aktar] paketler okunamadı, önceki kopya kullanılıyor: ${e.message}`);
+  }
+  // Acente giriş adresleri. Okunamazsa (ağ yok, kural henüz yayında değil) önceki dosya kalır.
+  try {
+    const girisler = {};
+    for (const b of await koleksiyon('acente_girisleri')) {
+      if (!SLUG.test(b.id) || b.aktif !== true || typeof b.agency_id !== 'string' || !b.agency_id) continue;
+      const logo = typeof b.logo_base64 === 'string' && /^[A-Za-z0-9+/=]{20,}$/.test(b.logo_base64) ? b.logo_base64 : '';
+      girisler[b.id] = { agency_id: b.agency_id, ad: String(b.ad ?? '').slice(0, 120), logo };
+    }
+    const yeniG = JSON.stringify(girisler, null, 2) + '\n';
+    let eskiG = '';
+    try {
+      eskiG = await readFile(girisHedef, 'utf8');
+    } catch {}
+    if (yeniG !== eskiG) await writeFile(girisHedef, yeniG, 'utf8');
+    console.log(`[firestore_aktar] acente girişleri: ${Object.keys(girisler).length}`);
+  } catch (e) {
+    console.warn(`[firestore_aktar] acente_girisleri okunamadı, önceki kopya kullanılıyor: ${e.message}`);
   }
   // Bakım modu (platform_settings/app.web_bakim). Okunamazsa önceki bakim.json kalır.
   try {

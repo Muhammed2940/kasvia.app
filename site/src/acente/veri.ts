@@ -2,7 +2,7 @@
 // Kurallar acente adminine yalnız where('agency_id', '==', <acentem>) içeren liste sorgularını açar.
 // Plan: docs/PANEL_PLAN.md
 import { collection, doc, getCountFromServer, getDoc, query, where } from 'firebase/firestore';
-import { cikisYap, firebaseKur, girisYap, oturumDinle, type GirisHatasi, type OturumKisi } from '../panel-ortak/oturum';
+import { cikisYap, firebaseKur, girisYap, oturumDinle, type BeklenenAcente, type GirisHatasi, type OturumKisi } from '../panel-ortak/oturum';
 
 export type AcenteBilgi = { ad: string; telefon: string; eposta: string; adres: string; logo: string };
 export type AcenteOzet = { haci: number | null; sefer: number | null; otel: number | null };
@@ -20,12 +20,14 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 export class FirebaseAcenteVeri implements AcenteVeri {
   private fb = firebaseKur('acente');
   private ben: OturumKisi | null = null;
+  /** Acenteye özel giriş sayfasında o acente (başka acentenin yetkilisi giremez). */
+  constructor(private beklenen?: BeklenenAcente) {}
 
   oturum(cb: (k: OturumKisi | null, hata?: GirisHatasi) => void) {
     oturumDinle(this.fb.auth, this.fb.db, 'acente', (k, hata) => {
       this.ben = k;
       cb(k, hata);
-    });
+    }, this.beklenen);
   }
   girisYap(loginId: string, sifre: string) {
     return girisYap(this.fb.auth, loginId, sifre);

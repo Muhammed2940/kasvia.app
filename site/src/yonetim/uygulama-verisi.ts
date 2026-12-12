@@ -1,5 +1,5 @@
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
-import { createUserWithEmailAndPassword, deleteUser, initializeAuth, inMemoryPersistence } from 'firebase/auth';
+import { createUserWithEmailAndPassword, deleteUser, getAuth, initializeAuth, inMemoryPersistence } from 'firebase/auth';
 import { forceWebSockets, getDatabase, onValue, ref, remove, set } from 'firebase/database';
 import {
   addDoc, collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, limit, onSnapshot, query,
@@ -7,6 +7,7 @@ import {
 } from 'firebase/firestore';
 import { FIREBASE_WEB, RTDB_URL } from '../config';
 import type { Rol } from './tipler';
+import { slugHatasi } from '../lib/acente-giris';
 
 const yonetim: Rol[] = ['super_admin', 'yonetici'];
 const personel: Rol[] = [...yonetim, 'destek', 'muhasebe'];
@@ -47,6 +48,8 @@ export interface AcenteAlanlari {
   is_active: boolean;
   /** Acente logosu, öneksiz PNG base64 (en çok 256 px). Acente paneli girişinde KASVİA'nın yanında. */
   logo_base64: string;
+  /** Acenteye özel giriş adresi (kasvia.app/<giris_slug>/); boşsa yok. Herkese açık kopya: acente_girisleri/{slug}. */
+  giris_slug: string;
 }
 
 export interface Acente extends AcenteAlanlari {
@@ -111,7 +114,7 @@ export class UygulamaVerisi {
       const x = d.data();
       return [{
         id: d.id, demo: x.demo_seed === true, name: metin(x.name), description: metin(x.description), address: metin(x.address),
-        phone: metin(x.phone), email: metin(x.email), is_active: x.is_active === true, logo_base64: metin(x.logo_base64),
+        phone: metin(x.phone), email: metin(x.email), is_active: x.is_active === true, logo_base64: metin(x.logo_base64), giris_slug: metin(x.giris_slug),
       }];
     }).sort((a, b) => a.name.localeCompare(b.name, 'tr'))), hata);
   }
@@ -131,13 +134,40 @@ export class UygulamaVerisi {
   }
 
   async acenteKaydet(alanlar: AcenteAlanlari, id?: string) {
-    const veri = { ...alanlar, updated_at: serverTimestamp() };
+    const slug = alanlar.giris_slug.trim();
+    const hata = slugHatasi(slug);
+    if (hata) throw new Error(hata);
+    // Adres başka acentede mi? (acente_girisleri herkese açık okunur; kurallar yazmayı isGlobal ile sınırlar)
+    if (slug) {
+      const var_ = await getDocFromServer(doc(this.db, 'acente_girisleri', slug));
+      if (var_.exists() && var_.data().agency_id !== id) throw new Error(`"${slug}" giriş adresi başka bir acentede kullanılıyor.`);
+    }
+    const eski = id ? (await getDocFromServer(doc(this.db, 'agencies', id))).data()?.giris_slug : '';
+    const veri = { ...alanlar, giris_slug: slug, updated_at: serverTimestamp() };
+    let acenteId = id;
     if (id) await updateDoc(doc(this.db, 'agencies', id), veri);
-    else await addDoc(collection(this.db, 'agencies'), { ...veri, created_at: serverTimestamp() });
+    else acenteId = (await addDoc(collection(this.db, 'agencies'), { ...veri, created_at: serverTimestamp() })).id;
+    if (typeof eski === 'string' && eski && eski !== slug) await deleteDoc(doc(this.db, 'acente_girisleri', eski)).catch(() => {});
+    if (slug) await this.girisYaz(slug, acenteId!, alanlar.name, alanlar.logo_base64, alanlar.is_active);
+  }
+
+  /** Acenteye özel giriş sayfasının herkese açık kopyası (yalnız ad + logo). Site derlemesi /<slug>/ sayfasını buradan üretir. */
+  private async girisYaz(slug: string, acenteId: string, ad: string, logo: string, aktif: boolean) {
+    await setDoc(doc(this.db, 'acente_girisleri', slug), {
+      agency_id: acenteId,
+      ad: ad.trim().slice(0, 120),
+      logo_base64: logo,
+      aktif,
+      updated_at: serverTimestamp(),
+      updated_by_uid: getAuth(this.app).currentUser?.uid ?? '',
+    });
   }
 
   async acenteDurumuDegistir(id: string, aktif: boolean) {
     await updateDoc(doc(this.db, 'agencies', id), { is_active: aktif, updated_at: serverTimestamp() });
+    const d = (await getDocFromServer(doc(this.db, 'agencies', id))).data();
+    const slug = typeof d?.giris_slug === 'string' ? d.giris_slug : '';
+    if (slug) await this.girisYaz(slug, id, String(d?.name ?? ''), String(d?.logo_base64 ?? ''), aktif);
   }
 
   async acenteSil(acente: Acente) {
@@ -161,6 +191,7 @@ export class UygulamaVerisi {
       if (son.data()?.is_active === true) throw new Error('Acente yeniden etkinleştirildi.');
       if (son.exists()) islem.delete(belge);
     });
+    if (acente.giris_slug) await deleteDoc(doc(this.db, 'acente_girisleri', acente.giris_slug)).catch(() => {});
   }
 
   konumuDinle(kisi: Kisi, cb: (koordinat: { enlem: number; boylam: number; zaman: Date; dogruluk?: number } | null) => void, hata: (e: Error) => void) {

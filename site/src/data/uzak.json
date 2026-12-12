@@ -1,4 +1,134 @@
 {
   "icerik": {},
-  "paketler": {}
+  "paketler": {
+    "aile": {
+      "sira": 2,
+      "aktif": true,
+      "ad": {
+        "tr": "Aile / Arkadaş Paketi",
+        "en": "Family / Friends Package",
+        "ar": "باقة العائلة / الأصدقاء"
+      },
+      "rozet": {
+        "tr": "Kişi başı en uygun",
+        "en": "Best value per person",
+        "ar": "الأوفر للشخص"
+      },
+      "sure_metni": {
+        "tr": "30 gün · 6 kişiye kadar",
+        "en": "30 days · up to 6 people",
+        "ar": "30 يومًا · حتى 6 أشخاص"
+      },
+      "fiyat": 1039.99,
+      "para": "TRY",
+      "maddeler": [
+        {
+          "tr": "Umre Paketi'ndeki her şey, 6 kişi için",
+          "en": "Everything in the Umrah Package, for 6 people",
+          "ar": "كل ما في باقة العمرة لستة أشخاص"
+        },
+        {
+          "tr": "Grubunuza özel canlı harita",
+          "en": "A live map just for your group",
+          "ar": "خريطة مباشرة خاصة بمجموعتك"
+        },
+        {
+          "tr": "Grup içi internet telsizi",
+          "en": "In-group internet walkie-talkie",
+          "ar": "لاسلكي عبر الإنترنت داخل المجموعة"
+        }
+      ]
+    },
+    "ucretsiz": {
+      "sira": 0,
+      "aktif": true,
+      "ad": {
+        "tr": "Ücretsiz",
+        "en": "Free",
+        "ar": "مجاني"
+      },
+      "rozet": {
+        "tr": "",
+        "en": "",
+        "ar": ""
+      },
+      "sure_metni": {
+        "tr": "Herkese açık",
+        "en": "For everyone",
+        "ar": "متاح للجميع"
+      },
+      "fiyat": 0,
+      "para": "TRY",
+      "maddeler": [
+        {
+          "tr": "Dualar, Kur'an-ı Kerim ve zikirmatik",
+          "en": "Prayers, the Holy Quran and dhikr counter",
+          "ar": "الأدعية والقرآن الكريم والمسبحة"
+        },
+        {
+          "tr": "Ezan vakitleri ve kıble",
+          "en": "Prayer times and qibla",
+          "ar": "مواقيت الصلاة والقبلة"
+        },
+        {
+          "tr": "Gezilecek yerler, Harem kapıları ve ulaşım bilgileri",
+          "en": "Places to visit, Haram gates and transport information",
+          "ar": "الأماكن التي تُزار وأبواب الحرم ومعلومات النقل"
+        },
+        {
+          "tr": "Toplu Hatim grupları",
+          "en": "Group Khatm circles",
+          "ar": "مجموعات الختمة الجماعية"
+        }
+      ]
+    },
+    "umre": {
+      "sira": 1,
+      "aktif": true,
+      "ad": {
+        "tr": "Umre Paketi",
+        "en": "Umrah Package",
+        "ar": "باقة العمرة"
+      },
+      "rozet": {
+        "tr": "Önerilen",
+        "en": "Recommended",
+        "ar": "موصى بها"
+      },
+      "sure_metni": {
+        "tr": "30 gün · tek kişi",
+        "en": "30 days · 1 person",
+        "ar": "30 يومًا · شخص واحد"
+      },
+      "fiyat": 454.99,
+      "para": "TRY",
+      "maddeler": [
+        {
+          "tr": "Profesyonel sesli rehber",
+          "en": "Professional audio guide",
+          "ar": "دليل صوتي احترافي"
+        },
+        {
+          "tr": "İnternetsiz tam kullanım",
+          "en": "Full offline use",
+          "ar": "استخدام كامل دون إنترنت"
+        },
+        {
+          "tr": "Kişisel umre planı",
+          "en": "Personal Umrah plan",
+          "ar": "خطة عمرة شخصية"
+        },
+        {
+          "tr": "Aile Takibi: evdekiler konumunuzu bir bağlantıyla görür",
+          "en": "Family Tracking: loved ones at home see your location via a link",
+          "ar": "متابعة العائلة: يرى أهلك موقعك عبر رابط"
+        },
+        {
+          "tr": "Esnaf indirimleri",
+          "en": "Merchant discounts",
+          "ar": "خصومات المتاجر"
+        }
+      ]
+    }
+  }
 }

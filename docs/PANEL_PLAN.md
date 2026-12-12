@@ -28,12 +28,19 @@ istemciden doğrudan Firestore/RTDB'ye yapılıyor; web paneli bunları aynı al
 Google/Apple oturumları panele giremez (kurallar personel yetkisi vermez); yönetim panelindeki kontrol aynen kullanılır.
 Rol uyuşmazsa (ör. acente admini `/isletme/`'ye girerse) doğru panelin bağlantısı gösterilir.
 
-## Giriş ekranı (2026-12-12)
-Solda marka alanı (KASVİA logosu; acente panelinde yanında acentenin logosu), sağda giriş kartı. Ortak:
-`panel-ortak/kabuk.ts` `girisEkrani`, stil `panel.css` `.gr-*`. Acente logosu `agencies.logo_base64`
-(öneksiz PNG base64, en çok 256 px; yönetim > Acenteler formundan yüklenir). Giriş öncesi Firestore okunamadığı için
-acentenin adı ve logosu, o cihazda başarılı girişten sonra `localStorage['kasvia-acente-marka']`'da tutulur; ilk
-girişte yalnız KASVİA görünür. Logo herkese açık acente listesine (`acente_aktar.mjs`) girmez.
+## Giriş ekranı ve acenteye özel adres (2026-12-12)
+- Tasarım (`panel-ortak/kabuk.ts` `girisEkrani`, `panel.css` `.gr-*`): solda zümrüt marka alanı — yönetimde büyük
+  ana logo (`img/kasvia-logo.webp`, özgün renkleriyle beyaz kartta), acentede KASVİA × acente logosu iki büyük kartta;
+  sağda giriş kartı (güvenli giriş etiketi, ikonlu alanlar, şifre göster, Caps Lock uyarısı), yardım kutusu
+  (destek telefonu/WhatsApp/e-posta `platform_settings/app`'ten herkese açık okunur) ve alt bağlantılar.
+- **Acenteye özel adres** `kasvia.app/<slug>/` (sahip kararı): yönetim > Acenteler formunda "Giriş adresi" + logo.
+  Kayıt `agencies.giris_slug` + herkese açık `acente_girisleri/{slug}` = `agency_id, ad, logo_base64, aktif,
+  updated_at, updated_by_uid` (kural: okuma herkese, yazma isGlobal; uygulama deposunda, 2026-12-12 yayında).
+  Derlemede `tool/firestore_aktar.mjs` → `site/src/data/acente-girisleri.json` → `src/pages/[acente]/index.astro`
+  (otomatik yayın imzası bu koleksiyonu da izler; yeni adres en geç 10–15 dk'da açılır). Site sayfalarıyla çakışan
+  adresler `src/lib/acente-giris.ts` `AYRILMIS`. Özel sayfadan başka acentenin yetkilisi giremez (oturum kapatılır,
+  genel girişe yönlendirilir). Plesk güvenlik başlıkları derlemede bu adreslere de yazılır (`__PANEL_YOLLARI__`).
+- Genel `/acente-paneli/` girişinde son giren acentenin adı/logosu cihazda hatırlanır (`kasvia-acente-marka`).
 
 ## Ortak kabuk (A0)
 `site/src/yonetim/` içindeki kabuk, `ui.ts`, `yonetim.css`, komut paleti ve Firebase başlatma `site/src/panel-ortak/`'a
