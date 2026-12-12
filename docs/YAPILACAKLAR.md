@@ -104,3 +104,5 @@ mağaza linkleri · pilot acente ekran görüntüsü izinleri.
 - [x] Salt okunur gerçek acente aktarımını derlemeye bağla; boş listeyi sitede gizle (TR/EN/AR).
 - [x] Kaynaksız ziyaretçi sayısı, örnek firma adı, destek süresi ve ödeme iddialarını temizle; aile takibindeki sahte kişi/konum kipini kaldır.
 - [x] PHP kurulumu durduruldu: `API_HAZIR=false`; PHP uçlarında çalışma yapılmaz.
+- [x] Panel ↔ site veri akışı: bakım modu anında (Firestore'dan), içerik/paket 10 dk'da bir otomatik yayın (2026-12-12)
+- [x] Site içeriği düzenleyicisi: sayfa grupları, bölüm bölüm akordeon, okunur etiketler, yapışık kaydet çubuğu (2026-12-12)

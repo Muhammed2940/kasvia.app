@@ -1,36 +1,64 @@
 # KASVİA tanıtım sitesini derler ve GitHub Pages'e (kasvia.app deposu, gh-pages dalı) yayınlar.
 # Depo düzeni (Muhammed2940/kasvia.app): main = uygulama, web = bu web kaynağı, gh-pages = derlenmiş site.
-# Tetikleyici: web dalına push. (repository_dispatch / workflow_dispatch yalnız varsayılan daldaki
-# iş akışlarında çalışır; o yüzden elle yayın için web dalına boş commit atmak yeterli.)
+# Tetikleyiciler:
+#  - web dalına push: her zaman derler.
+#  - main dalındaki .github/workflows/site-zamanli.yml (10 dakikada bir + "Run workflow"): bu dosyayı
+#    workflow_call ile çağırır. Zamanlı çağrıda (kontrol: true) yönetim panelinin yazdığı Firestore verisi
+#    (site_icerik, paketler, platform_settings/app) son yayındakiyle aynıysa derlemeden çıkar.
+#    (GitHub zamanlı ve elle tetiklemeyi yalnız varsayılan daldaki iş akışında çalıştırır; o yüzden tetikleyici main'de.)
 # Aynı depo olduğu için ek gizli anahtar gerekmez: GITHUB_TOKEN (contents: write).
 name: Site yayini
 
 on:
   push:
     branches: [web]
-  repository_dispatch:
-    types: [uygulama-guncellendi, icerik-guncellendi]
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      kontrol:
+        description: 'true: Firestore verisi son yayınla aynıysa derleme yapma'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
   group: site-yayin
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   BASE: /kasvia.app
   YAYIN_URL: https://muhammed2940.github.io/kasvia.app
+  FIRESTORE: https://firestore.googleapis.com/v1/projects/umrerehberim-cc99e/databases/(default)/documents
 
 jobs:
   yayin:
     runs-on: ubuntu-latest
     steps:
+      # Panelin yazdığı (herkese açık okunan) belgelerin imzası; yayınlanan sitedeki yayin.json ile karşılaştırılır.
+      - name: Değişiklik var mı
+        id: imza
+        run: |
+          set -euo pipefail
+          al() { curl -sf --max-time 20 "$FIRESTORE/$1" || echo "okunamadi:$1"; }
+          IMZA=$( { al 'platform_settings/app'; al 'site_icerik?pageSize=300'; al 'paketler?pageSize=50'; } | sha256sum | cut -c1-32)
+          ESKI=$(curl -sf --max-time 20 "$YAYIN_URL/yayin.json" | sed -n 's/.*"imza": *"\([^"]*\)".*/\1/p' || true)
+          echo "imza=$IMZA" >> "$GITHUB_OUTPUT"
+          if [ "${{ inputs.kontrol }}" = "true" ] && [ "$IMZA" = "$ESKI" ]; then
+            echo "Panel verisi değişmemiş ($IMZA); derleme atlandı."
+            echo "atla=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Derlenecek (yeni $IMZA, yayındaki ${ESKI:-yok})."
+          fi
+
       - name: Web kodu
+        if: steps.imza.outputs.atla != '1'
         uses: actions/checkout@v4
+        with:
+          ref: web
 
       - name: Uygulama kodu (veri kaynağı, salt okunur)
+        if: steps.imza.outputs.atla != '1'
         uses: actions/checkout@v4
         with:
           ref: main
@@ -38,12 +66,14 @@ jobs:
           sparse-checkout: lib
 
       - uses: actions/setup-node@v4
+        if: steps.imza.outputs.atla != '1'
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: site/package-lock.json
 
       - name: Derle
+        if: steps.imza.outputs.atla != '1'
         working-directory: site
         env:
           UMRE_APP_DIR: ${{ github.workspace }}/_uygulama
@@ -51,8 +81,11 @@ jobs:
           npm ci
           npm run build
           node ../tool/gh_pages.mjs "$BASE" "$YAYIN_URL"
+          # Panel "Son yayın" bilgisini ve zamanlı kontrol imzayı buradan okur (kişisel veri yok).
+          printf '{"zaman": "%s", "imza": "%s"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${{ steps.imza.outputs.imza }}" > dist-gh/yayin.json
 
       - name: gh-pages dalına yayınla
+        if: steps.imza.outputs.atla != '1'
         env:
           TOKEN: ${{ github.token }}
         run: |

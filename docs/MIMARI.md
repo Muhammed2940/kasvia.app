@@ -143,11 +143,15 @@ Sözleşme (tek kaynak): [YONETIM_SOZLESME.md](YONETIM_SOZLESME.md). Kod: `site/
   Rol `users/{uid}.user_type`: süper admin, yönetici, destek, muhasebe; bölümler role göre açılır.
 - Okuma ve yazma Firestore'a doğrudan, kurallar korur. E-posta gönderimi (`email_outbox` → `bin/mail_gonder.php`),
   yayın tetiği (`/v1/admin/site/publish` → GitHub `repository_dispatch: icerik-guncellendi`) ve başvuru dosyası
-  PHP servisinde. PHP yokken: e-posta kuyrukta bekler (tek alıcıda `mailto:`), yayın GitHub Actions "Run workflow".
+  PHP servisinde. PHP yokken: e-posta kuyrukta bekler (tek alıcıda `mailto:`). Yayın otomatik: `main` dalındaki
+  `.github/workflows/site-zamanli.yml` (kaynağı `tool/main-dali/`) 10 dakikada bir `web` dalındaki `site-yayin.yml`'yi
+  çağırır; panel verisinin (site_icerik, paketler, platform_settings/app) imzası yayındaki `yayin.json` ile aynıysa
+  derlemez. Hemen yayın: aynı iş akışında "Run workflow". Panel "Son yayın"ı `yayin.json`'dan okur.
 - Site içeriği ve paketler: panel `site_icerik/{sayfa}` ve `paketler/{id}` yazar → derlemede `tool/firestore_aktar.mjs`
   → `site/src/data/uzak.json` → `cevirmen()` / `sayfaMetni()` / `paket*()` depo varsayılanının üstüne uygular.
-- Bakım modu: `platform_settings/app.web_bakim` → derlemede `firestore_aktar.mjs` → `public/bakim.json` →
-  `components/BakimKontrol.astro` (aynı sunucudan okur; ziyaretçi Firestore'a gitmez). Panel değişince yayın tetikler; personel atlar.
+- Bakım modu (sahip kararı 2026-12-12, anında): `components/BakimKontrol.astro` `platform_settings/app`'ten yalnız
+  `web_bakim*` alanlarını Firestore REST ile okur (oturumda 2 dk önbellek, çerezsiz); okunamazsa derlemedeki
+  `public/bakim.json`'a düşer. Panele giriş yapmış personel siteyi görür, üstte "bakım modunda" şeridi çıkar.
 - Panel yalnız canlı Firebase personel girişiyle çalışır; demo kipi yoktur.
 - (SAHİP) Firebase konsolunda Web uygulaması kaydı ve alan adına kısıtlı API anahtarı → `config.ts` `FIREBASE_WEB`.
 

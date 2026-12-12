@@ -330,7 +330,16 @@ export class FirebaseVeri implements Veri {
       }
     }
     for (const p of await this.paketler().catch(() => [])) if (p.updated_at && (!son || p.updated_at > son)) son = p.updated_at;
-    return { istendi_at: tarih(y.istendi_at), istendi_by_ad: str(y.istendi_by_ad), not: str(y.not), son_icerik_at: son };
+    // Yayındaki sitenin derlenme zamanı: aynı sunucudaki yayin.json (panel /yonetim/ altında, site kökte).
+    let yayinlandi: Date | null = null;
+    try {
+      const r = await fetch(new URL('../yayin.json', document.baseURI), { cache: 'no-store', credentials: 'omit' });
+      if (r.ok) {
+        const z = new Date(String((await r.json()).zaman ?? ''));
+        if (!Number.isNaN(z.getTime())) yayinlandi = z;
+      }
+    } catch {}
+    return { istendi_at: tarih(y.istendi_at), istendi_by_ad: str(y.istendi_by_ad), not: str(y.not), son_icerik_at: son, yayinlandi_at: yayinlandi };
   }
   async yayinIste(not: string): Promise<'api' | 'elle'> {
     // Elle yolda (PHP yok) kayıt yazılmaz: derleme gerçekten tetiklenene kadar "Yayın bekliyor" kalsın.

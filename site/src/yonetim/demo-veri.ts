@@ -94,7 +94,7 @@ export class DemoVeri {
   }
   async icerikKaydet() {}
   async yayinDurumu() {
-    return bekle({ istendi_at: new Date(simdi - 2 * 86400000), istendi_by_ad: 'Demo Yönetici', not: '', son_icerik_at: new Date(simdi - 86400000) });
+    return bekle({ istendi_at: new Date(simdi - 2 * 86400000), istendi_by_ad: 'Demo Yönetici', not: '', son_icerik_at: new Date(simdi - 86400000), yayinlandi_at: new Date(simdi - 3 * 86400000) });
   }
   async yayinIste(): Promise<'elle'> {
     return 'elle';

@@ -1,8 +1,9 @@
 ---
-// Web bakım modu (yönetim paneli > Destek ve bakım). Durum derlemede tool/firestore_aktar.mjs ile
-// public/bakim.json'a yazılır; sayfa bunu AYNI sunucudan okur. Ziyaretçi isteği Firestore'a gitmez:
-// okuma kotası (Spark, uygulamayla ortak) harcanmaz, IP Google'a gitmez. Panel bakımı açıp kapatınca
-// yayın tetiklenir; değişiklik site yeniden derlenince (birkaç dakika) görünür.
+// Web bakım modu (yönetim paneli > Destek ve bakım). Sahip kararı 2026-12-12: bakım ANINDA geçerli olsun.
+// Sayfa bayrağı doğrudan Firestore'dan okur (platform_settings/app, herkese açık belge, yalnız web_bakim ve
+// web_bakim_mesaj alanları; çerez/kimlik yok). Sonuç oturumda 2 dakika saklanır: ziyaretçi başına en çok
+// 2 dakikada bir okuma (Spark kotası uygulamayla ortak). Firestore okunamazsa derlemede yazılan
+// bakim.json (tool/firestore_aktar.mjs) kullanılır.
 // Panelde oturum açmış personel (localStorage 'yn-bakim-gec') siteyi bakımda da görür.
 // Not: statik sitede bu yumuşak bir kilittir (içerik HTML'de durur); asıl amaç ziyaretçiyi bilgilendirmek.
 import type { Dil } from '../i18n';
@@ -15,10 +16,12 @@ const VARSAYILAN = {
   en: { baslik: 'We are briefly under maintenance', metin: 'Our website is under brief maintenance and will be back shortly. The app keeps working.' },
   ar: { baslik: 'الموقع قيد الصيانة', metin: 'موقعنا في صيانة قصيرة وسيعود قريبًا. التطبيق يعمل كالمعتاد.' },
 }[dil];
+import { FIREBASE_PROJE } from '../config';
 const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}bakim.json`;
+const canli = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJE}/databases/(default)/documents/platform_settings/app?mask.fieldPaths=web_bakim&mask.fieldPaths=web_bakim_mesaj`;
 ---
 
-<div id="bakim-ekrani" class="bakim-ekrani" role="alertdialog" aria-modal="true" aria-labelledby="bakim-baslik" hidden data-url={url} data-dil={dil}>
+<div id="bakim-ekrani" class="bakim-ekrani" role="alertdialog" aria-modal="true" aria-labelledby="bakim-baslik" hidden data-url={url} data-canli={canli} data-dil={dil}>
   <div class="bakim-kutu">
     <h1 id="bakim-baslik">{VARSAYILAN.baslik}</h1>
     <p data-bakim-metin>{VARSAYILAN.metin}</p>
@@ -31,31 +34,57 @@ const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}bakim.json`;
   const SURE = 2 * 60 * 1000;
   type Durum = { acik: boolean; mesaj: string; zaman: number };
 
-  async function durum(url: string, dil: string): Promise<Durum> {
+  type Ham = { acik?: boolean; mesaj?: Record<string, string> };
+  async function canliOku(u: string): Promise<Ham> {
+    const r = await fetch(u, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(5000) });
+    if (r.status === 404) return { acik: false }; // belge yok: bakım kapalı
+    if (!r.ok) throw new Error(String(r.status));
+    const f = ((await r.json()) as { fields?: Record<string, any> }).fields ?? {};
+    const m = f.web_bakim_mesaj?.mapValue?.fields ?? {};
+    return {
+      acik: f.web_bakim?.booleanValue === true,
+      mesaj: { tr: m.tr?.stringValue ?? '', en: m.en?.stringValue ?? '', ar: m.ar?.stringValue ?? '' },
+    };
+  }
+  async function dosyaOku(u: string): Promise<Ham> {
+    const r = await fetch(u, { cache: 'no-cache', credentials: 'omit' });
+    if (!r.ok) throw new Error(String(r.status));
+    return (await r.json()) as Ham;
+  }
+
+  async function durum(canli: string, url: string, dil: string): Promise<Durum> {
     try {
       const o = JSON.parse(sessionStorage.getItem(ANAHTAR) || 'null') as Durum | null;
       if (o && Date.now() - o.zaman < SURE) return o;
     } catch {}
-    const r = await fetch(url, { cache: 'no-cache', credentials: 'omit' });
-    if (!r.ok) throw new Error(String(r.status));
-    const j = (await r.json()) as { acik?: boolean; mesaj?: Record<string, string> };
+    const j = await canliOku(canli).catch(() => dosyaOku(url));
     const m = j.mesaj ?? {};
     const d: Durum = { acik: j.acik === true, mesaj: m[dil] || m.tr || '', zaman: Date.now() };
     sessionStorage.setItem(ANAHTAR, JSON.stringify(d));
     return d;
   }
 
-  if (kutu && localStorage.getItem('yn-bakim-gec') !== '1') {
-    durum(kutu.dataset.url!, kutu.dataset.dil!)
+  const personel = localStorage.getItem('yn-bakim-gec') === '1';
+  if (kutu) {
+    durum(kutu.dataset.canli!, kutu.dataset.url!, kutu.dataset.dil!)
       .then((d) => {
         if (!d.acik) return;
+        if (personel) {
+          // Panelde oturum açmış personel siteyi görmeye devam eder; bakımın açık olduğunu şeritle bilir.
+          const serit = document.createElement('div');
+          serit.className = 'bakim-serit';
+          serit.setAttribute('role', 'status');
+          serit.textContent = 'Site bakım modunda: ziyaretçiler bakım ekranını görüyor. Siz yönetim paneline giriş yaptığınız için siteyi görüyorsunuz.';
+          document.body.prepend(serit);
+          return;
+        }
         if (d.mesaj) kutu.querySelector('[data-bakim-metin]')!.textContent = d.mesaj;
         kutu.hidden = false;
         document.documentElement.classList.add('bakimda');
         kutu.tabIndex = -1;
         kutu.focus();
       })
-      .catch(() => {}); // dosya yoksa / okunamazsa site açık kalır
+      .catch(() => {}); // okunamazsa site açık kalır
   }
 </script>
 
@@ -87,6 +116,16 @@ const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}bakim.json`;
     line-height: 1.6;
     margin: 0;
     color: #e6f2ea;
+  }
+  :global(.bakim-serit) {
+    position: sticky;
+    top: 0;
+    z-index: 10000;
+    padding: 8px 16px;
+    background: #8c1f2d;
+    color: #fff;
+    font-size: 0.875rem;
+    text-align: center;
   }
   :global(html.bakimda body) {
     overflow: hidden;

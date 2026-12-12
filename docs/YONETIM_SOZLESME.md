@@ -8,7 +8,8 @@ Panel, site, PHP servisi (`umre-api`) ve Firestore kuralları bu belgeye uyar. D
 - Erişim **rollere göre** (mevcut `users/{uid}.user_type`): `super_admin`, `yonetici`, `destek`, `muhasebe`.
 - **Paketler Firestore'a taşınır** (`paketler/{id}`); site derlemede okur, uygulama da okuyacak (uygulama oturumu).
   Mağaza (Play/App Store) fiyatı mağaza konsolundan değişir; panel değiştiremez, uyarır.
-- **Site içeriği:** panel Firestore'a (`site_icerik/{sayfa}`) yazar; site **derlemede** okur ve yeniden derlenir.
+- **Site içeriği:** panel Firestore'a (`site_icerik/{sayfa}`) yazar; site **derlemede** okur. Derleme
+  10 dakikada bir, yalnız panel verisi değiştiyse kendiliğinden yapılır (`main` dalı `site-zamanli.yml`).
 - **Yazma yolu:** giriş yapmış yetkili personel Firestore'a **doğrudan** yazar, kurallar korur (uygulamadaki
   Kontrol Merkezi gibi). Herkese açık site formları yine yalnız `umre-api` üzerinden yazar.
   E-posta gönderimi ve "siteyi yeniden derle" PHP servisinde (gizli bilgi gerektirir).
@@ -113,7 +114,8 @@ Okuma herkes. Yazma `isSuper()`. Belge yoksa site ve uygulama `paketler.json` va
 `support_phone_1/2, support_whatsapp, support_email_1/2`. Yazma `isSuper()` (var olan kural); panel
 yalnız bu alanları `merge` ile yazar, uygulamanın alanlarına dokunmaz.
 Site bakım modu: derlemede `tool/firestore_aktar.mjs` bu iki alanı okuyup `site/public/bakim.json`'a yazar
-(belge yoksa kapalı); site bu dosyayı aynı sunucudan okur, ziyaretçi Firestore'a gitmez. Panel bakımı değiştirince yayın tetikler.
+(belge yoksa kapalı). Site ise bayrağı tarayıcıda doğrudan Firestore'dan okur (en geç 2 dk; sahip kararı 2026-12-12),
+`bakim.json` yalnız yedektir. Yeniden derleme gerekmez.
 
 ### Okunan (var olan) koleksiyonlar
 - `purchases/{id}`: `uid, platform, product, store_id, paket, paid_until, created_at` — tutar yok; gelir,

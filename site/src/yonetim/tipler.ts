@@ -157,7 +157,16 @@ export type UygulamaAyarlari = {
   web_bakim_updated_at: Date | null;
 };
 
-export type YayinDurumu = { istendi_at: Date | null; istendi_by_ad: string; not: string; son_icerik_at: Date | null };
+/** yayinlandi_at: yayındaki sitenin derlenme zamanı (sitedeki yayin.json; GitHub iş akışı yazar). */
+export type YayinDurumu = { istendi_at: Date | null; istendi_by_ad: string; not: string; son_icerik_at: Date | null; yayinlandi_at: Date | null };
+/** Panelde kaydedilmiş ama yayındaki sitede henüz olmayan değişiklik var mı? */
+export const yayinBekliyor = (y: YayinDurumu | null | undefined) => {
+  if (!y?.son_icerik_at) return false;
+  const son = y.yayinlandi_at ?? y.istendi_at;
+  return !son || y.son_icerik_at > son;
+};
+/** Otomatik yayın aralığı (main dalı site-zamanli.yml). */
+export const YAYIN_ARALIK_DK = 10;
 
 /** Panelin canlı Firebase veri arayüzü. */
 export interface Veri {

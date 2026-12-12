@@ -75,5 +75,5 @@ export const FIREBASE_WEB = {
 };
 /** PHP servisi (api.ALAN) kurulu mu? Kurulum durduruldu; panel e-posta/yayın/dosya için kullanır. */
 export const API_HAZIR = false; // PHP kurulumu durduruldu; alan adı değişse de uçlar açılmaz.
-/** PHP yokken "siteyi yeniden derle": GitHub Actions iş akışı sayfası (kasvia.app deposu, web dalı). */
-export const YAYIN_ELLE_URL = 'https://github.com/Muhammed2940/kasvia.app/actions/workflows/site-yayin.yml';
+/** PHP yokken: site 10 dakikada bir kendiliğinden güncellenir (main dalı site-zamanli.yml); hemen yayın için bu sayfada "Run workflow". */
+export const YAYIN_ELLE_URL = 'https://github.com/Muhammed2940/kasvia.app/actions/workflows/site-zamanli.yml';

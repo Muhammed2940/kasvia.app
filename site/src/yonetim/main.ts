@@ -5,8 +5,9 @@ import { muhasebe } from './muhasebe';
 import { mobilVeriler } from './mobil-veriler';
 import { acenteler, kisiler } from './uygulama';
 import { basvurular } from './basvurular';
-import { eposta, gelir, genel, icerik, iletisim, paketler, silme, yayin } from './bolumler';
-import { ROL_AD, type Kullanici, type Veri } from './tipler';
+import { eposta, gelir, genel, iletisim, paketler, silme, yayin } from './bolumler';
+import { icerik } from './icerik';
+import { ROL_AD, yayinBekliyor, type Kullanici, type Veri } from './tipler';
 import { komutAc } from './komut';
 import { doldur, el, hataGoster, ikon, kapatHepsi, kaydedilmemisVar, onayla, onceYaz, hataKutu } from './ui';
 
@@ -140,11 +141,11 @@ function kabuk(veri: Veri, ben: Kullanici) {
 
   // Site durumu (sol alt): bakım / yayın bekliyor / yayında.
   Promise.all([veri.ayarlar().catch(() => null), YETKI.yayin.includes(ben.rol) ? veri.yayinDurumu().catch(() => null) : null]).then(([a, y]) => {
-    const bekleyen = !!y?.son_icerik_at && (!y.istendi_at || y.son_icerik_at > y.istendi_at);
+    const bekleyen = yayinBekliyor(y);
     doldur(
       siteDurum,
       el('span', { class: `yn-durum-nokta${a?.web_bakim ? ' bakim' : bekleyen ? ' bekliyor' : ''}` }),
-      a?.web_bakim ? 'Site bakımda' : bekleyen ? `Yayın bekliyor · ${onceYaz(y!.son_icerik_at)}` : a ? 'Site yayında' : 'Site durumu okunamadı',
+      a?.web_bakim ? 'Site bakımda' : bekleyen ? 'Değişiklik yayına giriyor…' : y?.yayinlandi_at ? `Site yayında · ${onceYaz(y.yayinlandi_at)}` : a ? 'Site yayında' : 'Site durumu okunamadı',
     );
   });
 

@@ -1,14 +1,11 @@
 // Panelin diğer bölümleri. Her bölüm (kök, bağlam) alır, temizleme fonksiyonu döndürür.
 import paketlerJson from '../data/paketler.json';
-import trJson from '../i18n/tr.json';
-import enJson from '../i18n/en.json';
-import arJson from '../i18n/ar.json';
-import { YAYIN_ELLE_URL } from '../config';
+import { API_HAZIR, YAYIN_ELLE_URL } from '../config';
 import { fiyatMetni, PAKET_IDLER, PAKET_ONEK, PAKET_VARSAYILAN, type PaketId, type UcDil } from '../lib/paket';
 import type { Baglam, BolumId } from './baglam';
 import { DURUM_SINIF, epostaPenceresi, uzerimeAl } from './basvurular';
-import { DURUM_AD, LEAD_TUR_KISA, type Eposta, type IcerikBelgesi, type Hak, type HakEdis, type Lead, type Paket, type SatinAlma } from './tipler';
-import { alan, ayrilmaKontrolu, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kart, onayla, onceYaz, para, pencere, rozet, sayiYaz, tarihKisa, tarihSaat, yukleniyor } from './ui';
+import { DURUM_AD, LEAD_TUR_KISA, YAYIN_ARALIK_DK, yayinBekliyor, type Eposta, type Hak, type HakEdis, type Lead, type Paket, type SatinAlma } from './tipler';
+import { alan, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kart, onayla, onceYaz, para, pencere, rozet, sayiYaz, tarihKisa, tarihSaat, yukleniyor } from './ui';
 
 type Git = (b: BolumId, ek?: string) => void;
 const DILLER = ['tr', 'en', 'ar'] as const;
@@ -189,12 +186,12 @@ export function genel(kok: HTMLElement, b: Baglam, git: Git) {
   ciz();
   // site durumu (bakım, yayın)
   Promise.all([b.veri.ayarlar().catch(() => null), b.yetkili('yayin') ? b.veri.yayinDurumu().catch(() => null) : null]).then(([a, y]) => {
-    const bekleyen = y?.son_icerik_at && (!y.istendi_at || y.son_icerik_at > y.istendi_at);
+    const bekleyen = yayinBekliyor(y);
     doldur(durumSerit,
       a ? (a.web_bakim ? rozet('Bakımda', 'yn-r-kotu') : rozet('Site yayında', 'yn-r-iyi')) : rozet('Durum okunamadı', 'yn-r-sonuk'),
-      y ? (bekleyen ? rozet('Yayın bekliyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi')) : null,
-      el('span', {}, bekleyen ? `değişiklik ${onceYaz(y!.son_icerik_at)}` : y?.istendi_at ? `son yayın ${onceYaz(y.istendi_at)}` : ''),
-      bekleyen && b.yetkili('yayin') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('yayin') }, 'Yayınla', ikon('ileri', 16)) : null,
+      y ? (bekleyen ? rozet('Yayına giriyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi')) : null,
+      el('span', {}, bekleyen ? `değişiklik ${onceYaz(y!.son_icerik_at)}, ${YAYIN_ARALIK_DK} dk içinde sitede` : y?.yayinlandi_at ? `son yayın ${onceYaz(y.yayinlandi_at)}` : ''),
+      b.yetkili('yayin') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('yayin') }, 'Yayın', ikon('ileri', 16)) : null,
       a?.web_bakim && b.yetkili('iletisim') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('iletisim') }, 'Bakım ayarı', ikon('ileri', 16)) : null,
     );
   });
@@ -426,7 +423,7 @@ function paketDuzenle(b: Baglam, p0: Paket, yenile: () => void) {
           if (!y.maddeler.length) throw new Error('En az bir madde (Türkçe) gerekli');
           if (y.fiyat !== p0.fiyat && !(await onayla(`Fiyat ${fiyatMetni('tr', p0.fiyat, p0.para)} → ${fiyatMetni('tr', y.fiyat, y.para)} olacak. Emin misiniz?`, 'Fiyatı değiştir'))) return false;
           await b.veri.paketKaydet(y);
-          bildir('Paket kaydedildi. Sitede görünmesi için Yayınla.');
+          bildir(`Paket kaydedildi. Site ${YAYIN_ARALIK_DK} dakika içinde kendiliğinden güncellenir.`);
           yenile();
         },
       },
@@ -573,198 +570,6 @@ function gelirCiz(s: SatinAlma[], h: Hak[], he: HakEdis[]): Node[] {
 }
 
 // =====================================================================================
-// SİTE İÇERİĞİ
-// =====================================================================================
-const SAYFA_MODUL = import.meta.glob<Record<string, unknown>>('../i18n/sayfa/*.ts', { eager: true });
-const SAYFA_AD: Record<string, string> = {
-  genel: 'Site geneli (menü, ana sayfa, altbilgi, formlar)',
-  hakkimizda: 'Hakkımızda',
-  destek: 'Destek',
-  acente: 'Acente sayfası',
-  esnaf: 'Esnaf sayfası',
-  paketler: 'Paketler sayfası (başlık ve açıklamalar)',
-  ozellikler: 'Özellikler',
-  rehber: 'Rehber',
-  rehberBasvuru: 'Rehber başvurusu',
-  'hesap-silme': 'Hesap silme',
-  takip: 'Aile Takibi (/t/)',
-  yasal: 'Yasal sayfa şablonu',
-  fullUmre: 'Full Umre başvurusu',
-};
-type Sozluk = { tr: Record<string, string>; en: Record<string, string>; ar: Record<string, string> };
-function duzlestir(o: unknown, on = '', c: Record<string, string> = {}) {
-  for (const [k, v] of Object.entries((o ?? {}) as Record<string, unknown>)) {
-    const a = on ? `${on}.${k}` : k;
-    if (v && typeof v === 'object') duzlestir(v, a, c);
-    else if (typeof v === 'string') c[a] = v;
-  }
-  return c;
-}
-function icIce(d: Record<string, string>) {
-  const o: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(d)) {
-    const p = k.split('.');
-    let x = o;
-    for (const s of p.slice(0, -1)) x = (x[s] ??= {}) as Record<string, unknown>;
-    x[p.at(-1)!] = v;
-  }
-  return o;
-}
-function varsayilanSozluk(sayfa: string): Sozluk {
-  if (sayfa === 'genel') return { tr: duzlestir(trJson), en: duzlestir(enJson), ar: duzlestir(arJson) };
-  const m = SAYFA_MODUL[`../i18n/sayfa/${sayfa}.ts`];
-  const s = Object.values(m ?? {}).find((v) => v && typeof v === 'object' && 'tr' in (v as object)) as Partial<Sozluk> | undefined;
-  return { tr: s?.tr ?? {}, en: s?.en ?? {}, ar: s?.ar ?? {} };
-}
-
-export function icerik(kok: HTMLElement, b: Baglam, git: Git) {
-  const sayfalar = ['genel', ...Object.keys(SAYFA_MODUL).map((y) => y.replace(/^.*\/|\.ts$/g, '')).filter((s) => SAYFA_AD[s])];
-  let sayfa = sessionStorage.getItem('yn-sayfa') && sayfalar.includes(sessionStorage.getItem('yn-sayfa')!) ? sessionStorage.getItem('yn-sayfa')! : 'hakkimizda';
-  const liste = el('nav', { class: 'yn-sayfa-liste', 'aria-label': 'Sayfalar' });
-  const govde = el('div', { class: 'yn-icerik-govde' });
-  doldur(kok, 
-    bolumBas('Site içeriği', 'Sayfa metinlerini Türkçe, İngilizce ve Arapça düzenleyin. Yalnız değiştirdiğiniz metinler kaydedilir; "Varsayılana dön" deponun metnine geri döndürür.', dugme('Yayınla', () => git('yayin'), 'ana', 'yayin')),
-    el('div', { class: 'yn-icerik-duzen' }, liste, govde),
-  );
-  let degisen = 0;
-  const aktifSayfa = () => sayfa;
-  const listeCiz = () =>
-    doldur(liste, ...sayfalar.map((s) => el('button', { type: 'button', class: s === sayfa ? 'secili' : '', 'aria-current': s === sayfa ? 'page' : undefined, onclick: async () => {
-      if (degisen && !(await onayla('Kaydedilmemiş değişiklikler var. Yine de başka sayfaya geçilsin mi?', 'Geç'))) return;
-      sayfa = s;
-      sessionStorage.setItem('yn-sayfa', s);
-      listeCiz();
-      void ac();
-    } }, SAYFA_AD[s] ?? s)));
-  const ac = async () => {
-    // Bu çağrının sayfası sabitlenir; yanıt gelene kadar başka sayfaya geçildiyse sonuç atılır
-    // (yoksa A'nın tablosu ekranda, kayıt B'ye giderdi).
-    const sayfa = aktifSayfa();
-    doldur(govde, yukleniyor());
-    degisen = 0;
-    const v = varsayilanSozluk(sayfa);
-    let uzakB: IcerikBelgesi | null | undefined;
-    try {
-      uzakB = await b.veri.icerik(sayfa);
-    } catch (e) {
-      hataGoster(e);
-    }
-    if (sayfa !== aktifSayfa()) return;
-    const u: Sozluk = { tr: duzlestir(uzakB?.tr), en: duzlestir(uzakB?.en), ar: duzlestir(uzakB?.ar) };
-    const anahtarlar = Object.keys(v.tr);
-    const hucre: { k: string; d: 'tr' | 'en' | 'ar'; t: HTMLTextAreaElement; ilk: string }[] = [];
-    const ara = el('input', { type: 'search', class: 'yn-ara', placeholder: 'Metinde ara…', 'aria-label': 'Metinde ara' });
-    const sadeceDegisen = el('input', { type: 'checkbox' });
-    const sadeceEksik = el('input', { type: 'checkbox' });
-    const kaydetB = el('button', { class: 'yn-dugme yn-ana', type: 'button', disabled: true }, 'Kaydet');
-    // Üç dil yan yana dar kalıyordu: Türkçe her zaman, yanında seçilen dil (ya da ikisi).
-    const dilSec = el('select', { 'aria-label': 'Türkçenin yanında gösterilecek dil' }, el('option', { value: 'en' }, 'TR + English'), el('option', { value: 'ar' }, 'TR + العربية'), el('option', { value: 'hepsi' }, 'Üç dil birden'));
-    dilSec.value = sessionStorage.getItem('yn-icerik-dil') ?? 'en';
-    const sayac = el('span', { class: 'yn-alt-metin' });
-    const durumGuncelle = () => {
-      degisen = hucre.filter((h) => h.t.value !== h.ilk).length;
-      kaydetB.disabled = !degisen;
-      kaydetB.textContent = degisen ? `Kaydet (${degisen})` : 'Kaydet';
-    };
-    const tbody = el('tbody', {});
-    for (const k of anahtarlar) {
-      const tr = el('tr', { 'data-k': k });
-      tr.append(el('td', { class: 'yn-anahtar' }, k));
-      let eksik = false;
-      let ozel = false;
-      for (const d of DILLER) {
-        const varsay = v[d][k] ?? '';
-        const deger = u[d][k] ?? varsay;
-        if (u[d][k] !== undefined && u[d][k] !== varsay) ozel = true;
-        if (d !== 'tr' && !deger) eksik = true;
-        const t = el('textarea', { rows: '1', dir: d === 'ar' ? 'rtl' : 'ltr', lang: d, placeholder: d === 'tr' ? '' : 'Boş: Türkçesi görünür', 'aria-label': `${k} ${DIL_ETIKET[d]}` });
-        t.value = deger;
-        const h = { k, d, t, ilk: deger };
-        hucre.push(h);
-        const geri = el('button', { type: 'button', class: 'yn-geri', title: `Varsayılan: ${varsay || '(boş)'}`, hidden: deger === varsay, onclick: () => ((t.value = varsay), t.dispatchEvent(new Event('input'))) }, 'Varsayılana dön');
-        t.oninput = () => {
-          t.classList.toggle('yn-degisti', t.value !== h.ilk);
-          geri.hidden = t.value === varsay;
-          boyutla(t);
-          durumGuncelle();
-        };
-        tr.append(el('td', { 'data-dil': d, class: d !== 'tr' && !deger ? 'yn-eksik' : u[d][k] !== undefined && u[d][k] !== varsay ? 'yn-ozel' : '' }, t, geri));
-      }
-      tr.dataset.eksik = eksik ? '1' : '';
-      tr.dataset.ozel = ozel ? '1' : '';
-      tbody.append(tr);
-    }
-    const suz = () => {
-      const q = ara.value.trim().toLocaleLowerCase('tr');
-      let n = 0;
-      for (const tr of Array.from(tbody.children) as HTMLElement[]) {
-        const metin = (tr.dataset.k + ' ' + Array.from(tr.querySelectorAll('textarea')).map((t) => t.value).join(' ')).toLocaleLowerCase('tr');
-        tr.hidden = (q && !metin.includes(q)) || (sadeceDegisen.checked && !tr.dataset.ozel) || (sadeceEksik.checked && !tr.dataset.eksik);
-        if (!tr.hidden) n++;
-      }
-      sayac.textContent = `${n} / ${anahtarlar.length} metin`;
-    };
-    ara.oninput = suz;
-    sadeceDegisen.onchange = suz;
-    sadeceEksik.onchange = suz;
-    kaydetB.onclick = async () => {
-      kaydetB.disabled = true;
-      try {
-        // Yalnız varsayılandan farklı olanlar saklanır (boş en/ar → kaydedilmez, Türkçe görünür).
-        const fark: Sozluk = { tr: {}, en: {}, ar: {} };
-        for (const h of hucre) {
-          const deger = h.t.value;
-          if (h.d === 'tr' && !deger.trim()) throw new Error(`${h.k}: Türkçe metin boş bırakılamaz`);
-          if (deger !== (v[h.d][h.k] ?? '') && (deger.trim() || h.d === 'tr')) fark[h.d][h.k] = deger;
-        }
-        const veri = sayfa === 'genel' ? { tr: icIce(fark.tr), en: icIce(fark.en), ar: icIce(fark.ar) } : fark;
-        // Bu sayfa açıldıktan sonra başka biri kaydettiyse üstüne yazmadan önce sor.
-        const simdi = await b.veri.icerik(sayfa).catch(() => null);
-        const once = uzakB?.updated_at?.getTime() ?? 0;
-        if ((simdi?.updated_at?.getTime() ?? 0) !== once && !(await onayla(`Bu sayfayı siz açtıktan sonra ${simdi?.updated_by_ad || 'başka biri'} kaydetti. Sizin kaydınız onun değişikliklerinin üstüne yazılacak. Devam edilsin mi?`, 'Üstüne yaz', true))) {
-          durumGuncelle();
-          return;
-        }
-        await b.veri.icerikKaydet(sayfa, veri);
-        bildir('Kaydedildi. Sitede görünmesi için Yayınla.');
-        await ac();
-      } catch (e) {
-        hataGoster(e);
-        durumGuncelle();
-      }
-    };
-    const tabloEl = el(
-      'table',
-      { class: 'yn-tablo yn-metin-tablo', 'data-goster': dilSec.value },
-      el('thead', {}, el('tr', {}, el('th', { class: 'yn-anahtar-sutun' }, 'Anahtar'), el('th', { 'data-dil': 'tr' }, 'Türkçe'), el('th', { 'data-dil': 'en' }, 'English'), el('th', { 'data-dil': 'ar' }, 'العربية'))),
-      tbody,
-    );
-    const tablo = el('div', { class: 'yn-tablo-kap yn-uzun' }, tabloEl);
-    dilSec.onchange = () => {
-      tabloEl.dataset.goster = dilSec.value;
-      sessionStorage.setItem('yn-icerik-dil', dilSec.value);
-      requestAnimationFrame(() => hucre.forEach((h) => boyutla(h.t)));
-    };
-    doldur(govde,
-      el('div', { class: 'yn-suzgec' }, ara, dilSec, el('label', { class: 'yn-onay' }, sadeceDegisen, 'Yalnız değiştirilenler'), el('label', { class: 'yn-onay' }, sadeceEksik, 'Eksik çeviriler'), sayac, el('span', { class: 'yn-sag' }), kaydetB),
-      uzakB?.updated_at ? el('p', { class: 'yn-ipucu' }, `Son değişiklik: ${uzakB.updated_by_ad} · ${tarihSaat(uzakB.updated_at)}`) : !uzakB ? bos('Henüz bu sayfa için Firestore kaydı yok. Depodaki site metinleri gösteriliyor.') : null,
-      tablo,
-    );
-    suz();
-    requestAnimationFrame(() => hucre.forEach((h) => boyutla(h.t)));
-  };
-  listeCiz();
-  void ac();
-  const ayril = (e: BeforeUnloadEvent) => degisen && e.preventDefault();
-  window.addEventListener('beforeunload', ayril);
-  ayrilmaKontrolu(() => degisen > 0); // menüden başka bölüme geçerken de sorulur (main.ts)
-  return () => {
-    window.removeEventListener('beforeunload', ayril);
-    ayrilmaKontrolu(null);
-  };
-}
-
-// =====================================================================================
 // İLETİŞİM VE BAKIM
 // =====================================================================================
 export function iletisim(kok: HTMLElement, b: Baglam) {
@@ -789,7 +594,7 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
         kart(
           'Destek iletişim bilgileri',
           el('div', { class: 'yn-form' }, el('div', { class: 'yn-ikili' }, alan('Telefon 1', t1), alan('Telefon 2', t2)), alan('WhatsApp', wa, 'Uluslararası biçim önerilir: +90 555 …'), el('div', { class: 'yn-ikili' }, alan('E-posta 1', e1), alan('E-posta 2', e2))),
-          el('p', { class: 'yn-ipucu' }, 'Uygulama hemen görür; sitedeki Destek sayfası Yayınla ile güncellenir.'),
+          el('p', { class: 'yn-ipucu' }, `Uygulama hemen görür; sitedeki Destek sayfası ${YAYIN_ARALIK_DK} dakika içinde kendiliğinden güncellenir.`),
           el('div', { class: 'yn-kart-alt' }, dugme('Kaydet', async () => {
             for (const e of [e1, e2]) if (e.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value.trim())) throw new Error(`Geçersiz e-posta: ${e.value}`);
             await b.veri.ayarlarKaydet({ support_phone_1: t1.value.trim(), support_phone_2: t2.value.trim(), support_whatsapp: wa.value.trim(), support_email_1: e1.value.trim(), support_email_2: e2.value.trim() });
@@ -800,21 +605,14 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
           'Bakım modu',
           el('div', { class: `yn-bakim ${a.web_bakim ? 'acik' : ''}` }, el('label', { class: 'yn-anahtar-dugme' }, bakim, el('span', {}, 'Siteyi bakım moduna al')), el('p', {}, a.web_bakim ? `Açık · ${onceYaz(a.web_bakim_updated_at)}` : 'Kapalı: site herkese açık.')),
           mesaj.dugum,
-          el('p', { class: 'yn-ipucu' }, 'Kaydedince site yeniden derlenir; bakım ekranı birkaç dakika içinde açılır/kapanır (ziyaretçide en geç 2 dakika daha). Aile Takibi (/t/) ve bu panel etkilenmez. Uygulamanın bakım modu ayrıdır (Kontrol Merkezi > Platform Ayarları).'),
+          el('p', { class: 'yn-ipucu' }, 'Kaydedince bakım ekranı ziyaretçilerde en geç 2 dakika içinde açılır/kapanır. Siz panele giriş yaptığınız için siteyi görmeye devam edersiniz; sitenin üstünde kırmızı "bakım modunda" şeridi görünür. Aile Takibi (/t/) ve bu panel etkilenmez. Uygulamanın bakım modu ayrıdır (Kontrol Merkezi > Platform Ayarları).'),
           el('div', { class: 'yn-kart-alt' }, dugme('Kaydet', async () => {
             if (bakim.checked !== a.web_bakim && !(await onayla(bakim.checked ? 'Site bakım moduna alınacak; ziyaretçiler içeriği göremeyecek. Devam edilsin mi?' : 'Bakım modu kapatılacak, site yeniden açılacak.', bakim.checked ? 'Bakıma al' : 'Siteyi aç', bakim.checked))) return;
             await b.veri.ayarlarKaydet({ web_bakim: bakim.checked, web_bakim_mesaj: mesaj.al() });
             a.web_bakim = bakim.checked;
-            // Bakım bayrağı derlemede bakim.json'a yazılır → yayın gerekir.
-            let yol: 'api' | 'elle' = 'elle';
-            try {
-              yol = await b.veri.yayinIste(bakim.checked ? 'Bakım modu açıldı' : 'Bakım modu kapatıldı');
-            } catch (e) {
-              hataGoster(e);
-            }
-            bildir(yol === 'api'
-              ? (bakim.checked ? 'Kaydedildi; site birkaç dakika içinde bakım moduna geçecek.' : 'Kaydedildi; site birkaç dakika içinde yeniden açılacak.')
-              : 'Kaydedildi. Geçerli olması için Yayın bölümünden siteyi yeniden derleyin.');
+            // Site bayrağı doğrudan Firestore'dan okur (BakimKontrol.astro): yeniden derleme gerekmez.
+            sessionStorage.removeItem('bakim-durum');
+            bildir(bakim.checked ? 'Kaydedildi. Site en geç 2 dakika içinde ziyaretçilere bakım ekranı gösterecek.' : 'Kaydedildi. Site en geç 2 dakika içinde ziyaretçilere yeniden açılacak.');
             iletisim(kok, b);
           }, 'ana')),
         ),
@@ -876,12 +674,12 @@ export function eposta(kok: HTMLElement, b: Baglam, git: Git) {
 // =====================================================================================
 export function yayin(kok: HTMLElement, b: Baglam) {
   const govde = el('div', {}, yukleniyor());
-  doldur(kok, bolumBas('Yayın', 'Site statik olduğu için içerik ve paket değişiklikleri yeniden derlemeyle yayına girer (1–3 dakika). Bakım modu ve destek bilgileri uygulamada hemen görünür.'), govde);
+  doldur(kok, bolumBas('Yayın', `Panelde kaydedilen metin, paket ve destek bilgileri siteye kendiliğinden geçer: GitHub her ${YAYIN_ARALIK_DK} dakikada bir değişiklik var mı bakar, varsa siteyi yeniden derler (1–3 dakika). Bakım modu beklemeden, en geç 2 dakikada geçerli olur.`), govde);
   const ciz = async () => {
     const y = await b.veri.yayinDurumu();
-    const bekleyen = !!y.son_icerik_at && (!y.istendi_at || y.son_icerik_at > y.istendi_at);
+    const bekleyen = yayinBekliyor(y);
     const not = el('input', { type: 'text', maxlength: '1000', placeholder: 'Ne değişti? (isteğe bağlı)' });
-    doldur(govde, 
+    doldur(govde,
       el(
         'div',
         { class: 'yn-iki-sutun' },
@@ -890,26 +688,25 @@ export function yayin(kok: HTMLElement, b: Baglam) {
           el(
             'ul',
             { class: 'yn-durum-liste' },
-            el('li', {}, bekleyen ? rozet('Yayın bekliyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi'), el('span', {}, bekleyen ? 'Yayınlanmamış içerik/paket değişikliği var.' : 'Bekleyen değişiklik yok.')),
-            el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Son değişiklik'), el('span', {}, tarihSaat(y.son_icerik_at))),
-            el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Son yayın isteği'), el('span', {}, y.istendi_at ? `${tarihSaat(y.istendi_at)} · ${y.istendi_by_ad}` : '—')),
-            y.not ? el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Not'), el('span', {}, y.not)) : null,
+            el('li', {}, bekleyen ? rozet('Yayına giriyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi'), el('span', {}, bekleyen ? `Kaydedilen değişiklik en geç ${YAYIN_ARALIK_DK + 3} dakika içinde sitede.` : 'Sitedeki içerik paneldekiyle aynı.')),
+            el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Panelde son değişiklik'), el('span', {}, tarihSaat(y.son_icerik_at))),
+            el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Sitenin son yayını'), el('span', {}, y.yayinlandi_at ? `${tarihSaat(y.yayinlandi_at)} (${onceYaz(y.yayinlandi_at)})` : '—')),
+            y.istendi_at ? el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Son elle yayın isteği'), el('span', {}, `${tarihSaat(y.istendi_at)} · ${y.istendi_by_ad}`)) : null,
           ),
+          el('div', { class: 'yn-kart-alt' }, dugme('Durumu yenile', () => ciz(), 'sade', 'yenile')),
         ),
         kart(
-          'Siteyi güncelle',
-          el('div', { class: 'yn-form' }, alan('Not', not)),
-          el('div', { class: 'yn-kart-alt' }, dugme('Yayınla', async () => {
-            const r = await b.veri.yayinIste(not.value.trim());
-            if (r === 'api') bildir('Derleme başlatıldı; site birkaç dakika içinde güncellenir.');
-            else {
-              pencere('Derlemeyi başlatın', el('div', { class: 'yn-form' },
-                el('p', {}, 'PHP servisi henüz kurulu olmadığı için derleme otomatik tetiklenemiyor. GitHub\'da "Run workflow" düğmesine basın; site 1–3 dakikada güncellenir.'),
-                el('a', { href: YAYIN_ELLE_URL, target: '_blank', rel: 'noopener', class: 'yn-dugme yn-ana' }, ikon('disari', 18), 'GitHub Actions\'ı aç'),
-              ), [{ metin: 'Tamam', tur: 'ana' }]);
-            }
-            await ciz();
-          }, 'ana', 'yayin')),
+          'Beklemeden yayınla',
+          API_HAZIR ? el('div', { class: 'yn-form' }, alan('Not', not)) : el('p', { class: 'yn-alt-metin' }, `Acil bir düzeltmeyi ${YAYIN_ARALIK_DK} dakika beklemeden yayınlamak için GitHub'da iş akışını elle başlatın: açılan sayfada sağdaki "Run workflow" düğmesine, sonra yeşil "Run workflow"a basın. Site 1–3 dakikada güncellenir.`),
+          el('div', { class: 'yn-kart-alt' },
+            API_HAZIR
+              ? dugme('Yayınla', async () => {
+                  await b.veri.yayinIste(not.value.trim());
+                  bildir('Derleme başlatıldı; site birkaç dakika içinde güncellenir.');
+                  await ciz();
+                }, 'ana', 'yayin')
+              : el('a', { href: YAYIN_ELLE_URL, target: '_blank', rel: 'noopener', class: 'yn-dugme yn-ana' }, ikon('disari', 18), 'GitHub\'da hemen yayınla'),
+          ),
         ),
       ),
     );
