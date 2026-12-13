@@ -56,6 +56,7 @@ export class DemoVeri {
     return new Proxy({}, { get: (_t, k: string) => ozel[k] ?? (() => () => {}) }) as Veri['muhasebe'];
   })();
   uygulama = demoUygulama();
+  saha = demoSaha();
   oturum(cb: (k: Kullanici | null) => void) {
     setTimeout(() => cb(ben), 50);
   }
@@ -113,7 +114,7 @@ export class DemoVeri {
     return 'elle';
   }
   async ayarlar() {
-    return bekle({ support_phone_1: '0555 000 00 00', support_phone_2: '', support_whatsapp: '', support_email_1: 'destek@example.com', support_email_2: '', web_bakim: false, web_bakim_mesaj: { tr: '', en: '', ar: '' }, web_bakim_updated_at: null });
+    return bekle({ support_phone_1: '0555 000 00 00', support_phone_2: '', support_whatsapp: '', support_email_1: 'destek@example.com', support_email_2: '', web_bakim: false, web_bakim_sayfalar: ['rehber-basvuru'], web_bakim_baslik: { tr: '', en: '', ar: '' }, web_bakim_mesaj: { tr: '', en: '', ar: '' }, web_bakim_updated_at: null });
   }
   async ayarlarKaydet() {}
   async satinAlmalar() {
@@ -143,7 +144,11 @@ function demoUygulama(): Veri['uygulama'] {
     { id: 'k2', ad: 'Zeynep Kara', rol: 'acente_admin', agencyId: 'demo_agency_hekzapot', loginId: '5390214', bireysel: false, demo: true, devreDisi: false, tasinabilir: true },
     { id: 'k3', ad: 'Ömer Faruk Aydın', rol: 'rehber', agencyId: 'demo_agency_hekzapot', loginId: '7070701', bireysel: false, demo: true, devreDisi: false, tasinabilir: false },
     { id: 'k4', ad: 'Fatma Şahin', rol: 'misafir', agencyId: 'demo_agency_hekzapot', loginId: '6120458', bireysel: false, demo: true, devreDisi: false, tasinabilir: true },
-  ] as Ki[];
+    ...['Hasan Kurt', 'Emine Yıldız', 'Yusuf Doğan', 'Rabia Güneş', 'Osman Tekin', 'Kübra Erdoğan'].map((ad, i) => ({
+      id: `h${i}`, ad, rol: 'misafir', agencyId: i < 4 ? 'demo_agency_hekzapot' : 'ag2', loginId: String(6200000 + i), bireysel: i === 5, demo: true,
+      devreDisi: false, tasinabilir: true, telefon: `0532 100 20 ${10 + i}`, konumIzni: i !== 5,
+    })),
+  ].map((k) => ({ konumIzni: true, telefon: '', ...k })) as Ki[];
   const yeniSifre = () => Math.random().toString(36).slice(2, 8) + 'Xk7';
   return new Proxy({
     acenteleriDinle: (cb: (a: Ac[]) => void) => (setTimeout(() => cb(acenteler), 200), () => {}),
@@ -155,4 +160,34 @@ function demoUygulama(): Veri['uygulama'] {
   } as Record<string, unknown>, {
     get: (h, k) => (k in h ? h[k as string] : async () => undefined),
   }) as unknown as U;
+}
+
+/** Konum ve SOS demo verisi: Kâbe çevresinde örnek konumlar (biri eski, biri yok) ve bir açık SOS. */
+function demoSaha(): Veri['saha'] {
+  type S = Veri['saha'];
+  type Sos = Parameters<Parameters<S['sosDinle']>[0]>[0][number];
+  type Kn = Parameters<Parameters<S['konumlariDinle']>[1]>[0] extends Map<string, infer V> ? V : never;
+  let sos: Sos[] = [{
+    id: 'x1', uid: 'h1', acenteId: 'demo_agency_hekzapot', ad: 'Emine Yıldız', telefon: '0532 100 20 11', seferAd: 'Şubat 2027 Mekke', otelAd: 'Hilton Suites Makkah',
+    lat: 21.4241, lng: 39.8249, dogruluk: 18, konumZaman: new Date(simdi - 2 * 60000), zaman: new Date(simdi - 4 * 60000), gordu: '',
+  }];
+  const dinleyen = new Set<(l: Sos[]) => void>();
+  const yaySos = () => dinleyen.forEach((f) => f([...sos]));
+  const ornek: Record<string, string[]> = { demo_agency_hekzapot: ['k1', 'k3', 'k4', 'h0', 'h1', 'h2'], ag2: ['h4'] };
+  return {
+    sosDinle: (cb: (l: Sos[]) => void) => { dinleyen.add(cb); setTimeout(() => cb([...sos]), 150); return () => dinleyen.delete(cb); },
+    sosGordum: async (id: string) => { sos = sos.map((x) => (x.id === id ? { ...x, gordu: ben.ad } : x)); yaySos(); },
+    sosCozuldu: async (id: string) => { sos = sos.filter((x) => x.id !== id); yaySos(); },
+    konumlariDinle: (idler: string[], cb: (m: Map<string, Kn>) => void) => {
+      const m = new Map<string, Kn>();
+      let i = 0;
+      for (const a of idler) for (const uid of ornek[a] ?? []) {
+        i++;
+        const once = uid === 'h2' ? 2 * 3600e3 : (i % 5) * 60e3;
+        m.set(`${a}/${uid}`, { lat: 21.4225 + Math.sin(i * 1.7) * 0.004, lng: 39.8262 + Math.cos(i * 1.3) * 0.005, zaman: new Date(simdi - once), dogruluk: 10 + i });
+      }
+      setTimeout(() => cb(m), 200);
+      return () => {};
+    },
+  } as unknown as S;
 }

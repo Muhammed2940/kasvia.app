@@ -1,6 +1,7 @@
 // Panelin diğer bölümleri. Her bölüm (kök, bağlam) alır, temizleme fonksiyonu döndürür.
 import paketlerJson from '../data/paketler.json';
 import { API_HAZIR, YAYIN_ELLE_URL } from '../config';
+import { BAKIM_HAZIR, BAKIM_SAYFALARI } from '../lib/bakim';
 import { fiyatMetni, PAKET_IDLER, PAKET_ONEK, PAKET_VARSAYILAN, type PaketId, type UcDil } from '../lib/paket';
 import type { Baglam, BolumId } from './baglam';
 import { DURUM_SINIF, epostaPenceresi, uzerimeAl } from './basvurular';
@@ -29,8 +30,16 @@ export function genel(kok: HTMLElement, b: Baglam, git: Git) {
     b.yetkili('paketler') ? dugme('Paket düzenle', () => git('paketler'), 'sade', 'paket') : null,
     b.yetkili('icerik') ? dugme('Site metni düzenle', () => git('icerik'), 'sade', 'metin') : null,
   ];
+  // Açık SOS (yalnız saha yetkisi): her şeyin üstünde, Konum ve SOS bölümüne götürür.
+  const sosSerit = el('div');
+  const sosCiz = () => doldur(sosSerit, b.sos.length ? el('section', { class: 'yn-sos', role: 'alert' },
+    el('h3', {}, ikon('uyari', 20), `${b.sos.length} açık SOS uyarısı`),
+    el('ul', {}, b.sos.slice(0, 3).map((s) => el('li', {}, el('div', {}, el('strong', {}, s.ad || 'Hacı'),
+      el('div', { class: 'yn-ipucu' }, [onceYaz(s.zaman), s.seferAd, s.gordu ? `gördü: ${s.gordu}` : 'henüz kimse görmedi'].filter(Boolean).join(' · ')))))),
+    el('div', { class: 'yn-kart-alt' }, dugme('Konum ve SOS', () => git('saha'), 'ana', 'konum'))) : null);
   doldur(kok,
     el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Genel bakış'), alt), el('div', { class: 'yn-bas-sag' }, ...hizli)),
+    b.yetkili('saha') ? sosSerit : null,
     b.yetkili('basvurular') ? akis : null,
     el('div', { class: 'yn-iki-sutun' }, sol, sag),
   );
@@ -46,6 +55,7 @@ export function genel(kok: HTMLElement, b: Baglam, git: Git) {
   );
 
   const ciz = () => {
+    sosCiz();
     if (!b.yetkili('basvurular')) {
       doldur(alt, `Hoş geldiniz, ${b.ben.ad}.`);
       doldur(sol, kart('Rolünüz', el('p', {}, 'Muhasebe rolüyle gelir, muhasebe ve hak ediş bölümlerini görebilirsiniz.'), el('div', { class: 'yn-kart-alt' }, dugme('Gelir ve ödemeler', () => git('gelir'), 'ana'))));
@@ -188,11 +198,11 @@ export function genel(kok: HTMLElement, b: Baglam, git: Git) {
   Promise.all([b.veri.ayarlar().catch(() => null), b.yetkili('yayin') ? b.veri.yayinDurumu().catch(() => null) : null]).then(([a, y]) => {
     const bekleyen = yayinBekliyor(y);
     doldur(durumSerit,
-      a ? (a.web_bakim ? rozet('Bakımda', 'yn-r-kotu') : rozet('Site yayında', 'yn-r-iyi')) : rozet('Durum okunamadı', 'yn-r-sonuk'),
+      a ? (a.web_bakim ? rozet('Bakımda', 'yn-r-kotu') : a.web_bakim_sayfalar.length ? rozet(`${a.web_bakim_sayfalar.length} sayfa bakımda`, 'yn-r-kotu') : rozet('Site yayında', 'yn-r-iyi')) : rozet('Durum okunamadı', 'yn-r-sonuk'),
       y ? (bekleyen ? rozet('Yayına giriyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi')) : null,
       el('span', {}, bekleyen ? `değişiklik ${onceYaz(y!.son_icerik_at)}, ${YAYIN_ARALIK_DK} dk içinde sitede` : y?.yayinlandi_at ? `son yayın ${onceYaz(y.yayinlandi_at)}` : ''),
       b.yetkili('yayin') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('yayin') }, 'Yayın', ikon('ileri', 16)) : null,
-      a?.web_bakim && b.yetkili('iletisim') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('iletisim') }, 'Bakım ayarı', ikon('ileri', 16)) : null,
+      (a?.web_bakim || a?.web_bakim_sayfalar.length) && b.yetkili('iletisim') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('iletisim') }, 'Bakım ayarı', ikon('ileri', 16)) : null,
     );
   });
   const gelirYukle = () => {
@@ -334,6 +344,7 @@ function ucDilAlan(etiket: string, deger: UcDil, cok = false) {
   return {
     dugum: el('fieldset', { class: 'yn-uc-dil' }, el('legend', {}, etiket), girdiler.map((g, i) => el('label', {}, el('span', {}, DIL_ETIKET[DILLER[i]]), g))),
     al: (): UcDil => ({ tr: girdiler[0].value.trim(), en: girdiler[1].value.trim(), ar: girdiler[2].value.trim() }),
+    koy: (u: UcDil) => girdiler.forEach((g, i) => (g.value = u[DILLER[i]])),
   };
 }
 
@@ -606,7 +617,36 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
     const e1 = g('support_email_1', 'email');
     const e2 = g('support_email_2', 'email');
     const bakim = el('input', { type: 'checkbox', checked: a.web_bakim, role: 'switch' });
-    const mesaj = ucDilAlan('Bakım mesajı (boş: "Sitemiz kısa bir bakımda, birazdan döneceğiz.")', a.web_bakim_mesaj, true);
+    const sayfaKutulari = BAKIM_SAYFALARI.map((p) => ({ p, k: el('input', { type: 'checkbox', checked: a.web_bakim_sayfalar.includes(p.id) }) }));
+    const sayfaListesi = el('fieldset', { class: 'yn-bakim-sayfalar' }, el('legend', {}, 'Ya da yalnız şu sayfaları bakıma al'),
+      sayfaKutulari.map(({ p, k }) => el('label', {}, k, el('span', {}, p.ad), el('small', {}, p.yol))));
+    const sayfaKilit = () => {
+      sayfaListesi.disabled = bakim.checked;
+      sayfaListesi.title = bakim.checked ? 'Tüm site bakımdayken sayfa seçimi gerekmez.' : '';
+    };
+    bakim.onchange = sayfaKilit;
+    sayfaKilit();
+    const baslik = ucDilAlan('Ekrandaki başlık (boş: "Kısa bir bakımdayız" / tek sayfada "Bu sayfa bakımda")', a.web_bakim_baslik);
+    const mesaj = ucDilAlan('Ekrandaki metin (boş: hazır varsayılan metin)', a.web_bakim_mesaj, true);
+    const hazir = el('select', { 'aria-label': 'Hazır cümle' }, el('option', { value: '' }, 'Hazır cümle seçin…'),
+      BAKIM_HAZIR.map((h, i) => el('option', { value: String(i) }, h.ad)));
+    hazir.onchange = () => {
+      const h = BAKIM_HAZIR[Number(hazir.value)];
+      if (!hazir.value || !h) return;
+      baslik.koy(h.baslik);
+      mesaj.koy(h.mesaj);
+      bildir('Hazır cümle alanlara yazıldı; dilediğiniz gibi değiştirip kaydedin.', 'bilgi');
+      hazir.value = '';
+    };
+    const temizle = dugme('Metni temizle', () => {
+      const bosU = { tr: '', en: '', ar: '' };
+      baslik.koy(bosU);
+      mesaj.koy(bosU);
+    }, 'sade');
+    const bakimdaki = BAKIM_SAYFALARI.filter((p) => a.web_bakim_sayfalar.includes(p.id));
+    const durumYazi = a.web_bakim ? `Tüm site bakımda · ${onceYaz(a.web_bakim_updated_at)}`
+      : bakimdaki.length ? `${bakimdaki.length} sayfa bakımda (${bakimdaki.map((p) => p.ad).join(', ')}) · ${onceYaz(a.web_bakim_updated_at)}`
+      : 'Kapalı: site herkese açık.';
     doldur(govde, 
       el(
         'div',
@@ -623,16 +663,25 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
         ),
         kart(
           'Bakım modu',
-          el('div', { class: `yn-bakim ${a.web_bakim ? 'acik' : ''}` }, el('label', { class: 'yn-anahtar-dugme' }, bakim, el('span', {}, 'Siteyi bakım moduna al')), el('p', {}, a.web_bakim ? `Açık · ${onceYaz(a.web_bakim_updated_at)}` : 'Kapalı: site herkese açık.')),
+          el('div', { class: `yn-bakim ${a.web_bakim || bakimdaki.length ? 'acik' : ''}` }, el('label', { class: 'yn-anahtar-dugme' }, bakim, el('span', {}, 'Tüm siteyi bakım moduna al')), el('p', {}, durumYazi)),
+          sayfaListesi,
+          el('div', { class: 'yn-bakim-hazir' }, hazir, temizle),
+          baslik.dugum,
           mesaj.dugum,
-          el('p', { class: 'yn-ipucu' }, 'Kaydedince bakım ekranı ziyaretçilerde en geç 2 dakika içinde açılır/kapanır. Siz panele giriş yaptığınız için siteyi görmeye devam edersiniz; sitenin üstünde kırmızı "bakım modunda" şeridi görünür. Aile Takibi (/t/) ve bu panel etkilenmez. Uygulamanın bakım modu ayrıdır (Kontrol Merkezi > Platform Ayarları).'),
+          el('p', { class: 'yn-ipucu' }, 'Başlık ve metin hem tüm site hem tek sayfa bakımında gösterilir. İngilizce/Arapça boşsa Türkçe metin gösterilir. Kaydedince bakım ekranı ziyaretçilerde en geç 2 dakika içinde açılır/kapanır. Siz panele giriş yaptığınız için siteyi görmeye devam edersiniz; sitenin üstünde kırmızı "bakım modunda" şeridi görünür. Aile Takibi (/t/) ve paneller etkilenmez. Uygulamanın bakım modu ayrıdır (Kontrol Merkezi > Platform Ayarları).'),
           el('div', { class: 'yn-kart-alt' }, dugme('Kaydet', async () => {
-            if (bakim.checked !== a.web_bakim && !(await onayla(bakim.checked ? 'Site bakım moduna alınacak; ziyaretçiler içeriği göremeyecek. Devam edilsin mi?' : 'Bakım modu kapatılacak, site yeniden açılacak.', bakim.checked ? 'Bakıma al' : 'Siteyi aç', bakim.checked))) return;
-            await b.veri.ayarlarKaydet({ web_bakim: bakim.checked, web_bakim_mesaj: mesaj.al() });
+            const sayfalar = sayfaKutulari.filter(({ k }) => k.checked).map(({ p }) => p.id);
+            const onceki = new Set(a.web_bakim_sayfalar);
+            const yeniKapanan = sayfalar.filter((x) => !onceki.has(x));
+            if (bakim.checked !== a.web_bakim && !(await onayla(bakim.checked ? 'Tüm site bakım moduna alınacak; ziyaretçiler içeriği göremeyecek. Devam edilsin mi?' : 'Tüm site bakım modu kapatılacak, site yeniden açılacak.', bakim.checked ? 'Bakıma al' : 'Siteyi aç', bakim.checked))) return;
+            if (!bakim.checked && yeniKapanan.length && !(await onayla(`${yeniKapanan.length} sayfa bakıma alınacak: ${BAKIM_SAYFALARI.filter((p) => yeniKapanan.includes(p.id)).map((p) => p.ad).join(', ')}. Devam edilsin mi?`, 'Bakıma al', true))) return;
+            await b.veri.ayarlarKaydet({ web_bakim: bakim.checked, web_bakim_sayfalar: sayfalar, web_bakim_baslik: baslik.al(), web_bakim_mesaj: mesaj.al() });
             a.web_bakim = bakim.checked;
             // Site bayrağı doğrudan Firestore'dan okur (BakimKontrol.astro): yeniden derleme gerekmez.
             sessionStorage.removeItem('bakim-durum');
-            bildir(bakim.checked ? 'Kaydedildi. Site en geç 2 dakika içinde ziyaretçilere bakım ekranı gösterecek.' : 'Kaydedildi. Site en geç 2 dakika içinde ziyaretçilere yeniden açılacak.');
+            bildir(bakim.checked ? 'Kaydedildi. Site en geç 2 dakika içinde ziyaretçilere bakım ekranı gösterecek.'
+              : sayfalar.length ? `Kaydedildi. Seçilen ${sayfalar.length} sayfa en geç 2 dakika içinde bakım ekranı gösterecek.`
+              : 'Kaydedildi. Site en geç 2 dakika içinde ziyaretçilere açık olacak.');
             iletisim(kok, b);
           }, 'ana')),
         ),

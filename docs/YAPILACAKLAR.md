@@ -95,6 +95,8 @@ Play Store / App Store başvurusu bunları ister.
   - [ ] A2b rehberler: hesap, sefer/hacı atama, takvim (şema: uygulama deposu `tool/REHBER_SEMA.md`)
   - [ ] A3 duyuru, merkez mesajı, SOS
   - [ ] A4 canlı harita, raporlar
+  - [x] Yönetim paneli "Konum ve SOS": tüm acentelerin açık SOS uyarıları (gördüm/çözüldü), acente süzgeçli canlı harita, menü sayacı ve yeni SOS bildirimi (2026-12-13; kural değişikliği gerekmedi)
+  - [x] Sayfa bazlı web bakım modu, panelden yazılan başlık/metin ve hazır cümleler (2026-12-13)
   - [ ] E1 esnaf paneli `/isletme/` (QR okutma uygulamada kalır)
 
 ## Faz 5

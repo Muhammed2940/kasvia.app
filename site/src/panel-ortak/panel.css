@@ -971,6 +971,7 @@ td .yn-iskelet { padding: 4px 0; }
 .yn-konum-ozet { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
 .yn-konum-etiket { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #DAF1DE; font-size: 13px; color: #4A5F55; }
 .yn-konum-etiket.yn-k-taze { background: #DAF1DE; color: #163832; font-weight: 600; }
+.yn-konum-etiket.yn-k-sos { background: var(--kotu-z); border-color: var(--kotu-cizgi); color: var(--kotu); font-weight: 600; }
 .yn-konum-izgara { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 16px; align-items: stretch; }
 .yn-konum-liste { background: #fff; border-radius: 16px; padding: 8px; max-height: 640px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
 .yn-konum-harita { min-height: 640px; border-radius: 16px; overflow: hidden; background: #E6EEE8; z-index: 0; }
@@ -1013,3 +1014,13 @@ td .yn-iskelet { padding: 4px 0; }
 @media (max-width: 640px) { .yn-paket-secimler { grid-template-columns: 1fr; } }
 .yn input[type="date"] { font: inherit; padding: 10px 12px; border: 1px solid #D5E3DA; border-radius: 12px; background: #fff; color: #0B2B26; width: 100%; min-height: 42px; }
 .yn input[type="date"]:focus { outline: none; border-color: #235347; box-shadow: 0 0 0 3px #DAF1DE; }
+
+/* Bakım modu: sayfa seçimi ve hazır cümle */
+.yn-bakim-sayfalar { border: 1px solid var(--cizgi); border-radius: var(--r-o); padding: 10px 12px 12px; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 12px; }
+.yn-bakim-sayfalar legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
+.yn-bakim-sayfalar label { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.yn-bakim-sayfalar small { grid-column: 2; font-size: 11px; color: #5E7268; }
+.yn-bakim-sayfalar:disabled { opacity: .5; }
+.yn-bakim-sayfalar:disabled label { cursor: not-allowed; }
+.yn-bakim-hazir { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.yn-bakim-hazir select { flex: 1; min-width: 200px; }

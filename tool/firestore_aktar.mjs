@@ -118,18 +118,19 @@ async function main() {
   }
   // Bakım modu (platform_settings/app.web_bakim). Okunamazsa önceki bakim.json kalır.
   try {
-    const u = `${KOK}/platform_settings/app?mask.fieldPaths=web_bakim&mask.fieldPaths=web_bakim_mesaj`;
+    const u = `${KOK}/platform_settings/app?${['web_bakim', 'web_bakim_mesaj', 'web_bakim_baslik', 'web_bakim_sayfalar'].map((a) => `mask.fieldPaths=${a}`).join('&')}`;
     const r = await fetch(u, { signal: AbortSignal.timeout(10000) });
     // 404: belge henüz yok (kimse ayar kaydetmedi) → bakım kapalı.
     if (!r.ok && r.status !== 404) throw new Error(`HTTP ${r.status}`);
     const f = r.status === 404 ? {} : alanlar((await r.json()).fields ?? {});
-    const bakim = JSON.stringify({ acik: f.web_bakim === true, mesaj: ucDil(f.web_bakim_mesaj) }) + '\n';
+    const sayfalar = Array.isArray(f.web_bakim_sayfalar) ? f.web_bakim_sayfalar.filter((x) => typeof x === 'string') : [];
+    const bakim = JSON.stringify({ acik: f.web_bakim === true, sayfalar, baslik: ucDil(f.web_bakim_baslik), mesaj: ucDil(f.web_bakim_mesaj) }) + '\n';
     let eskiBakim = '';
     try {
       eskiBakim = await readFile(bakimHedef, 'utf8');
     } catch {}
     if (bakim !== eskiBakim) await writeFile(bakimHedef, bakim, 'utf8');
-    console.log(`[firestore_aktar] bakım: ${f.web_bakim === true ? 'AÇIK' : 'kapalı'}`);
+    console.log(`[firestore_aktar] bakım: ${f.web_bakim === true ? 'AÇIK' : sayfalar.length ? `${sayfalar.length} sayfa` : 'kapalı'}`);
   } catch (e) {
     console.warn(`[firestore_aktar] bakım bayrağı okunamadı, önceki bakim.json kullanılıyor: ${e.message}`);
   }

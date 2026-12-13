@@ -152,7 +152,11 @@ export type UygulamaAyarlari = {
   support_whatsapp: string;
   support_email_1: string;
   support_email_2: string;
+  /** Tüm site bakımda. */
   web_bakim: boolean;
+  /** Yalnız bu sayfalar bakımda (lib/bakim.ts BAKIM_SAYFALARI anahtarları); web_bakim açıkken anlamsız. */
+  web_bakim_sayfalar: string[];
+  web_bakim_baslik: UcDil;
   web_bakim_mesaj: UcDil;
   web_bakim_updated_at: Date | null;
 };
@@ -172,6 +176,7 @@ export const YAYIN_ARALIK_DK = 10;
 export interface Veri {
   muhasebe: import('./muhasebe-verisi').MuhasebeVerisi;
   uygulama: import('./uygulama-verisi').UygulamaVerisi;
+  saha: import('./saha-verisi').SahaVerisi;
   oturum(cb: (k: Kullanici | null, hata?: import('../panel-ortak/oturum').GirisHatasi) => void): void;
   girisYap(loginId: string, sifre: string): Promise<void>;
   cikis(): Promise<void>;

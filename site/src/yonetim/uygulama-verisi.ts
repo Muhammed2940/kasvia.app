@@ -69,6 +69,8 @@ export interface Kisi {
   telefon: string;
   eposta: string;
   tasinabilir: boolean;
+  /** Kendi Google/Apple hesabıyla katılan kişi konum paylaşımına izin vermediyse false (uygulamadaki kural). */
+  konumIzni: boolean;
 }
 
 const adSirasi = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' });
@@ -128,7 +130,7 @@ export class UygulamaVerisi {
       return [{
         id: d.id, ad: metin(x.user_name).trim(), rol: metin(x.user_type), agencyId: metin(x.agency_id),
         loginId: metin(x.login_id), bireysel, demo: x.demo_seed === true, devreDisi: x.disabled === true, tasinabilir: acenteRolleri.includes(x.user_type),
-        telefon: metin(x.user_tel), eposta: metin(x.email),
+        telefon: metin(x.user_tel), eposta: metin(x.email), konumIzni: !bireysel || x.location_consent === true,
       }];
     }).sort((a, b) => Number(!a.ad) - Number(!b.ad) || adSirasi.compare(a.ad, b.ad) || a.id.localeCompare(b.id))), hata);
   }

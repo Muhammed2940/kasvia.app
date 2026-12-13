@@ -2,6 +2,7 @@
 // Sözleşme: docs/YONETIM_SOZLESME.md. Uygulamadaki giriş: lib/core/utils/auth_utils.dart (loginIdToAuthEmail).
 import { MuhasebeVerisi } from './muhasebe-verisi';
 import { UygulamaVerisi } from './uygulama-verisi';
+import { SahaVerisi } from './saha-verisi';
 import { cikisYap, firebaseKur, girisEpostasi, girisYap, oturumDinle, type GirisHatasi } from '../panel-ortak/oturum';
 import {
   Timestamp,
@@ -81,6 +82,7 @@ export class FirebaseVeri implements Veri {
   private db = this.fb.db;
   readonly muhasebe = new MuhasebeVerisi(this.db, () => this.k);
   readonly uygulama = new UygulamaVerisi(this.db, this.app, girisEpostasi);
+  readonly saha = new SahaVerisi(this.db, this.app, () => this.k);
   private ben: Kullanici | null = null;
 
   oturum(cb: (k: Kullanici | null, hata?: GirisHatasi) => void) {
@@ -325,6 +327,8 @@ export class FirebaseVeri implements Veri {
       support_email_1: str(x.support_email_1),
       support_email_2: str(x.support_email_2),
       web_bakim: x.web_bakim === true,
+      web_bakim_sayfalar: Array.isArray(x.web_bakim_sayfalar) ? x.web_bakim_sayfalar.filter((v: unknown): v is string => typeof v === 'string') : [],
+      web_bakim_baslik: ucDil(x.web_bakim_baslik),
       web_bakim_mesaj: ucDil(x.web_bakim_mesaj),
       web_bakim_updated_at: tarih(x.web_bakim_updated_at),
     };
@@ -332,7 +336,7 @@ export class FirebaseVeri implements Veri {
   async ayarlarKaydet(a: Partial<UygulamaAyarlari>) {
     const { web_bakim_updated_at: _, ...kalan } = a;
     const veri: Record<string, unknown> = { ...kalan };
-    if ('web_bakim' in a) veri.web_bakim_updated_at = serverTimestamp();
+    if ('web_bakim' in a || 'web_bakim_sayfalar' in a) veri.web_bakim_updated_at = serverTimestamp();
     await setDoc(doc(this.db, 'platform_settings', 'app'), veri, { merge: true }); // uygulamanın alanlarına dokunmaz
   }
 

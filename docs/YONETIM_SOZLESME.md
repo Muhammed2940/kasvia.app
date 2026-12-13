@@ -31,6 +31,7 @@ Panel, site, PHP servisi (`umre-api`) ve Firestore kuralları bu belgeye uyar. D
 | Bakım modu, destek iletişim (`platform_settings/app`) | ✔ | – | – | – |
 | Gelir/ödemeler (`purchases`, `entitlements`), hak edişler (`settlements`) | ✔ | – | – | ✔ (okuma) |
 | Başvuru silme, e-posta kaydı silme | ✔ | – | – | – |
+| Konum ve SOS: tüm acentelerin açık `sos_alerts` (gördüm/çözüldü), RTDB `locations/{acente}` okuma | ✔ | ✔ | – | – |
 
 ## Koleksiyonlar
 
@@ -110,7 +111,8 @@ updated_at: timestamp, updated_by_uid, updated_by_ad
 Okuma herkes. Yazma `isSuper()`. Belge yoksa site ve uygulama `paketler.json` varsayılanını kullanır.
 
 ### `platform_settings/app` (var olan; uygulama okur) — eklenen alanlar
-`web_bakim: bool`, `web_bakim_mesaj: {tr,en,ar}`, `web_bakim_updated_at`. Var olan destek alanları:
+`web_bakim: bool` (tüm site), `web_bakim_sayfalar: string[]` (yalnız bu sayfalar; anahtarlar `site/src/lib/bakim.ts`),
+`web_bakim_baslik: {tr,en,ar}`, `web_bakim_mesaj: {tr,en,ar}` (boşsa varsayılan metin), `web_bakim_updated_at`. Var olan destek alanları:
 `support_phone_1/2, support_whatsapp, support_email_1/2`. Yazma `isSuper()` (var olan kural); panel
 yalnız bu alanları `merge` ile yazar, uygulamanın alanlarına dokunmaz.
 Site bakım modu: derlemede `tool/firestore_aktar.mjs` bu iki alanı okuyup `site/public/bakim.json`'a yazar

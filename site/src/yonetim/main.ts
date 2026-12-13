@@ -4,19 +4,21 @@ import { Baglam, YETKI, type BolumId } from './baglam';
 import { muhasebe } from './muhasebe';
 import { mobilVeriler } from './mobil-veriler';
 import { acenteler, kisiler } from './uygulama';
+import { saha } from './saha';
 import { basvurular } from './basvurular';
 import { eposta, gelir, genel, iletisim, paketler, silme, yayin } from './bolumler';
 import { icerik } from './icerik';
 import { ROL_AD, yayinBekliyor, type Kullanici, type Veri } from './tipler';
 import { komutAc } from './komut';
 import { kabukKur, panelBaslat, type Bolum } from '../panel-ortak/kabuk';
-import { doldur, el, hataGoster, onceYaz } from '../panel-ortak/ui';
+import { bildir, doldur, el, hataGoster, onceYaz } from '../panel-ortak/ui';
 import { panelAdresi } from '../panel-ortak/oturum';
 
 const BOLUMLER: Bolum<BolumId, Baglam>[] = [
   { id: 'genel', ad: 'Genel bakış', ikon: 'pano', grup: '', ciz: genel },
   { id: 'acenteler', ad: 'Acenteler', ikon: 'paket', grup: 'Uygulama', ciz: acenteler },
   { id: 'kisiler', ad: 'Kişiler', ikon: 'pano', grup: 'Uygulama', ciz: kisiler },
+  { id: 'saha', ad: 'Konum ve SOS', ikon: 'konum', grup: 'Uygulama', ciz: saha },
   { id: 'mobilveriler', ad: 'Mobil veriler', ikon: 'pano', grup: 'Uygulama', ciz: mobilVeriler },
   { id: 'basvurular', ad: 'Başvurular', ikon: 'gelen', grup: 'İletişim', ciz: (k, b, _g, ek) => basvurular(k, b, ek) },
   { id: 'eposta', ad: 'E-posta', ikon: 'posta', grup: 'İletişim', ciz: eposta },
@@ -47,6 +49,13 @@ function kabuk(veri: Veri, ben: Kullanici) {
   const izinli = BOLUMLER.filter((x) => YETKI[x.id].includes(ben.rol));
   const siteDurum = el('div', { class: 'yn-yan-alt', 'aria-live': 'polite' });
   const yeniSay = () => b.leads.filter((l) => l.durum === 'yeni').length;
+  // Yeni SOS gelince (ilk yüklemeden sonra) hangi bölümde olunursa olunsun uyarı.
+  let oncekiSos = -1;
+  b.dinle(() => {
+    if (!b.sosHazir) return;
+    if (oncekiSos >= 0 && b.sos.length > oncekiSos) bildir(`Yeni SOS uyarısı: ${b.sos[0]?.ad || 'Hacı'}. Konum ve SOS bölümüne bakın.`, 'hata');
+    oncekiSos = b.sos.length;
+  });
   const kapat = kabukKur(kok, {
     altYazi: ALT_YAZI,
     sekmeAd: 'Yönetim',
@@ -56,8 +65,8 @@ function kabuk(veri: Veri, ben: Kullanici) {
     cikis: () => veri.cikis(),
     komut: { yazi: 'Kişi, firma ya da bölüm ara…', ac: (git) => komutAc(b, izinli, git) },
     yanAlt: siteDurum,
-    sayac: (id) => (id === 'basvurular' ? yeniSay() : 0),
-    baslikSayac: yeniSay,
+    sayac: (id) => (id === 'basvurular' ? yeniSay() : id === 'saha' ? b.sos.length : 0),
+    baslikSayac: () => yeniSay() + b.sos.length,
     dinle: (cb) => b.dinle(cb),
   });
 
@@ -66,8 +75,8 @@ function kabuk(veri: Veri, ben: Kullanici) {
     const bekleyen = yayinBekliyor(y);
     doldur(
       siteDurum,
-      el('span', { class: `yn-durum-nokta${a?.web_bakim ? ' bakim' : bekleyen ? ' bekliyor' : ''}` }),
-      a?.web_bakim ? 'Site bakımda' : bekleyen ? 'Değişiklik yayına giriyor…' : y?.yayinlandi_at ? `Site yayında · ${onceYaz(y.yayinlandi_at)}` : a ? 'Site yayında' : 'Site durumu okunamadı',
+      el('span', { class: `yn-durum-nokta${a?.web_bakim || a?.web_bakim_sayfalar.length ? ' bakim' : bekleyen ? ' bekliyor' : ''}` }),
+      a?.web_bakim ? 'Site bakımda' : a?.web_bakim_sayfalar.length ? `${a.web_bakim_sayfalar.length} sayfa bakımda` : bekleyen ? 'Değişiklik yayına giriyor…' : y?.yayinlandi_at ? `Site yayında · ${onceYaz(y.yayinlandi_at)}` : a ? 'Site yayında' : 'Site durumu okunamadı',
     );
   });
   return () => {
