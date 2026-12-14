@@ -575,7 +575,7 @@ export function basvurular(kok: HTMLElement, b: Baglam, ek?: string, sabit?: Lea
   );
   doldur(kok,
     sabit === 'destek'
-      ? el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Destek talepleri'), el('p', {}, 'Sitedeki Destek sayfasındaki formdan gelen talepler. Her talep destek e-posta adresine de iletilir; buradan durumunu izleyip e-postayla yanıtlayabilirsiniz.')))
+      ? el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Destek talepleri'), el('p', {}, 'Sitedeki Destek sayfasındaki formdan gelen talepler; anında buraya düşer. Durumunu izleyip e-postayla yanıtlayabilirsiniz. (Taleplerin ayrıca destek e-posta adresine iletilmesi PHP servisi kurulunca başlar.)')))
       : el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Başvurular'), el('p', {}, 'Siteden gelen demo talepleri, esnaf ve rehber başvuruları, destek ve Full Umre talepleri. Yeni başvurular anında düşer.'))),
     boru,
     el('div', { class: 'yn-suzgec' }, ara, ust),
