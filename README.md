@@ -7,5 +7,5 @@ Rıhven web sitesinin deposu.
 - `main` dalı: yalnız zamanlanmış yayın iş akışı (`.github/workflows/site-zamanli.yml`); GitHub zamanlı
   iş akışlarını yalnız varsayılan dalda çalıştırdığı için burada durur.
 
-Mobil uygulama ayrı depoda: https://github.com/Muhammed2940/rihven.app
+Mobil uygulama ayrı depoda: https://github.com/Muhammed2940/rihven-app
 Bu dalda daha önce uygulamanın eski bir kopyası vardı; geçmişte duruyor.
