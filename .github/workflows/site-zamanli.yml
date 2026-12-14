@@ -3,6 +3,7 @@
 # asıl iş web dalındaki .github/workflows/site-yayin.yml'dedir. Kaynağı: web dalı tool/main-dali/site-zamanli.yml
 # - 10 dakikada bir: panel verisi (Firestore) değiştiyse siteyi derleyip gh-pages'e yayınlar, değişmediyse çıkar.
 # - Actions sekmesinde "Run workflow": hemen yayınlar (zorla seçeneğiyle değişiklik olmasa da derler).
+# - Aynı zamanlamayla panelin "Yapay zekâ ile ekle" isteklerini işler (web dalı .github/workflows/rehber-ai.yml).
 name: Site zamanli yayin
 
 on:
@@ -23,3 +24,7 @@ jobs:
     uses: Muhammed2940/surre.app/.github/workflows/site-yayin.yml@web
     with:
       kontrol: ${{ github.event_name == 'schedule' || !inputs.zorla }}
+
+  rehber-ai:
+    uses: Muhammed2940/surre.app/.github/workflows/rehber-ai.yml@web
+    secrets: inherit
