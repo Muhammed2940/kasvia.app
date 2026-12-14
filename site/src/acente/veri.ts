@@ -309,7 +309,7 @@ export class FirebaseAcenteVeri implements AcenteVeri {
   }
 
   async ilkSifreler() {
-    const s = await getDocs(query(collection(this.db, 'ilk_sifreler'), where('agency_id', '==', this.acenteId)));
+    const s = await getDocs(query(collection(this.db, 'ilk_sifreler'), where('agency_id', '==', this.acenteId), where('user_type', 'in', ['misafir', 'rehber'])));
     return new Map(s.docs.filter((x) => typeof x.data().sifre === 'string').map((x) => [x.id, x.data().sifre as string]));
   }
 
