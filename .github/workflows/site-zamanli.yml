@@ -1,4 +1,4 @@
-# Surre web sitesi: yönetim panelinde kaydedilenleri siteye taşır.
+# Rıhven web sitesi: yönetim panelinde kaydedilenleri siteye taşır.
 # Bu dosya main dalında durur (GitHub zamanlı ve elle tetiklemeyi yalnız varsayılan dalda çalıştırır);
 # asıl iş web dalındaki .github/workflows/site-yayin.yml'dedir. Kaynağı: web dalı tool/main-dali/site-zamanli.yml
 # - 10 dakikada bir: panel verisi (Firestore) değiştiyse siteyi derleyip gh-pages'e yayınlar, değişmediyse çıkar.
@@ -21,10 +21,10 @@ permissions:
 
 jobs:
   yayin:
-    uses: Muhammed2940/surre.app/.github/workflows/site-yayin.yml@web
+    uses: Muhammed2940/rihven/.github/workflows/site-yayin.yml@web
     with:
       kontrol: ${{ github.event_name == 'schedule' || !inputs.zorla }}
 
   rehber-ai:
-    uses: Muhammed2940/surre.app/.github/workflows/rehber-ai.yml@web
+    uses: Muhammed2940/rihven/.github/workflows/rehber-ai.yml@web
     secrets: inherit
