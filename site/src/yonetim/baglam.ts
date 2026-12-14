@@ -2,7 +2,7 @@
 import type { SahaSos } from './saha-verisi';
 import type { Kullanici, Lead, Rol, Veri } from './tipler';
 
-export type BolumId = 'genel' | 'acenteler' | 'kisiler' | 'saha' | 'mobilveriler' | 'muhasebe' | 'basvurular' | 'silme' | 'paketler' | 'gelir' | 'icerik' | 'iletisim' | 'eposta' | 'yayin';
+export type BolumId = 'genel' | 'acenteler' | 'kisiler' | 'saha' | 'mobilveriler' | 'muhasebe' | 'basvurular' | 'destek' | 'silme' | 'paketler' | 'gelir' | 'icerik' | 'rehber' | 'iletisim' | 'eposta' | 'yayin';
 
 /** Sözleşmedeki "Rol → yetki" tablosu (docs/YONETIM_SOZLESME.md). Kurallar aynı tabloyu uygular. */
 export const YETKI: Record<BolumId, Rol[]> = {
@@ -14,9 +14,11 @@ export const YETKI: Record<BolumId, Rol[]> = {
   // Kurallar: sos_alerts okuma/güncelleme isGlobal(); RTDB locations/{acente} okuması super_admin | yonetici.
   saha: ['super_admin', 'yonetici'],
   basvurular: ['super_admin', 'yonetici', 'destek'],
+  destek: ['super_admin', 'yonetici', 'destek'],
   silme: ['super_admin', 'yonetici', 'destek'],
   eposta: ['super_admin', 'yonetici', 'destek'],
   icerik: ['super_admin', 'yonetici'],
+  rehber: ['super_admin', 'yonetici'],
   yayin: ['super_admin', 'yonetici'],
   paketler: ['super_admin'],
   iletisim: ['super_admin'],

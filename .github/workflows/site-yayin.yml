@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           al() { curl -sf --max-time 20 "$FIRESTORE/$1" || echo "okunamadi:$1"; }
-          IMZA=$( { al 'platform_settings/app'; al 'site_icerik?pageSize=300'; al 'paketler?pageSize=50'; al 'acente_girisleri?pageSize=300'; } | sha256sum | cut -c1-32)
+          IMZA=$( { al 'platform_settings/app'; al 'site_icerik?pageSize=300'; al 'paketler?pageSize=50'; al 'acente_girisleri?pageSize=300'; al 'rehber_mekanlar?pageSize=300'; } | sha256sum | cut -c1-32)
           ESKI=$(curl -sf --max-time 20 "$YAYIN_URL/yayin.json" | sed -n 's/.*"imza": *"\([^"]*\)".*/\1/p' || true)
           echo "imza=$IMZA" >> "$GITHUB_OUTPUT"
           if [ "${{ inputs.kontrol }}" = "true" ] && [ "$IMZA" = "$ESKI" ]; then

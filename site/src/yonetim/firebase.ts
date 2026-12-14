@@ -3,6 +3,7 @@
 import { MuhasebeVerisi } from './muhasebe-verisi';
 import { UygulamaVerisi } from './uygulama-verisi';
 import { SahaVerisi } from './saha-verisi';
+import { RehberVerisi } from './rehber-verisi';
 import { cikisYap, firebaseKur, girisEpostasi, girisYap, oturumDinle, type GirisHatasi } from '../panel-ortak/oturum';
 import {
   Timestamp,
@@ -83,6 +84,7 @@ export class FirebaseVeri implements Veri {
   readonly muhasebe = new MuhasebeVerisi(this.db, () => this.k);
   readonly uygulama = new UygulamaVerisi(this.db, this.app, girisEpostasi);
   readonly saha = new SahaVerisi(this.db, this.app, () => this.k);
+  readonly rehber = new RehberVerisi(this.db, () => this.k);
   private ben: Kullanici | null = null;
 
   oturum(cb: (k: Kullanici | null, hata?: GirisHatasi) => void) {
@@ -326,6 +328,8 @@ export class FirebaseVeri implements Veri {
       support_whatsapp: str(x.support_whatsapp),
       support_email_1: str(x.support_email_1),
       support_email_2: str(x.support_email_2),
+      store_url_android: str(x.store_url_android),
+      store_url_ios: str(x.store_url_ios),
       web_bakim: x.web_bakim === true,
       web_bakim_sayfalar: Array.isArray(x.web_bakim_sayfalar) ? x.web_bakim_sayfalar.filter((v: unknown): v is string => typeof v === 'string') : [],
       web_bakim_baslik: ucDil(x.web_bakim_baslik),

@@ -119,6 +119,26 @@ Site bakım modu: derlemede `tool/firestore_aktar.mjs` bu iki alanı okuyup `sit
 (belge yoksa kapalı). Site ise bayrağı tarayıcıda doğrudan Firestore'dan okur (en geç 2 dk; sahip kararı 2026-12-12),
 `bakim.json` yalnız yedektir. Yeniden derleme gerekmez.
 
+### Gezilecek yerler (Site > Gezilecek yerler) — sahip isteği 2026-12-14
+Temel veri uygulamadan (data/rehber.json); panel üzerine yazar. Birleşim: `site/src/lib/rehber-panel.ts`.
+Derlemede `tool/firestore_aktar.mjs` → `site/src/data/rehber-panel.json` + `site/public/img/rehber/panel/*.webp`
+(otomatik yayın imzasında `rehber_mekanlar` var; değişiklik en geç ~10 dk'da siteye çıkar).
+- `rehber_mekanlar/{mekanId}`: `veri` (mekân alanları; yoksa uygulamadaki metin), `durum: aktif|gizli`, `yeni` (panelde
+  eklenen yer), `sira` (1 tabanlı konum | null), `gorsel_id`, `gorsel_kaldir` (uygulama fotoğrafını gösterme),
+  `gorsel_yazar`, `updated_at/by_uid/by_ad`. Herkes okur; yazma/silme `isGlobal()`. Belge silinince yer uygulamadaki haline döner.
+- `rehber_gorseller/{gorselId}`: `mekan_id, veri` (base64 WebP ≤ 900 000 karakter; Spark'ta Storage yok), `en, boy`, imza.
+  Herkes okur; yalnız oluşturulur/silinir (`isGlobal()`), güncellenmez.
+- `rehber_notlari/{mekanId}`: personel notu `not` (≤ 4000). Yalnız `isGlobal()`.
+- Mobil uygulama bu kayıtları henüz okumuyor (uygulamada yerler Dart verisinden gelir).
+
+### `platform_settings/app` — mağaza bağlantıları (2026-12-14)
+`store_url_android` (https://play.google.com/…), `store_url_ios` (https://apps.apple.com/…). Yönetim > Destek ve bakım.
+Derlemede `site/src/data/magaza.json` → `config.ts MAGAZA` (boşsa `data/ayarlar.json`, o da boşsa "Yakında").
+
+### Destek talepleri
+Site formu → PHP `/v1/web/lead` (tur `destek`) → `leads` + `config.php bildirim_eposta` adresine e-posta.
+Yönetim > İletişim > "Destek talepleri" yalnız `tur == 'destek'` kayıtlarını gösterir (Başvurular ekranı, sabit tür).
+
 ### `ilk_sifreler/{uid}` (hesap açılırken üretilen ilk şifre) — sahip kararı 2026-12-14
 Personel giriş bilgisini sonradan WhatsApp/SMS/e-postayla gönderebilsin ve hacı listesi Excel'inde "İlk Şifre"
 sütunu dolsun diye. Alanlar: `agency_id, user_type, login_id, sifre, created_at`. Belge kimliği = `users` uid.

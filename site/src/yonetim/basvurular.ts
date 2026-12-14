@@ -262,10 +262,11 @@ function ayrintiPaneli(b: Baglam, l: Lead, ops: { kapat: () => void; onceki?: ()
 
 // ---------- liste ----------
 /** ek: "<tür>[/<durum>]" (ör. "acente", "hepsi/yeni") ya da "kayit/<id>" (kaydı doğrudan aç). */
-export function basvurular(kok: HTMLElement, b: Baglam, ek?: string) {
+/** `sabit`: yalnız bu türün kayıtları (ör. Destek talepleri bölümü); tür sekmeleri gizlenir. */
+export function basvurular(kok: HTMLElement, b: Baglam, ek?: string, sabit?: LeadTur) {
   const [e1, e2] = (ek ?? '').split('/');
   let acikId: string | null = e1 === 'kayit' && e2 ? e2 : null;
-  let tur: LeadTur | 'hepsi' = e1 && Object.hasOwn(LEAD_TUR_AD, e1) ? (e1 as LeadTur) : 'hepsi';
+  let tur: LeadTur | 'hepsi' = sabit ?? (e1 && Object.hasOwn(LEAD_TUR_AD, e1) ? (e1 as LeadTur) : 'hepsi');
   let durumSuz: DurumSuz = acikId ? 'hepsi' : e2 === 'hepsi' || e2 === 'acik' || (DURUMLAR as string[]).includes(e2) ? (e2 as DurumSuz) : 'acik';
   let sirala: { alan: Siralama; yon: 1 | -1 } = { alan: 'gelis', yon: -1 };
   let sayfa = 0;
@@ -573,10 +574,12 @@ export function basvurular(kok: HTMLElement, b: Baglam, ek?: string) {
     panelYer,
   );
   doldur(kok,
-    el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Başvurular'), el('p', {}, 'Siteden gelen demo talepleri, esnaf ve rehber başvuruları, destek ve Full Umre talepleri. Yeni başvurular anında düşer.'))),
+    sabit === 'destek'
+      ? el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Destek talepleri'), el('p', {}, 'Sitedeki Destek sayfasındaki formdan gelen talepler. Her talep destek e-posta adresine de iletilir; buradan durumunu izleyip e-postayla yanıtlayabilirsiniz.')))
+      : el('header', { class: 'yn-bolum-bas' }, el('div', {}, el('h2', {}, 'Başvurular'), el('p', {}, 'Siteden gelen demo talepleri, esnaf ve rehber başvuruları, destek ve Full Umre talepleri. Yeni başvurular anında düşer.'))),
     boru,
     el('div', { class: 'yn-suzgec' }, ara, ust),
-    sekmeler,
+    sabit ? null : sekmeler,
     bolunmus,
   );
   ciz();

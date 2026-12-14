@@ -10,3 +10,6 @@ config.php
 service-account*.json
 *.jks
 key.properties
+
+# Panelden yüklenen rehber görselleri (derlemede Firestore rehber_gorseller → tool/firestore_aktar.mjs)
+site/public/img/rehber/panel/

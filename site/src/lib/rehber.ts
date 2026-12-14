@@ -1,7 +1,11 @@
 // Mekke–Medine rehber verisi (yalnız derleme anında; istemciye gitmez).
 // Kaynak: data/rehber.json ← tool/rehber_aktar.mjs ← uygulama deposundaki Dart verisi (tek kaynak).
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import veri from '../data/rehber.json';
 import fotoVeri from '../data/mekan-foto.json';
+import panelVeri from '../data/rehber-panel.json';
+import { birlestir, type PanelMekan } from './rehber-panel';
 import type { Dil } from '../i18n';
 import { aramaAnahtari, type Bolge } from './rehberAra';
 
@@ -73,7 +77,9 @@ export interface Dua {
 }
 export interface Adim { baslik: L10n; kisaBaslik: L10n; yer: L10n; yapilacaklar: L10n[]; dikkat?: L10n[]; dua?: Dua }
 
-export const MEKANLAR = REHBER.mekanlar;
+/** Yönetim panelinde düzenlenen / gizlenen / eklenen yerler (data/rehber-panel.json; lib/rehber-panel.ts). */
+const PANEL = panelVeri as unknown as Record<string, PanelMekan>;
+export const MEKANLAR: Mekan[] = birlestir(REHBER.mekanlar, PANEL);
 
 /** Uygulamadaki L10nText.forCode ile aynı: ar → en → tr, en → tr. */
 export function m(x: L10n | undefined | null, dil: Dil): string {
@@ -126,13 +132,22 @@ export interface MekanFoto {
   kaynak: string;
   site: string;
 }
-export const MEKAN_FOTO_BILGI: Record<string, MekanFoto> = fotoVeri as Record<string, MekanFoto>;
+/** Panelden yüklenen görsel derlemede public/img/rehber/panel/ altına yazılır; dosya yoksa (çekilemediyse) kullanılmaz. */
+const panelFotoVar = (yol: string) =>
+  /^\/img\/rehber\/panel\/[A-Za-z0-9_-]+\.webp$/.test(yol) && existsSync(fileURLToPath(new URL(`../../public${yol}`, import.meta.url)));
+const PANEL_FOTO = Object.fromEntries(Object.entries(PANEL).filter(([, p]) => p.foto && panelFotoVar(p.foto)).map(([id, p]) => [id, p]));
+const FOTO_KALDIR = new Set(Object.entries(PANEL).filter(([, p]) => p.fotoKaldir).map(([id]) => id));
+export const MEKAN_FOTO_BILGI: Record<string, MekanFoto> = {
+  ...Object.fromEntries(Object.entries(fotoVeri as Record<string, MekanFoto>).filter(([id]) => !FOTO_KALDIR.has(id) && !PANEL_FOTO[id])),
+  ...Object.fromEntries(Object.entries(PANEL_FOTO).map(([id, p]) => [id, { dosya: p.foto, yazar: p.fotoYazar, lisans: '', lisansUrl: '', kaynak: '', site: '' }])),
+};
 /** Onaylı referans görselden kırpılmış fotoğraflar (Commons'takilerin önüne geçer; kaynak satırı yok). */
 const REFERANS_FOTO: Record<string, string> = {
   mescid_i_haram: '/img/rehber/mescid-i-haram.webp',
   mescid_i_nebevi: '/img/rehber/mescid-i-nebevi.webp',
 };
+// Öncelik: panelden yüklenen > onaylı referans > Commons. "Fotoğrafı kaldır" referansı da kaldırır.
 export const MEKAN_FOTO: Record<string, string> = {
   ...Object.fromEntries(Object.entries(MEKAN_FOTO_BILGI).map(([id, f]) => [id, f.dosya])),
-  ...REFERANS_FOTO,
+  ...Object.fromEntries(Object.entries(REFERANS_FOTO).filter(([id]) => !FOTO_KALDIR.has(id) && !PANEL_FOTO[id])),
 };

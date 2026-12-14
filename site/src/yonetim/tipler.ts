@@ -152,6 +152,9 @@ export type UygulamaAyarlari = {
   support_whatsapp: string;
   support_email_1: string;
   support_email_2: string;
+  /** Mağaza bağlantıları (site rozetleri, paketler sayfası). Boşsa sitede "Yakında". */
+  store_url_android: string;
+  store_url_ios: string;
   /** Tüm site bakımda. */
   web_bakim: boolean;
   /** Yalnız bu sayfalar bakımda (lib/bakim.ts BAKIM_SAYFALARI anahtarları); web_bakim açıkken anlamsız. */
@@ -177,6 +180,7 @@ export interface Veri {
   muhasebe: import('./muhasebe-verisi').MuhasebeVerisi;
   uygulama: import('./uygulama-verisi').UygulamaVerisi;
   saha: import('./saha-verisi').SahaVerisi;
+  rehber: import('./rehber-verisi').RehberVerisi;
   oturum(cb: (k: Kullanici | null, hata?: import('../panel-ortak/oturum').GirisHatasi) => void): void;
   girisYap(loginId: string, sifre: string): Promise<void>;
   cikis(): Promise<void>;

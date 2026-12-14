@@ -57,6 +57,20 @@ export class DemoVeri {
   })();
   uygulama = demoUygulama();
   saha = demoSaha();
+  // Demo: panel kaydı yok (uygulamadaki veri aynen); kayıt işlemleri yalnız bellekte.
+  rehber = (() => {
+    const m = new Map<string, unknown>();
+    const dinleyen = new Set<(x: Map<string, unknown>) => void>();
+    const yay = () => dinleyen.forEach((f) => f(new Map(m)));
+    const ozel: Record<string, unknown> = {
+      dinle: (oku: (x: Map<string, unknown>) => void) => (dinleyen.add(oku), setTimeout(() => oku(new Map(m)), 100), () => dinleyen.delete(oku)),
+      kaydet: async (id: string, k: object) => (m.set(id, { id, gorselId: '', guncellendi: new Date(), guncelleyen: 'Demo', ...(m.get(id) as object), ...k }), yay()),
+      sil: async (k: { id: string }) => (m.delete(k.id), yay()),
+      notOku: async () => '',
+      gorselAdresi: async () => '',
+    };
+    return new Proxy({}, { get: (_t, k: string) => ozel[k] ?? (async () => undefined) }) as Veri['rehber'];
+  })();
   oturum(cb: (k: Kullanici | null) => void) {
     setTimeout(() => cb(ben), 50);
   }
@@ -114,7 +128,7 @@ export class DemoVeri {
     return 'elle';
   }
   async ayarlar() {
-    return bekle({ support_phone_1: '0555 000 00 00', support_phone_2: '', support_whatsapp: '', support_email_1: 'destek@example.com', support_email_2: '', web_bakim: false, web_bakim_sayfalar: ['rehber-basvuru'], web_bakim_baslik: { tr: '', en: '', ar: '' }, web_bakim_mesaj: { tr: '', en: '', ar: '' }, web_bakim_updated_at: null });
+    return bekle({ support_phone_1: '0555 000 00 00', support_phone_2: '', support_whatsapp: '', support_email_1: 'destek@example.com', support_email_2: '', store_url_android: '', store_url_ios: '', web_bakim: false, web_bakim_sayfalar: ['rehber-basvuru'], web_bakim_baslik: { tr: '', en: '', ar: '' }, web_bakim_mesaj: { tr: '', en: '', ar: '' }, web_bakim_updated_at: null });
   }
   async ayarlarKaydet() {}
   async satinAlmalar() {

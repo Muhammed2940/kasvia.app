@@ -3,6 +3,9 @@
 // Elle değişen değerler (alan adı, mağaza, şirket, destek, yasal tarih) data/ayarlar.json'da:
 // admin panelinden (npm run admin) düzenlenir.
 import ayarlar from './data/ayarlar.json';
+import magazaVeri from './data/magaza.json';
+
+const panelMagaza = magazaVeri as { play?: string; appStore?: string };
 
 /** Alan adı yer tutucusu. Örn. 'umrerehberim.com' */
 export const ALAN: string = ayarlar.ALAN;
@@ -22,8 +25,14 @@ export const SITE_ADI = 'SURRE';
 /** Firebase projesi (yalnız herkese açık platform_settings/app okuması için, derleme anında). */
 export const FIREBASE_PROJE = 'umrerehberim-cc99e';
 
-/** Mağaza bağlantıları. Boşsa rozet "Yakında" görünür. (SAHİP) */
-export const MAGAZA: { play: string; appStore: string } = ayarlar.MAGAZA;
+/**
+ * Mağaza bağlantıları: Yönetim > Destek ve bakım'da girilir (platform_settings/app → derlemede data/magaza.json).
+ * Panelde boşsa data/ayarlar.json'daki değer; o da boşsa rozet "Yakında" görünür.
+ */
+export const MAGAZA: { play: string; appStore: string } = {
+  play: panelMagaza.play || ayarlar.MAGAZA.play,
+  appStore: panelMagaza.appStore || ayarlar.MAGAZA.appStore,
+};
 
 /**
  * Şirket bilgileri (SAHİP). Köşeli parantezli değerler yer tutucudur;

@@ -616,6 +616,8 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
     const wa = g('support_whatsapp', 'tel');
     const e1 = g('support_email_1', 'email');
     const e2 = g('support_email_2', 'email');
+    const play = el('input', { type: 'url', value: a.store_url_android, placeholder: 'https://play.google.com/store/apps/details?id=…', autocomplete: 'off' });
+    const ios = el('input', { type: 'url', value: a.store_url_ios, placeholder: 'https://apps.apple.com/…/id…', autocomplete: 'off' });
     const bakim = el('input', { type: 'checkbox', checked: a.web_bakim, role: 'switch' });
     const sayfaKutulari = BAKIM_SAYFALARI.map((p) => ({ p, k: el('input', { type: 'checkbox', checked: a.web_bakim_sayfalar.includes(p.id) }) }));
     const sayfaListesi = el('fieldset', { class: 'yn-bakim-sayfalar' }, el('legend', {}, 'Ya da yalnız şu sayfaları bakıma al'),
@@ -659,6 +661,25 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
             for (const e of [e1, e2]) if (e.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value.trim())) throw new Error(`Geçersiz e-posta: ${e.value}`);
             await b.veri.ayarlarKaydet({ support_phone_1: t1.value.trim(), support_phone_2: t2.value.trim(), support_whatsapp: wa.value.trim(), support_email_1: e1.value.trim(), support_email_2: e2.value.trim() });
             bildir('İletişim bilgileri kaydedildi.');
+          }, 'ana')),
+        ),
+        kart(
+          'Uygulama mağaza bağlantıları',
+          el('div', { class: 'yn-form' },
+            alan('Google Play (Android)', play, 'Uygulamanın Play Store sayfası.'),
+            alan('App Store (iOS)', ios, 'Uygulamanın App Store sayfası.')),
+          el('p', { class: 'yn-ipucu' }, `Sitedeki "Google Play" / "App Store" düğmeleri ${YAYIN_ARALIK_DK} dakika içinde bu bağlantılara gider. Boş bırakılan mağaza sitede "Yakında" görünür.`),
+          el('div', { class: 'yn-kart-alt' }, dugme('Kaydet', async () => {
+            const kontrol = (i: HTMLInputElement, alanAd: string, desen: RegExp) => {
+              const v = i.value.trim();
+              if (v && !desen.test(v)) throw new Error(`${alanAd} bağlantısı geçersiz: ${v}`);
+              return v;
+            };
+            await b.veri.ayarlarKaydet({
+              store_url_android: kontrol(play, 'Google Play', /^https:\/\/play\.google\.com\/\S+$/),
+              store_url_ios: kontrol(ios, 'App Store', /^https:\/\/(apps|itunes)\.apple\.com\/\S+$/),
+            });
+            bildir('Mağaza bağlantıları kaydedildi.');
           }, 'ana')),
         ),
         kart(

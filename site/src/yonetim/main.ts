@@ -8,6 +8,7 @@ import { saha } from './saha';
 import { basvurular } from './basvurular';
 import { eposta, gelir, genel, iletisim, paketler, silme, yayin } from './bolumler';
 import { icerik } from './icerik';
+import { rehber } from './rehber';
 import { ROL_AD, yayinBekliyor, type Kullanici, type Veri } from './tipler';
 import { komutAc } from './komut';
 import { kabukKur, panelBaslat, type Bolum } from '../panel-ortak/kabuk';
@@ -21,12 +22,14 @@ const BOLUMLER: Bolum<BolumId, Baglam>[] = [
   { id: 'saha', ad: 'Konum ve SOS', ikon: 'konum', grup: 'Uygulama', ciz: saha },
   { id: 'mobilveriler', ad: 'Mobil veriler', ikon: 'pano', grup: 'Uygulama', ciz: mobilVeriler },
   { id: 'basvurular', ad: 'Başvurular', ikon: 'gelen', grup: 'İletişim', ciz: (k, b, _g, ek) => basvurular(k, b, ek) },
+  { id: 'destek', ad: 'Destek talepleri', ikon: 'mesaj', grup: 'İletişim', ciz: (k, b, _g, ek) => basvurular(k, b, ek, 'destek') },
   { id: 'eposta', ad: 'E-posta', ikon: 'posta', grup: 'İletişim', ciz: eposta },
   { id: 'silme', ad: 'Hesap silme', ikon: 'silme', grup: 'İletişim', ciz: silme },
   { id: 'paketler', ad: 'Paketler', ikon: 'paket', grup: 'Satış', ciz: paketler },
   { id: 'muhasebe', ad: 'Genel muhasebe', ikon: 'para', grup: 'Satış', ciz: muhasebe },
   { id: 'gelir', ad: 'Gelir ve ödemeler', ikon: 'para', grup: 'Satış', ciz: gelir },
   { id: 'icerik', ad: 'Site içeriği', ikon: 'metin', grup: 'Site', ciz: icerik },
+  { id: 'rehber', ad: 'Gezilecek yerler', ikon: 'konum', grup: 'Site', ciz: rehber },
   { id: 'iletisim', ad: 'Destek ve bakım', ikon: 'bakim', grup: 'Site', ciz: iletisim },
   { id: 'yayin', ad: 'Yayın', ikon: 'yayin', grup: 'Site', ciz: yayin },
 ];
@@ -65,7 +68,7 @@ function kabuk(veri: Veri, ben: Kullanici) {
     cikis: () => veri.cikis(),
     komut: { yazi: 'Kişi, firma ya da bölüm ara…', ac: (git) => komutAc(b, izinli, git) },
     yanAlt: siteDurum,
-    sayac: (id) => (id === 'basvurular' ? yeniSay() : id === 'saha' ? b.sos.length : 0),
+    sayac: (id) => (id === 'basvurular' ? yeniSay() : id === 'destek' ? b.leads.filter((l) => l.tur === 'destek' && l.durum === 'yeni').length : id === 'saha' ? b.sos.length : 0),
     baslikSayac: () => yeniSay() + b.sos.length,
     dinle: (cb) => b.dinle(cb),
   });

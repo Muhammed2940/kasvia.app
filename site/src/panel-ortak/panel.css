@@ -1031,3 +1031,20 @@ td .yn-iskelet { padding: 4px 0; }
 .yn-bakim-sayfalar:disabled label { cursor: not-allowed; }
 .yn-bakim-hazir { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .yn-bakim-hazir select { flex: 1; min-width: 200px; }
+
+/* ---------- gezilecek yerler (yönetim > rehber) ---------- */
+.yn-rh-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.yn-rh-kart { display: flex; flex-direction: column; border: 1px solid var(--cizgi); border-radius: var(--r-o); background: var(--kart); overflow: hidden; }
+.yn-rh-kart.gizli { opacity: 0.62; }
+.yn-rh-gorsel { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--mint-acik); color: var(--em); }
+.yn-rh-gorsel img { width: 100%; height: 100%; object-fit: cover; }
+.yn-rh-govde { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 4px; }
+.yn-rh-islem { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 14px; margin-top: auto; }
+.yn-rh-form { display: flex; flex-direction: column; gap: 14px; }
+.yn-rh-harita { height: 300px; border-radius: 12px; border: 1px solid var(--cizgi); margin: 8px 0; }
+.yn-rh-onizleme { display: flex; align-items: center; justify-content: center; min-height: 120px; max-height: 280px; overflow: hidden; border-radius: 12px; background: var(--mint-acik); margin-bottom: 8px; }
+.yn-rh-onizleme img { width: 100%; max-height: 280px; object-fit: cover; }
+.yn-rh-liste { display: flex; flex-direction: column; gap: 10px; }
+.yn-rh-satir { border: 1px dashed var(--cizgi-koyu); border-radius: 12px; padding: 10px; }
+.yn-rh-satir-islem { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+.yn-onay-satir { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
