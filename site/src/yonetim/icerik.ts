@@ -6,7 +6,7 @@ import trJson from '../i18n/tr.json';
 import enJson from '../i18n/en.json';
 import arJson from '../i18n/ar.json';
 import type { Baglam, BolumId } from './baglam';
-import { YAYIN_ARALIK_DK, type IcerikBelgesi } from './tipler';
+import type { IcerikBelgesi } from './tipler';
 import { ayrilmaKontrolu, bildir, bos, boyutla, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kimlik, onayla, tarihSaat } from '../panel-ortak/ui';
 
 type Git = (b: BolumId, ek?: string) => void;
@@ -171,7 +171,7 @@ export function icerik(kok: HTMLElement, b: Baglam, git: Git) {
     el(
       'header',
       { class: 'yn-bolum-bas' },
-      el('div', {}, el('h2', {}, 'Site içeriği'), el('p', {}, `Bir sayfa seçin, sonra bölüm bölüm ilerleyin. Kaydettiğiniz metinler ${YAYIN_ARALIK_DK} dakika içinde sitede görünür.`)),
+      el('div', {}, el('h2', {}, 'Site içeriği'), el('p', {}, `Bir sayfa seçin, sonra bölüm bölüm ilerleyin. Kaydettiğiniz metinler Siteyi yayınla ile sitede görünür.`)),
       el('div', { class: 'yn-bas-sag' }, dugme('Yayın durumu', () => git('yayin'), 'sade', 'yayin')),
     ),
     el('div', { class: 'yn-icerik-duzen' }, liste, govde),
@@ -384,7 +384,7 @@ export function icerik(kok: HTMLElement, b: Baglam, git: Git) {
         const once = uzakB?.updated_at?.getTime() ?? 0;
         if ((simdi?.updated_at?.getTime() ?? 0) !== once && !(await onayla(`Bu sayfayı siz açtıktan sonra ${simdi?.updated_by_ad || 'başka biri'} kaydetti. Sizin kaydınız onun değişikliklerinin üstüne yazılacak. Devam edilsin mi?`, 'Üstüne yaz', true))) return;
         await b.veri.icerikKaydet(bu, veri);
-        bildir(`Kaydedildi. Site ${YAYIN_ARALIK_DK} dakika içinde kendiliğinden güncellenir.`);
+        bildir(`Kaydedildi. Siteye almak için menüden Siteyi yayınla'ya basın.`);
         await ac();
       } catch (e) {
         hataGoster(e);

@@ -7,7 +7,6 @@ import { BOLGELER, MEKAN_ID, MEKAN_TURLERI, type L10n, type MekanVerisi } from '
 import { alan, bildir, bos, doldur, dugme, el, hataGoster, hataKutu, ikon, onayla, onceYaz, pencere, rozet, yukleniyor } from '../panel-ortak/ui';
 import type { Baglam } from './baglam';
 import { gorselHazirla, type AiIstek, type PanelKayit } from './rehber-verisi';
-import { YAYIN_ARALIK_DK } from './tipler';
 
 type Temel = MekanVerisi & { id: string };
 type Dil = 'tr' | 'en' | 'ar';
@@ -81,7 +80,7 @@ export function rehber(kok: HTMLElement, b: Baglam) {
   doldur(kok,
     el('header', { class: 'yn-bolum-bas' },
       el('div', {}, el('h2', {}, 'Gezilecek yerler'),
-        el('p', {}, `Sitedeki Rehber sayfasında görünen yerler. Adını, metinlerini, görselini, konumunu değiştirebilir; yeri gizleyebilir ya da yeni yer ekleyebilirsiniz. Değişiklik en geç ${YAYIN_ARALIK_DK} dakikada siteye yansır.`)),
+        el('p', {}, `Sitedeki Rehber sayfasında görünen yerler. Adını, metinlerini, görselini, konumunu değiştirebilir; yeri gizleyebilir ya da yeni yer ekleyebilirsiniz. Değişiklikler Siteyi yayınla ile siteye geçer.`)),
       el('div', { class: 'yn-bas-sag' },
         dugme('Yapay zekâ ile ekle', () => aiPenceresi(b), 'ikincil', 'yildiz'),
         dugme('Yeni yer ekle', () => duzenle(b, null, null, durum.temel), 'ana', 'arti'))),
@@ -101,7 +100,7 @@ export function rehber(kok: HTMLElement, b: Baglam) {
     };
     doldur(aiKutu, el('section', { class: 'yn-kart yn-rh-ai' },
       el('header', {}, el('h3', {}, 'Yapay zekâ istekleri'),
-        el('p', { class: 'yn-alt-metin' }, `İstekler en geç ${YAYIN_ARALIK_DK} dakika içinde işlenmeye başlar; araştırma birkaç dakika sürer. Hazır olan yer gizli taslak olarak eklenir: kontrol edip "Göster" ile yayınlayın.`)),
+        el('p', { class: 'yn-alt-metin' }, `İstekler Siteyi yayınla > GitHub'da "Run workflow" ile işlenir; araştırma birkaç dakika sürer. Hazır olan yer gizli taslak olarak eklenir: kontrol edip "Göster" ile yayınlayın.`)),
       el('ul', {}, l.map((x) => el('li', {},
         el('div', {}, el('strong', {}, x.ad), ' ', rozet(...etiket[x.durum]), x.durum === 'tamam' && !x.gorsel ? ' ' : null,
           x.durum === 'tamam' && !x.gorsel ? rozet('Görsel yok', 'yn-r-sonuk') : null,
@@ -318,7 +317,7 @@ function duzenle(b: Baglam, temel: Temel | null, p: PanelKayit | null, hepsi: Te
     const siraNo = sira.value ? Math.max(1, Math.round(Number(sira.value))) : null;
     await b.veri.rehber.kaydet(id, { veri, durum: p?.durum ?? 'aktif', yeni, sira: siraNo, gorselKaldir: gorselKaldir.checked, gorselYazar: yazar.value.trim() });
     await b.veri.rehber.notKaydet(id, icNot.value).catch(() => {});
-    bildir(`Kaydedildi. En geç ${YAYIN_ARALIK_DK} dakikada sitede.${yeni && !p ? ' Şimdi görsel ekleyebilirsiniz.' : ''}`);
+    bildir(`Kaydedildi. Siteye almak için Siteyi yayınla'ya basın.${yeni && !p ? ' Şimdi görsel ekleyebilirsiniz.' : ''}`);
     if (yeni && !p) {
       // Yeni yer: kayıttan sonra görsel eklenebilsin diye pencere kayıtla yeniden açılır.
       setTimeout(() => duzenle(b, null, { id, veri, durum: 'aktif', yeni: true, sira: siraNo, gorselId: '', gorselKaldir: false, gorselYazar: '', guncellendi: null, guncelleyen: '' }, hepsi), 50);

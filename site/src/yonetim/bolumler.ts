@@ -5,7 +5,7 @@ import { BAKIM_HAZIR, BAKIM_SAYFALARI } from '../lib/bakim';
 import { fiyatMetni, PAKET_IDLER, PAKET_ONEK, PAKET_VARSAYILAN, type PaketId, type UcDil } from '../lib/paket';
 import type { Baglam, BolumId } from './baglam';
 import { DURUM_SINIF, epostaPenceresi, uzerimeAl } from './basvurular';
-import { DURUM_AD, LEAD_TUR_KISA, YAYIN_ARALIK_DK, yayinBekliyor, type Eposta, type Hak, type HakEdis, type Lead, type Paket, type SatinAlma } from './tipler';
+import { DURUM_AD, LEAD_TUR_KISA, yayinBekliyor, type Eposta, type Hak, type HakEdis, type Lead, type Paket, type SatinAlma } from './tipler';
 import { alan, bildir, bos, boyutla, csvIndir, doldur, dugme, el, hataGoster, hataKutu, ikon, iskelet, kart, onayla, onceYaz, para, pencere, rozet, sayiYaz, tarihKisa, tarihSaat, yukleniyor } from '../panel-ortak/ui';
 
 type Git = (b: BolumId, ek?: string) => void;
@@ -199,8 +199,8 @@ export function genel(kok: HTMLElement, b: Baglam, git: Git) {
     const bekleyen = yayinBekliyor(y);
     doldur(durumSerit,
       a ? (a.web_bakim ? rozet('Bakımda', 'yn-r-kotu') : a.web_bakim_sayfalar.length ? rozet(`${a.web_bakim_sayfalar.length} sayfa bakımda`, 'yn-r-kotu') : rozet('Site yayında', 'yn-r-iyi')) : rozet('Durum okunamadı', 'yn-r-sonuk'),
-      y ? (bekleyen ? rozet('Yayına giriyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi')) : null,
-      el('span', {}, bekleyen ? `değişiklik ${onceYaz(y!.son_icerik_at)}, ${YAYIN_ARALIK_DK} dk içinde sitede` : y?.yayinlandi_at ? `son yayın ${onceYaz(y.yayinlandi_at)}` : ''),
+      y ? (bekleyen ? rozet('Yayın bekliyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi')) : null,
+      el('span', {}, bekleyen ? `değişiklik ${onceYaz(y!.son_icerik_at)}, yayın bekliyor` : y?.yayinlandi_at ? `son yayın ${onceYaz(y.yayinlandi_at)}` : ''),
       b.yetkili('yayin') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('yayin') }, 'Yayın', ikon('ileri', 16)) : null,
       (a?.web_bakim || a?.web_bakim_sayfalar.length) && b.yetkili('iletisim') ? el('button', { type: 'button', class: 'yn-bag yn-sag', onclick: () => git('iletisim') }, 'Bakım ayarı', ikon('ileri', 16)) : null,
     );
@@ -439,7 +439,7 @@ function paketDuzenle(b: Baglam, p0: Paket, yenile: () => void) {
           if (!y.maddeler.length) throw new Error('En az bir madde (Türkçe) gerekli');
           if (y.fiyat !== p0.fiyat && !(await onayla(`Fiyat ${fiyatMetni('tr', p0.fiyat, p0.para)} → ${fiyatMetni('tr', y.fiyat, y.para)} olacak. Emin misiniz?`, 'Fiyatı değiştir'))) return false;
           await b.veri.paketKaydet(y);
-          bildir(`Paket kaydedildi. Site ${YAYIN_ARALIK_DK} dakika içinde kendiliğinden güncellenir.`);
+          bildir(`Paket kaydedildi. Siteye almak için menüden Siteyi yayınla'ya basın.`);
           yenile();
         },
       },
@@ -656,7 +656,7 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
         kart(
           'Destek iletişim bilgileri',
           el('div', { class: 'yn-form' }, el('div', { class: 'yn-ikili' }, alan('Telefon 1', t1), alan('Telefon 2', t2)), alan('WhatsApp', wa, 'Uluslararası biçim önerilir: +90 555 …'), el('div', { class: 'yn-ikili' }, alan('E-posta 1', e1), alan('E-posta 2', e2))),
-          el('p', { class: 'yn-ipucu' }, `Uygulama hemen görür; sitedeki Destek sayfası ${YAYIN_ARALIK_DK} dakika içinde kendiliğinden güncellenir.`),
+          el('p', { class: 'yn-ipucu' }, `Uygulama hemen görür; sitedeki Destek sayfası Siteyi yayınla ile güncellenir.`),
           el('div', { class: 'yn-kart-alt' }, dugme('Kaydet', async () => {
             for (const e of [e1, e2]) if (e.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value.trim())) throw new Error(`Geçersiz e-posta: ${e.value}`);
             await b.veri.ayarlarKaydet({ support_phone_1: t1.value.trim(), support_phone_2: t2.value.trim(), support_whatsapp: wa.value.trim(), support_email_1: e1.value.trim(), support_email_2: e2.value.trim() });
@@ -668,7 +668,7 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
           el('div', { class: 'yn-form' },
             alan('Google Play (Android)', play, 'Uygulamanın Play Store sayfası.'),
             alan('App Store (iOS)', ios, 'Uygulamanın App Store sayfası.')),
-          el('p', { class: 'yn-ipucu' }, `Sitedeki "Google Play" / "App Store" düğmeleri ${YAYIN_ARALIK_DK} dakika içinde bu bağlantılara gider. Boş bırakılan mağaza sitede "Yakında" görünür.`),
+          el('p', { class: 'yn-ipucu' }, `Sitedeki "Google Play" / "App Store" düğmeleri Siteyi yayınla'dan sonra bu bağlantılara gider. Boş bırakılan mağaza sitede "Yakında" görünür.`),
           el('div', { class: 'yn-kart-alt' }, dugme('Kaydet', async () => {
             const kontrol = (i: HTMLInputElement, alanAd: string, desen: RegExp) => {
               const v = i.value.trim();
@@ -764,7 +764,7 @@ export function eposta(kok: HTMLElement, b: Baglam, git: Git) {
 // =====================================================================================
 export function yayin(kok: HTMLElement, b: Baglam) {
   const govde = el('div', {}, yukleniyor());
-  doldur(kok, bolumBas('Yayın', `Panelde kaydedilen metin, paket ve destek bilgileri siteye kendiliğinden geçer: GitHub her ${YAYIN_ARALIK_DK} dakikada bir değişiklik var mı bakar, varsa siteyi yeniden derler (1–3 dakika). Bakım modu beklemeden, en geç 2 dakikada geçerli olur.`), govde);
+  doldur(kok, bolumBas('Yayın', `Panelde kaydedilen metin, paket, destek bilgileri ve gezilecek yerler siteye bu sayfadan yayınlanınca geçer (GitHub'ın kendiliğinden yayını düzenli çalışmıyor, ona güvenmeyin). Yayın 1–3 dakika sürer. Bakım modu yayın beklemeden, en geç 2 dakikada geçerli olur.`), govde);
   const ciz = async () => {
     const y = await b.veri.yayinDurumu();
     const bekleyen = yayinBekliyor(y);
@@ -778,7 +778,7 @@ export function yayin(kok: HTMLElement, b: Baglam) {
           el(
             'ul',
             { class: 'yn-durum-liste' },
-            el('li', {}, bekleyen ? rozet('Yayına giriyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi'), el('span', {}, bekleyen ? `Kaydedilen değişiklik en geç ${YAYIN_ARALIK_DK + 3} dakika içinde sitede.` : 'Sitedeki içerik paneldekiyle aynı.')),
+            el('li', {}, bekleyen ? rozet('Yayın bekliyor', 'yn-r-yeni') : rozet('Güncel', 'yn-r-iyi'), el('span', {}, bekleyen ? 'Kaydedilen değişiklik henüz sitede değil: sağdaki düğmeyle yayınlayın.' : 'Sitedeki içerik paneldekiyle aynı.')),
             el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Panelde son değişiklik'), el('span', {}, tarihSaat(y.son_icerik_at))),
             el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Sitenin son yayını'), el('span', {}, y.yayinlandi_at ? `${tarihSaat(y.yayinlandi_at)} (${onceYaz(y.yayinlandi_at)})` : '—')),
             y.istendi_at ? el('li', {}, el('span', { class: 'yn-alt-metin' }, 'Son elle yayın isteği'), el('span', {}, `${tarihSaat(y.istendi_at)} · ${y.istendi_by_ad}`)) : null,
@@ -787,7 +787,7 @@ export function yayin(kok: HTMLElement, b: Baglam) {
         ),
         kart(
           'Beklemeden yayınla',
-          API_HAZIR ? el('div', { class: 'yn-form' }, alan('Not', not)) : el('p', { class: 'yn-alt-metin' }, `Acil bir düzeltmeyi ${YAYIN_ARALIK_DK} dakika beklemeden yayınlamak için GitHub'da iş akışını elle başlatın: açılan sayfada sağdaki "Run workflow" düğmesine, sonra yeşil "Run workflow"a basın. Site 1–3 dakikada güncellenir.`),
+          API_HAZIR ? el('div', { class: 'yn-form' }, alan('Not', not)) : el('p', { class: 'yn-alt-metin' }, `Aşağıdaki düğme GitHub'ı açar (GitHub hesabınızla giriş yapmış olmalısınız). Açılan sayfada sağdaki "Run workflow" düğmesine, sonra yeşil "Run workflow"a basın. Site 1–3 dakikada güncellenir; bekleyen yapay zekâ istekleri de bu sırada işlenir.`),
           el('div', { class: 'yn-kart-alt' },
             API_HAZIR
               ? dugme('Yayınla', async () => {
