@@ -52,6 +52,7 @@ const IKON: Record<string, string> = {
   disari: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   kullanici: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-7 9a7 7 0 0 1 14 0',
   yenile: 'M20 11a8 8 0 1 0-2 5.3M20 4v7h-7',
+  yildiz: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
   menu: 'M4 6h16M4 12h16M4 18h16',
   onay: 'M5 12l5 5L20 7',
   goz: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',

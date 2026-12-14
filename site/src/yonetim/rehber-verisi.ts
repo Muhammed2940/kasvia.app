@@ -2,7 +2,7 @@
 // Site derlemede okur (tool/firestore_aktar.mjs → data/rehber-panel.json); birleşim kuralı lib/rehber-panel.ts.
 // Sözleşme: docs/YONETIM_SOZLESME.md. Görseller Firestore'da (Spark planında Storage yok): WebP, en çok ~700 KB.
 import {
-  deleteDoc, deleteField, doc, getDoc, onSnapshot, collection, serverTimestamp, setDoc, writeBatch, type Firestore,
+  addDoc, deleteDoc, deleteField, doc, getDoc, limit, onSnapshot, orderBy, query, collection, serverTimestamp, setDoc, writeBatch, type Firestore,
 } from 'firebase/firestore';
 import type { MekanVerisi } from '../lib/rehber-panel';
 import type { Kullanici } from './tipler';
@@ -18,6 +18,18 @@ export type PanelKayit = {
   gorselYazar: string;
   guncellendi: Date | null;
   guncelleyen: string;
+};
+/** "Yapay zekâ ile ekle" isteği (rehber_ai_istekleri); işleyen: GitHub Actions (tool/rehber_ai/isle.mjs). */
+export type AiIstek = {
+  id: string;
+  ad: string;
+  ipucu: string;
+  durum: 'bekliyor' | 'isleniyor' | 'tamam' | 'hata';
+  hata: string;
+  mekanId: string;
+  gorsel: boolean;
+  isteyen: string;
+  zaman: Date | null;
 };
 export type KayitGirdisi = Omit<PanelKayit, 'id' | 'gorselId' | 'guncellendi' | 'guncelleyen'>;
 
@@ -90,6 +102,32 @@ export class RehberVerisi {
   }
 
   /** Personelin iç notu (sitede görünmez). */
+  aiDinle(oku: (l: AiIstek[]) => void, hata: (e: Error) => void) {
+    return onSnapshot(query(collection(this.db, 'rehber_ai_istekleri'), orderBy('created_at', 'desc'), limit(20)), (s) => {
+      oku(s.docs.map((d) => {
+        const x = d.data();
+        const durum = ['bekliyor', 'isleniyor', 'tamam', 'hata'].includes(x.durum) ? x.durum : 'bekliyor';
+        return {
+          id: d.id, ad: String(x.ad ?? ''), ipucu: String(x.ipucu ?? ''), durum, hata: String(x.hata ?? ''),
+          mekanId: typeof x.mekan_id === 'string' ? x.mekan_id : '', gorsel: x.gorsel === true,
+          isteyen: String(x.isteyen_ad ?? ''), zaman: x.guncellendi?.toDate?.() ?? x.created_at?.toDate?.() ?? null,
+        };
+      }));
+    }, hata);
+  }
+
+  async aiIste(ad: string, ipucu: string) {
+    const ben = this.oturum();
+    await addDoc(collection(this.db, 'rehber_ai_istekleri'), {
+      ad: ad.trim().slice(0, 120), ipucu: ipucu.trim().slice(0, 500), durum: 'bekliyor', hata: '',
+      isteyen_uid: ben.uid, isteyen_ad: ben.ad.slice(0, 120), created_at: serverTimestamp(),
+    });
+  }
+
+  aiSil(id: string) {
+    return deleteDoc(doc(this.db, 'rehber_ai_istekleri', id));
+  }
+
   async notOku(id: string) {
     const s = await getDoc(doc(this.db, 'rehber_notlari', id));
     const v = s.data()?.not;

@@ -1048,3 +1048,8 @@ td .yn-iskelet { padding: 4px 0; }
 .yn-rh-satir { border: 1px dashed var(--cizgi-koyu); border-radius: 12px; padding: 10px; }
 .yn-rh-satir-islem { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
 .yn-onay-satir { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
+/* Gezilecek yerler: yapay zekâ istekleri */
+.yn-rh-ai { margin: 0 0 16px; }
+.yn-rh-ai ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.yn-rh-ai li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--zemin, #F3F8F4); }
+.yn-rh-ai li p { margin: 4px 0 0; }

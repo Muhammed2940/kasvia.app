@@ -135,6 +135,20 @@ Derlemede `tool/firestore_aktar.mjs` → `site/src/data/rehber-panel.json` + `si
 `store_url_android` (https://play.google.com/…), `store_url_ios` (https://apps.apple.com/…). Yönetim > Destek ve bakım.
 Derlemede `site/src/data/magaza.json` → `config.ts MAGAZA` (boşsa `data/ayarlar.json`, o da boşsa "Yakında").
 
+### Yapay zekâ ile yer ekle (Gezilecek yerler) — sahip isteği 2026-12-14
+- Panel `rehber_ai_istekleri/{id}` açar: `{ad, ipucu, durum:'bekliyor', hata:'', isteyen_uid, isteyen_ad, created_at}`
+  (yalnız `isGlobal`; panel güncelleyemez, okur ve siler).
+- İşleyen: GitHub Actions `rehber-ai.yml` (web dalı), main dalındaki `site-zamanli.yml` 10 dakikada bir çağırır.
+  Program `tool/rehber_ai/isle.mjs` (servis hesabıyla, kurallardan muaf):
+  1. `bekliyor` → `isleniyor` (işlem içinde sahiplenir; 45 dk takılan `hata` olur), bir çalıştırmada en çok 3 istek.
+  2. Claude (`claude-opus-5-5`) web araması + sayfa okuma ile araştırır, sonra yapılandırılmış çıktıyla mekân biçimine çevirir.
+  3. Doğrulama: koordinat Hicaz kutusunda, kimlik `MEKAN_ID`, kimlik çakışırsa `_2`…; yalnız https kaynak.
+  4. Yazar: `rehber_mekanlar/{id}` (`durum:'gizli'`, `yeni:true`, `updated_by_uid:'yapay_zeka'`), `rehber_notlari/{id}`
+     (kontrol edilecekler + kullanılan adresler), varsa Wikimedia Commons özgür lisanslı görsel → `rehber_gorseller`.
+  5. İstek: `durum:'tamam'`, `mekan_id`, `gorsel` (bool) ya da `durum:'hata'`, `hata`.
+- Gizli anahtarlar yalnız GitHub Secrets'ta: `ANTHROPIC_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`. Yoksa iş atlanır.
+- Taslak sitede görünmez; personel kontrol edip "Göster" ile yayınlar.
+
 ### Destek talepleri
 Site formu → PHP `/v1/web/lead` (tur `destek`) → `leads` + `config.php bildirim_eposta` adresine e-posta.
 Yönetim > İletişim > "Destek talepleri" yalnız `tur == 'destek'` kayıtlarını gösterir (Başvurular ekranı, sabit tür).

@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import { BOLGELER, MEKAN_ID, MEKAN_TURLERI, type L10n, type MekanVerisi } from '../lib/rehber-panel';
 import { alan, bildir, bos, doldur, dugme, el, hataGoster, hataKutu, ikon, onayla, onceYaz, pencere, rozet, yukleniyor } from '../panel-ortak/ui';
 import type { Baglam } from './baglam';
-import { gorselHazirla, type PanelKayit } from './rehber-verisi';
+import { gorselHazirla, type AiIstek, type PanelKayit } from './rehber-verisi';
 import { YAYIN_ARALIK_DK } from './tipler';
 
 type Temel = MekanVerisi & { id: string };
@@ -75,17 +75,47 @@ function bolum(baslik: string, aciklama: string, ...cocuk: (Node | null)[]) {
 
 export function rehber(kok: HTMLElement, b: Baglam) {
   const govde = el('div', {}, yukleniyor());
+  const aiKutu = el('div', {});
   const ara = el('input', { type: 'search', class: 'yn-ara', placeholder: 'Yer adı ara…', 'aria-label': 'Yer ara' });
   const bolgeSec = el('select', { 'aria-label': 'Bölge' }, el('option', { value: '' }, 'Tüm bölgeler'), Object.entries(BOLGELER).map(([k, v]) => el('option', { value: k }, v)));
   doldur(kok,
     el('header', { class: 'yn-bolum-bas' },
       el('div', {}, el('h2', {}, 'Gezilecek yerler'),
         el('p', {}, `Sitedeki Rehber sayfasında görünen yerler. Adını, metinlerini, görselini, konumunu değiştirebilir; yeri gizleyebilir ya da yeni yer ekleyebilirsiniz. Değişiklik en geç ${YAYIN_ARALIK_DK} dakikada siteye yansır.`)),
-      el('div', { class: 'yn-bas-sag' }, dugme('Yeni yer ekle', () => duzenle(b, null, null, durum.temel), 'ana', 'arti'))),
+      el('div', { class: 'yn-bas-sag' },
+        dugme('Yapay zekâ ile ekle', () => aiPenceresi(b), 'ikincil', 'yildiz'),
+        dugme('Yeni yer ekle', () => duzenle(b, null, null, durum.temel), 'ana', 'arti'))),
+    aiKutu,
     el('div', { class: 'yn-suzgec' }, ara, bolgeSec),
     govde);
 
-  const durum: { temel: Temel[]; foto: Record<string, string>; panel: Map<string, PanelKayit> | null; hata: Error | null } = { temel: [], foto: {}, panel: null, hata: null };
+  const durum: { temel: Temel[]; foto: Record<string, string>; panel: Map<string, PanelKayit> | null; hata: Error | null; ai: AiIstek[] } = { temel: [], foto: {}, panel: null, hata: null, ai: [] };
+
+  // Yapay zekâ istekleri: son 20; bitmiş olanlar 7 gün sonra listeden düşer (kayıt kalır, silinebilir).
+  const aiCiz = () => {
+    const hafta = Date.now() - 7 * 86400_000;
+    const l = durum.ai.filter((x) => x.durum === 'bekliyor' || x.durum === 'isleniyor' || (x.zaman?.getTime() ?? 0) > hafta);
+    if (!l.length) return doldur(aiKutu);
+    const etiket: Record<AiIstek['durum'], [string, string]> = {
+      bekliyor: ['Sırada', 'yn-r-sonuk'], isleniyor: ['Araştırılıyor', 'yn-r-bilgi'], tamam: ['Taslak hazır', 'yn-r-yeni'], hata: ['Olmadı', 'yn-r-kotu'],
+    };
+    doldur(aiKutu, el('section', { class: 'yn-kart yn-rh-ai' },
+      el('header', {}, el('h3', {}, 'Yapay zekâ istekleri'),
+        el('p', { class: 'yn-alt-metin' }, `İstekler en geç ${YAYIN_ARALIK_DK} dakika içinde işlenmeye başlar; araştırma birkaç dakika sürer. Hazır olan yer gizli taslak olarak eklenir: kontrol edip "Göster" ile yayınlayın.`)),
+      el('ul', {}, l.map((x) => el('li', {},
+        el('div', {}, el('strong', {}, x.ad), ' ', rozet(...etiket[x.durum]), x.durum === 'tamam' && !x.gorsel ? ' ' : null,
+          x.durum === 'tamam' && !x.gorsel ? rozet('Görsel yok', 'yn-r-sonuk') : null,
+          el('span', { class: 'yn-alt-metin' }, ` · ${x.isteyen || 'Personel'} · ${onceYaz(x.zaman)}`),
+          x.hata ? el('p', { class: 'yn-alt-metin' }, x.hata) : null),
+        el('div', { class: 'yn-rh-islem' },
+          x.durum === 'tamam' && x.mekanId && durum.panel?.get(x.mekanId)
+            ? dugme('Taslağı aç', () => duzenle(b, null, durum.panel!.get(x.mekanId)!, durum.temel), 'ikincil', 'not') : null,
+          x.durum === 'hata' ? dugme('Yeniden dene', async () => {
+            await b.veri.rehber.aiIste(x.ad, x.ipucu);
+            await b.veri.rehber.aiSil(x.id);
+          }, 'sade', 'yenile') : null,
+          x.durum !== 'isleniyor' ? dugme('Listeden kaldır', () => b.veri.rehber.aiSil(x.id), 'sade', 'silme') : null))))));
+  };
   let kapat = () => {};
   Promise.all([import('../data/rehber.json'), import('../data/mekan-foto.json')]).then(([r, f]) => {
     durum.temel = (r.default as unknown as { mekanlar: Temel[] }).mekanlar;
@@ -93,7 +123,9 @@ export function rehber(kok: HTMLElement, b: Baglam) {
       ...Object.fromEntries(Object.entries(f.default as Record<string, { dosya: string }>).map(([id, x]) => [id, x.dosya])),
       mescid_i_haram: '/img/rehber/mescid-i-haram.webp', mescid_i_nebevi: '/img/rehber/mescid-i-nebevi.webp',
     };
-    kapat = b.veri.rehber.dinle((m) => ((durum.panel = m), (durum.hata = null), ciz()), (e) => ((durum.hata = e), ciz()));
+    const k1 = b.veri.rehber.dinle((m) => ((durum.panel = m), (durum.hata = null), ciz()), (e) => ((durum.hata = e), ciz()));
+    const k2 = b.veri.rehber.aiDinle((l) => ((durum.ai = l), aiCiz()), () => doldur(aiKutu));
+    kapat = () => (k1(), k2());
   }, (e) => doldur(govde, hataKutu(e)));
 
   const ciz = () => {
@@ -335,4 +367,24 @@ function duzenle(b: Baglam, temel: Temel | null, p: PanelKayit | null, hepsi: Te
       doldur(harita, el('p', { class: 'yn-alt-metin' }, 'Harita yüklenemedi; koordinatları elle yazın.'));
     }
   });
+}
+
+/** Yeni yer adını alır; araştırmayı GitHub Actions'taki program yapar (tool/rehber_ai/isle.mjs). */
+function aiPenceresi(b: Baglam) {
+  const ad = el('input', { type: 'text', maxlength: '120', placeholder: 'Örn. Cebel-i Sevr, Mescid-i Cin, Mîkat Zülhuleyfe' });
+  const ipucu = el('textarea', { rows: '3', maxlength: '500', placeholder: 'İsteğe bağlı: şehir, başka adı, hangi bilgilere ağırlık verilsin…' });
+  const form = el('div', { class: 'yn-form' },
+    el('p', {}, 'Yapay zekâ yeri web\'de araştırır (TDV İslâm Ansiklopedisi, Diyanet ve benzeri güvenilir kaynaklar): konum, tarihçe, siyer olayları, fazilet, ziyaret adabı, pratik bilgiler ve kaynaklar. Wikimedia Commons\'ta özgür lisanslı fotoğraf varsa görsel de eklenir.'),
+    el('p', { class: 'yn-ipucu' }, 'Sonuç sitede hemen görünmez: gizli taslak olarak eklenir, personel notunda kontrol edilecek noktalar yazar. Metinleri ve rivayetlerin kaynaklarını kontrol edip "Göster" ile yayınlayın.'),
+    alan('Yerin adı', ad), alan('Not', ipucu));
+  pencere('Yapay zekâ ile yer ekle', form, [{ metin: 'Vazgeç' }, { metin: 'Araştır ve ekle', tur: 'ana', tik: async () => {
+    if (ad.value.trim().length < 2) {
+      bildir('Yerin adını yazın.');
+      ad.focus();
+      return false;
+    }
+    await b.veri.rehber.aiIste(ad.value, ipucu.value);
+    bildir('İstek alındı. Taslak hazır olunca bu sayfadaki "Yapay zekâ istekleri" listesinde görünür.');
+  } }]);
+  requestAnimationFrame(() => ad.focus());
 }

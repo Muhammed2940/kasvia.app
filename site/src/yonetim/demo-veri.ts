@@ -68,6 +68,10 @@ export class DemoVeri {
       sil: async (k: { id: string }) => (m.delete(k.id), yay()),
       notOku: async () => '',
       gorselAdresi: async () => '',
+      aiDinle: (oku: (l: unknown[]) => void) => (setTimeout(() => oku([]), 100), () => {}),
+      aiIste: async () => {
+        throw new Error('Demo modunda yapay zekâ araştırması çalışmaz.');
+      },
     };
     return new Proxy({}, { get: (_t, k: string) => ozel[k] ?? (async () => undefined) }) as Veri['rehber'];
   })();

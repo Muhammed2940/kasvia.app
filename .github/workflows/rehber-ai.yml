@@ -1,0 +1,61 @@
+# Yönetim > Gezilecek yerler > "Yapay zekâ ile ekle" isteklerini işler (tool/rehber_ai/isle.mjs).
+# main dalındaki site-zamanli.yml 10 dakikada bir çağırır (workflow_call). Bekleyen istek yoksa hemen çıkar.
+# Gerekli gizli anahtarlar (depo > Settings > Secrets and variables > Actions):
+#   ANTHROPIC_API_KEY         Claude API anahtarı (Claude Console)
+#   FIREBASE_SERVICE_ACCOUNT  Firebase servis hesabı JSON'u (Firebase konsolu > Proje ayarları > Hizmet hesapları)
+# İkisi de tanımlı değilse iş sessizce atlanır.
+name: Rehber yapay zeka
+
+on:
+  workflow_call:
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: false
+      FIREBASE_SERVICE_ACCOUNT:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehber-ai
+  cancel-in-progress: false
+
+jobs:
+  isle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: Anahtarlar var mı
+        id: anahtar
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ] || [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "ANTHROPIC_API_KEY ya da FIREBASE_SERVICE_ACCOUNT tanımlı değil; atlandı."
+            echo "yok=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.anahtar.outputs.yok != '1'
+        with:
+          ref: web
+          sparse-checkout: |
+            tool/rehber_ai
+            site/src/data/rehber.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        if: steps.anahtar.outputs.yok != '1'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tool/rehber_ai/package-lock.json
+
+      - name: İstekleri işle
+        if: steps.anahtar.outputs.yok != '1'
+        working-directory: tool/rehber_ai
+        run: |
+          npm ci --no-audit --no-fund
+          node isle.mjs
