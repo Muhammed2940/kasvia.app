@@ -1,5 +1,5 @@
 ---
-// Surre simgesi, yanında site adı yazıldığı için dekoratiftir.
+// Rıhven simgesi, yanında site adı yazıldığı için dekoratiftir.
 interface Props {
   boyut?: number;
   koyu?: boolean;
@@ -9,22 +9,22 @@ const { boyut = 44, koyu = false, class: sinif } = Astro.props;
 ---
 
 <span
-  class:list={['surre-simge shrink-0 select-none', koyu && 'surre-simge-koyu', sinif]}
+  class:list={['rihven-simge shrink-0 select-none', koyu && 'rihven-simge-koyu', sinif]}
 >
-  <img src="/img/surre-simge.png" alt="" width={boyut} height={boyut} decoding="async" />
+  <img src="/img/rihven-simge.png" alt="" width={boyut} height={boyut} decoding="async" />
 </span>
 
 <style>
-  .surre-simge {
+  .rihven-simge {
     display: grid;
     place-items: center;
     overflow: hidden;
     border-radius: 0.75rem;
   }
-  .surre-simge-koyu {
+  .rihven-simge-koyu {
     background: #f3f8f4;
   }
-  .surre-simge img {
+  .rihven-simge img {
     display: block;
   }
 </style>

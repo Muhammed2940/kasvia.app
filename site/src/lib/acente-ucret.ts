@@ -1,4 +1,4 @@
-// Surre'nin acente ücreti: yönetim paneli (Acenteler > muhasebe) ve acente paneli (Surre ödemeleri)
+// Rıhven'in acente ücreti: yönetim paneli (Acenteler > muhasebe) ve acente paneli (Rıhven ödemeleri)
 // belgeyi AYNI işlevle okur (ucretOku) ve AYNI işlevle hesaplar (ucretHesapla); iki taraf aynı rakamı görür.
 // Tutarlar kuruş. Belge: acente_ucretleri/{acenteId} = {donem, tutar, kisi_basi, baslangic, not, duzenleyen_uid, zaman}
 //   donem: aylik | yillik | yok  → paket (dönem borcu "Dönem borcu ekle" ile kesilir, tutarı `tutar`)

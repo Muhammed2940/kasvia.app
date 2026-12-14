@@ -1,4 +1,4 @@
-# Surre – www.__ALAN__ (statik Astro çıktısı)
+# Rıhven – www.__ALAN__ (statik Astro çıktısı)
 # Bu dosya derlemede src/htaccess.tpl'den üretilir; dist/.htaccess'i elle düzenlemeyin.
 
 Options -Indexes

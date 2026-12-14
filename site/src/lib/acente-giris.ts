@@ -1,4 +1,4 @@
-// Acenteye özel giriş adresi: surre.app/<slug>/ → acentenin logosuyla acente paneli girişi.
+// Acenteye özel giriş adresi: rihven.app/<slug>/ → acentenin logosuyla acente paneli girişi.
 // Veri: Firestore acente_girisleri/{slug} (herkese açık okuma; yazma isGlobal, uygulama deposu kuralları).
 // Derlemede tool/firestore_aktar.mjs → src/data/acente-girisleri.json → src/pages/[acente]/index.astro.
 // Yönetim > Acenteler formu adresi buradaki kurallarla denetler. Plan: docs/PANEL_PLAN.md
@@ -9,7 +9,7 @@ export const SLUG_DESENI = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 /** Sitenin kendi adresleriyle ve sistem yollarıyla çakışamaz. */
 export const AYRILMIS = new Set([
   'tr', 'en', 'ar', 't', 'yonetim', 'acente-paneli', 'acente', 'esnaf', 'rehber', 'destek', 'paketler', 'ozellikler',
-  'hakkimizda', 'hesap-silme', 'full-umre', 'yasal', 'img', 'api', 'www', 'panel', 'admin', 'giris', 'login', 'surre',
+  'hakkimizda', 'hesap-silme', 'full-umre', 'yasal', 'img', 'api', 'www', 'panel', 'admin', 'giris', 'login', 'rihven',
   'isletme', 'sitemap', 'robots', 'favicon', 'bakim', 'yayin', 'assets', '404', 'umre', 'hac',
 ]);
 

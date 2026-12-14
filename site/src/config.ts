@@ -20,7 +20,7 @@ export const API_URL = `https://api.${ALAN}`;
 export const TAKIP_KAYNAK: 'firebase' | 'api' = 'firebase';
 export const RTDB_URL = 'https://umrerehberim-cc99e-default-rtdb.firebaseio.com';
 
-export const SITE_ADI = 'SURRE';
+export const SITE_ADI = 'RIHVEN';
 
 /** Firebase projesi (yalnız herkese açık platform_settings/app okuması için, derleme anında). */
 export const FIREBASE_PROJE = 'umrerehberim-cc99e';
@@ -85,4 +85,4 @@ export const FIREBASE_WEB = {
 /** PHP servisi (api.ALAN) kurulu mu? Kurulum durduruldu; panel e-posta/yayın/dosya için kullanır. */
 export const API_HAZIR = false; // PHP kurulumu durduruldu; alan adı değişse de uçlar açılmaz.
 /** PHP yokken: site 10 dakikada bir kendiliğinden güncellenir (main dalı site-zamanli.yml); hemen yayın için bu sayfada "Run workflow". */
-export const YAYIN_ELLE_URL = 'https://github.com/Muhammed2940/surre.app/actions/workflows/site-zamanli.yml';
+export const YAYIN_ELLE_URL = 'https://github.com/Muhammed2940/rihven/actions/workflows/site-zamanli.yml';

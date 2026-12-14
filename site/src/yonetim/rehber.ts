@@ -208,7 +208,7 @@ function duzenle(b: Baglam, temel: Temel | null, p: PanelKayit | null, hepsi: Te
   const onizleme = el('div', { class: 'yn-rh-onizleme' });
   let gorselId = p?.gorselId ?? '';
   const gorselKaldir = el('input', { type: 'checkbox', checked: p?.gorselKaldir === true });
-  const yazar = el('input', { type: 'text', maxlength: '120', value: p?.gorselYazar ?? '', placeholder: 'ör. © Surre / fotoğrafçı adı' });
+  const yazar = el('input', { type: 'text', maxlength: '120', value: p?.gorselYazar ?? '', placeholder: 'ör. © Rıhven / fotoğrafçı adı' });
   const onizle = async () => {
     const src = gorselId ? await b.veri.rehber.gorselAdresi(gorselId).catch(() => '') : !gorselKaldir.checked && temelFoto ? siteYolu(temelFoto) : '';
     doldur(onizleme, src ? el('img', { src, alt: 'Önizleme' }) : el('span', { class: 'yn-alt-metin' }, 'Görsel yok: sitede türüne göre ikonlu yer tutucu görünür.'));

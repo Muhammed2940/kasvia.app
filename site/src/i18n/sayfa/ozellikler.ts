@@ -33,7 +33,7 @@ type Anahtar =
 
 export const OZELLIKLER: SayfaSozluk<Anahtar> = {
   tr: {
-    baslik: 'Surre’nin Özellikleri',
+    baslik: 'Rıhven’in Özellikleri',
     alt: 'Umre yolculuğunuzda ibadetlerinizi doğru, güvenli ve huzurlu şekilde yaşamanız için geliştirilmiş kapsamlı özellikler.',
     aciklama: 'İbadet asistanı, Mekke ve Medine rehberi, internetsiz sesli rehber, aile takibi ve grup telsizi.',
     ibadetBaslik: 'İbadet Asistanı',
@@ -63,7 +63,7 @@ export const OZELLIKLER: SayfaSozluk<Anahtar> = {
     paketlereGit: 'Paketleri incele',
   },
   en: {
-    baslik: 'Surre Features',
+    baslik: 'Rıhven Features',
     alt: 'A complete set of features designed to help you perform your worship correctly, safely and peacefully throughout your Umrah journey.',
     aciklama: 'Worship assistant, Makkah and Madinah guide, offline audio guide, family tracking and group walkie-talkie.',
     ibadetBaslik: 'Worship Assistant',
@@ -93,7 +93,7 @@ export const OZELLIKLER: SayfaSozluk<Anahtar> = {
     paketlereGit: 'View packages',
   },
   ar: {
-    baslik: 'مزايا Surre',
+    baslik: 'مزايا Rıhven',
     alt: 'مزايا شاملة صُمّمت لتؤدي عباداتك في رحلة العمرة بشكل صحيح وآمن وبطمأنينة.',
     aciklama: 'مساعد العبادة، ودليل مكة والمدينة، والدليل الصوتي دون إنترنت، ومتابعة العائلة واللاسلكي الجماعي.',
     ibadetBaslik: 'مساعد العبادة',

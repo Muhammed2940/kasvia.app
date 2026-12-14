@@ -12,7 +12,7 @@ export const HESAP_SILME = {
   tr: {
     baslik: 'Hesap Silme',
     giris:
-      'Surre uygulamasındaki hesabınızı ve hesabınıza bağlı verilerinizi silmek için aşağıdaki adımları izleyebilir veya doğrudan bir silme talebi oluşturabilirsiniz.',
+      'Rıhven uygulamasındaki hesabınızı ve hesabınıza bağlı verilerinizi silmek için aşağıdaki adımları izleyebilir veya doğrudan bir silme talebi oluşturabilirsiniz.',
     adimlarBaslik: 'Uygulama Üzerinden Hesabınızı Silme Adımları',
     adim1: 'Uygulamayı açın ve Google hesabınızla giriş yapın.',
     adim2: 'Alt menüden Profil sekmesine gidin.',
@@ -59,7 +59,7 @@ export const HESAP_SILME = {
   en: {
     baslik: 'Account Deletion',
     giris:
-      'To delete your Surre account and the data linked to it, follow the steps below or create a deletion request directly.',
+      'To delete your Rıhven account and the data linked to it, follow the steps below or create a deletion request directly.',
     adimlarBaslik: 'Deleting Your Account in the App',
     adim1: 'Open the app and sign in with your Google account.',
     adim2: 'Go to the Profile tab in the bottom menu.',
@@ -104,7 +104,7 @@ export const HESAP_SILME = {
   },
   ar: {
     baslik: 'حذف الحساب',
-    giris: 'لحذف حسابك في تطبيق Surre والبيانات المرتبطة به، اتبع الخطوات أدناه أو أنشئ طلب حذف مباشرة.',
+    giris: 'لحذف حسابك في تطبيق Rıhven والبيانات المرتبطة به، اتبع الخطوات أدناه أو أنشئ طلب حذف مباشرة.',
     adimlarBaslik: 'خطوات حذف حسابك من داخل التطبيق',
     adim1: 'افتح التطبيق وسجّل الدخول بحساب Google.',
     adim2: 'انتقل إلى تبويب «الملف الشخصي» في القائمة السفلية.',

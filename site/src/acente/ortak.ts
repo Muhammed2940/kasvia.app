@@ -81,13 +81,13 @@ export function konaklamaSecici(d: Durum, sehir: Sehir, ilk: Konaklama, kisiId?:
 
 /** Giriş bilgileri: kopyala ya da WhatsApp / SMS / e-postayla kişiye gönder. `kayitli`: sonradan açıldı (ilk şifre kaydından). */
 export function girisKarti(b: Baglam, ad: string, rolAd: string, g: GirisBilgisi, telefon = '', kayitli = false) {
-  const mesaj = `${b.acenteAd()} · Surre\nSayın ${ad},\n\nSurre uygulamasına giriş bilgileriniz:\nKullanıcı ID: ${g.loginId}\nŞifre: ${g.sifre}\n\nBu bilgileri kimseyle paylaşmayın.`;
+  const mesaj = `${b.acenteAd()} · Rıhven\nSayın ${ad},\n\nRıhven uygulamasına giriş bilgileriniz:\nKullanıcı ID: ${g.loginId}\nŞifre: ${g.sifre}\n\nBu bilgileri kimseyle paylaşmayın.`;
   pencere('Giriş bilgileri', el('div', { class: 'yn-giris-bilgi' },
     el('div', { class: 'yn-giris-bilgi-bas' }, el('span', { class: 'yn-avatar' }, ad.slice(0, 2).toLocaleUpperCase('tr')), el('div', {}, el('strong', {}, ad), el('span', {}, `${rolAd} · mobil uygulama girişi`))),
     kopyaSatiri('Kullanıcı ID', g.loginId),
     kopyaSatiri('Şifre', g.sifre, true),
-    el('p', { class: 'yn-ipucu' }, `${ad} bu bilgilerle Surre mobil uygulamasına girer.`),
-    gonderKutusu({ telefon, konu: `${b.acenteAd()} · Surre giriş bilgileri`, mesaj }),
+    el('p', { class: 'yn-ipucu' }, `${ad} bu bilgilerle Rıhven mobil uygulamasına girer.`),
+    gonderKutusu({ telefon, konu: `${b.acenteAd()} · Rıhven giriş bilgileri`, mesaj }),
     el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, kayitli
       ? 'Bu, hesap açılırken üretilen ilk şifredir. Kişi şifresini değiştirdiyse geçerli olmayabilir; o durumda "Şifreyi sıfırla" kullanın.'
       : 'İlk şifre acentenizin kayıtlarında saklanır; kişi düzenleme penceresindeki "Giriş bilgilerini gönder" ve "Excel’e indir" ile sonradan da ulaşabilirsiniz.')),

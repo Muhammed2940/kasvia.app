@@ -1,4 +1,4 @@
-// Surre ödemeleri: acentenin Surre'ye borcu ve yaptığı ödemeler. Yönetim panelindeki acente muhasebesiyle aynı
+// Rıhven ödemeleri: acentenin Rıhven'e borcu ve yaptığı ödemeler. Yönetim panelindeki acente muhasebesiyle aynı
 // belgeler (acente_ucretleri, muhasebe_hareketleri) ve aynı hesap (lib/acente-ucret.ts) → iki taraf aynı rakamı görür.
 import { doldur, el, ikon, iskelet, kart, para, sayiYaz } from '../panel-ortak/ui';
 import { PAKET_AD, ucretHesapla, ucretOzeti } from '../lib/acente-ucret';
@@ -10,14 +10,14 @@ const tl = (k: number) => para(k / 100);
 export function odemeKarti(d: Durum, kisa = false) {
   if (d.ucret === undefined) {
     return el('div', { class: 'yn-bilgi yn-uyari-kutu' }, ikon('bakim', 18),
-      el('span', {}, 'Surre ödeme bilgileri bu panelde yakında görünecek (erişim izni hazırlanıyor). Şimdilik merkezle iletişime geçin.'));
+      el('span', {}, 'Rıhven ödeme bilgileri bu panelde yakında görünecek (erişim izni hazırlanıyor). Şimdilik merkezle iletişime geçin.'));
   }
   const h = ucretHesapla(d.ucret, d.hareketler, hacilar(d).length);
   const kpi = (e: string, v: string, alt?: string, vurgu = false) =>
     el('div', { class: `yn-kpi${vurgu ? ' yn-kpi-vurgu' : ''}` }, el('span', { class: 'yn-kpi-etiket' }, e), el('strong', { class: 'yn-kpi-deger' }, v), alt ? el('span', { class: 'yn-kpi-alt' }, alt) : null);
   return el('div', {},
     el('div', { class: 'yn-kpi-satir' },
-      kpi('Surre’ye ödenecek', tl(h.kalan), h.fazla ? `${tl(h.fazla)} fazla ödeme` : 'kalan borç', true),
+      kpi('Rıhven’e ödenecek', tl(h.kalan), h.fazla ? `${tl(h.fazla)} fazla ödeme` : 'kalan borç', true),
       kpi('Toplam tahakkuk', tl(h.tahakkuk), h.aciklama),
       kpi('Ödenen', tl(h.tahsilat), `${d.hareketler.filter((x) => x.tur === 'acente_tahsilati').length} ödeme`),
       kisa ? null : kpi('Anlaşma', d.ucret ? (d.ucret.donem === 'yok' ? 'Paket yok' : tl(d.ucret.tutar)) : '—',
@@ -27,7 +27,7 @@ export function odemeKarti(d: Durum, kisa = false) {
 
 export function odeme(kok: HTMLElement, b: Baglam) {
   const govde = el('div', {}, iskelet(3, 'kart'));
-  doldur(kok, bolumBas('Surre ödemeleri', 'Surre’ye ödeyeceğiniz tutar ve yaptığınız ödemeler. Aynı kayıtları Surre da görür; bir yanlışlık görürseniz merkeze bildirin.'), govde);
+  doldur(kok, bolumBas('Rıhven ödemeleri', 'Rıhven’e ödeyeceğiniz tutar ve yaptığınız ödemeler. Aynı kayıtları Rıhven da görür; bir yanlışlık görürseniz merkeze bildirin.'), govde);
   return b.depo.abone((d) => {
     if (yukleniyorMu(d)) return;
     doldur(govde,

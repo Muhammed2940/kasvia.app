@@ -108,7 +108,7 @@ function acenteFormu(b: Baglam, acente?: Acente) {
     'form',
     { class: 'yn-acente-form' },
     formBolumu('Acente bilgileri', null, tam(alan('Acente adı', ad)), alan('Telefon', telefon), alan('E-posta', eposta), tam(alan('Adres', adres)), tam(alan('Açıklama', aciklama))),
-    formBolumu('Marka ve giriş bağlantısı', 'Logo ve bağlantı, acentenin kendi giriş sayfasında Surre logosunun yanında görünür.', tam(el('div', {}, surukle, kaldir)), tam(alan('Giriş adresi', slugDugum))),
+    formBolumu('Marka ve giriş bağlantısı', 'Logo ve bağlantı, acentenin kendi giriş sayfasında Rıhven logosunun yanında görünür.', tam(el('div', {}, surukle, kaldir)), tam(alan('Giriş adresi', slugDugum))),
     formBolumu('Durum', null, tam(el('label', { class: 'yn-anahtar-dugme yn-yesil' }, aktif, el('span', {}, 'Acente aktif'), el('small', { class: 'yn-alt-metin' }, ' · pasif acentenin yetkilileri giremez, giriş bağlantısı kapanır')))),
   );
   form.onsubmit = (e) => e.preventDefault();
@@ -151,8 +151,8 @@ function girisBilgileriPenceresi(a: Acente | undefined, ad: string, loginId: str
   const url = a && yetkili ? girisUrl(a) : '';
   const acenteAdi = a?.name ?? '';
   const mesaj = yetkili
-    ? `Surre Acente Paneli\n${acenteAdi}\n\nSayın ${ad},\nGiriş adresi: ${url}\nKullanıcı ID: ${loginId}\nŞifre: ${sifre}\n\nAynı bilgilerle Surre uygulamasına da girebilirsiniz. Şifrenizi kimseyle paylaşmayın.`
-    : `Surre${acenteAdi ? ` · ${acenteAdi}` : ''}\n\nSayın ${ad},\nSurre uygulamasına giriş bilgileriniz:\nKullanıcı ID: ${loginId}\nŞifre: ${sifre}\n\nBu bilgileri kimseyle paylaşmayın.`;
+    ? `Rıhven Acente Paneli\n${acenteAdi}\n\nSayın ${ad},\nGiriş adresi: ${url}\nKullanıcı ID: ${loginId}\nŞifre: ${sifre}\n\nAynı bilgilerle Rıhven uygulamasına da girebilirsiniz. Şifrenizi kimseyle paylaşmayın.`
+    : `Rıhven${acenteAdi ? ` · ${acenteAdi}` : ''}\n\nSayın ${ad},\nRıhven uygulamasına giriş bilgileriniz:\nKullanıcı ID: ${loginId}\nŞifre: ${sifre}\n\nBu bilgileri kimseyle paylaşmayın.`;
   pencere('Giriş bilgileri', el('div', { class: 'yn-giris-bilgi' },
     el('div', { class: 'yn-giris-bilgi-bas' }, a ? acenteLogosu(a) : el('span', { class: 'yn-avatar' }, basHarf(ad)),
       el('div', {}, el('strong', {}, ad), el('span', {}, `${acenteAdi ? `${acenteAdi} · ` : ''}${roller[o.rol ?? 'acente_admin'] ?? ''}`))),
@@ -160,7 +160,7 @@ function girisBilgileriPenceresi(a: Acente | undefined, ad: string, loginId: str
     kopyaSatiri('Kullanıcı ID', loginId),
     kopyaSatiri('Şifre', sifre, true),
     o.not ? el('p', { class: 'yn-ipucu' }, o.not) : null,
-    gonderKutusu({ telefon: o.telefon ?? '', eposta: o.eposta, konu: yetkili ? `Surre acente paneli giriş bilgileri` : 'Surre giriş bilgileri', mesaj }),
+    gonderKutusu({ telefon: o.telefon ?? '', eposta: o.eposta, konu: yetkili ? `Rıhven acente paneli giriş bilgileri` : 'Rıhven giriş bilgileri', mesaj }),
     el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, o.kayitli
       ? 'Bu, hesap açılırken üretilen ilk şifredir. Kişi şifresini değiştirdiyse geçerli olmayabilir; o durumda yeni şifre verin.'
       : 'İlk şifre kayıtlarda saklanır; yetkili listesindeki "Giriş bilgisi gönder" ile sonradan da gönderebilirsiniz.')),

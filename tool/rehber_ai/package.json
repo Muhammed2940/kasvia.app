@@ -1,5 +1,5 @@
 {
-  "name": "surre-rehber-ai",
+  "name": "rihven-rehber-ai",
   "private": true,
   "type": "module",
   "description": "Yönetim paneli 'Yapay zekâ ile yer ekle' isteklerini işler (GitHub Actions).",

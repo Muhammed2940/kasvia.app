@@ -1,4 +1,4 @@
-Bu Gizlilik Politikası, Surre mobil uygulaması ("Uygulama") ve bu web sitesi kullanılırken hangi kişisel verilerin, hangi amaçla işlendiğini ve haklarınızı açıklar. Kişisel verileriniz 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun işlenir. Ayrıntılı bilgi için [KVKK Aydınlatma Metni](../kvkk/)'ne bakabilirsiniz.
+Bu Gizlilik Politikası, Rıhven mobil uygulaması ("Uygulama") ve bu web sitesi kullanılırken hangi kişisel verilerin, hangi amaçla işlendiğini ve haklarınızı açıklar. Kişisel verileriniz 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") ve ilgili mevzuata uygun işlenir. Ayrıntılı bilgi için [KVKK Aydınlatma Metni](../kvkk/)'ne bakabilirsiniz.
 
 ## 1. Topladığımız veriler
 

@@ -185,7 +185,7 @@ export class FirebaseAcenteVeri implements AcenteVeri {
         const bitis = tarih(x.expires_at);
         return bitis && bitis.getTime() < Date.now() ? null : { kod: id, not: str(x.note), bitis };
       }, (l) => (d.kodlar = l.sort((a, b) => (b.bitis?.getTime() ?? 0) - (a.bitis?.getTime() ?? 0)))),
-      // Surre'ye ödenecek: ücret ve tahsilatlar (yönetimdeki acente muhasebesiyle aynı belgeler).
+      // Rıhven'e ödenecek: ücret ve tahsilatlar (yönetimdeki acente muhasebesiyle aynı belgeler).
       onSnapshot(doc(this.db, 'acente_ucretleri', A), (s) => {
         const x = s.data();
         d.ucret = ucretOku(x);

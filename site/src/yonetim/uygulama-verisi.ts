@@ -46,9 +46,9 @@ export interface AcenteAlanlari {
   email: string;
   address: string;
   is_active: boolean;
-  /** Acente logosu, öneksiz PNG base64 (en çok 256 px). Acente paneli girişinde Surre'nin yanında. */
+  /** Acente logosu, öneksiz PNG base64 (en çok 256 px). Acente paneli girişinde Rıhven'in yanında. */
   logo_base64: string;
-  /** Acenteye özel giriş adresi (surre.app/<giris_slug>/); boşsa yok. Herkese açık kopya: acente_girisleri/{slug}. */
+  /** Acenteye özel giriş adresi (rihven.app/<giris_slug>/); boşsa yok. Herkese açık kopya: acente_girisleri/{slug}. */
   giris_slug: string;
 }
 

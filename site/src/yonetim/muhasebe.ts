@@ -175,7 +175,7 @@ export function acenteMuhasebesi(b: Baglam, acenteId: string, govde: HTMLElement
     const h = ucretHesapla(sozlesme, hareketler, haciSayisi ?? 0);
     const paketli = !!sozlesme && sozlesme.donem !== 'yok' && sozlesme.tutar > 0;
     doldur(govde,
-      el('h4', {}, 'Acente ödemeleri (Surre’ye)'),
+      el('h4', {}, 'Acente ödemeleri (Rıhven’e)'),
       el('div', { class: 'yn-ucret-ozet' },
         el('div', {}, el('span', { class: 'yn-kpi-etiket' }, 'Anlaşma'), el('strong', {}, ucretOzeti(sozlesme ?? null)),
           sozlesme ? el('small', {}, [sozlesme.donem !== 'yok' ? PAKET_AD[sozlesme.donem] : 'Paket yok', sozlesme.baslangic ? `başlangıç ${sozlesme.baslangic}` : '',
@@ -189,7 +189,7 @@ export function acenteMuhasebesi(b: Baglam, acenteId: string, govde: HTMLElement
         sozlesme?.kisiBasi ? kpi(`Kişi başı (${haciSayisi ?? '…'} hacı)`, h.kisiBasiBorcu) : null,
         kpi('Toplam tahakkuk', h.tahakkuk), kpi('Toplam tahsilat', h.tahsilat),
         kpi('Kalan acente borcu', h.kalan), h.fazla ? kpi('Fazla ödeme', h.fazla) : null),
-      el('p', { class: 'yn-ipucu' }, `${h.aciklama}. Acente, panelindeki "Surre ödemeleri" bölümünde aynı rakamları görür.`),
+      el('p', { class: 'yn-ipucu' }, `${h.aciklama}. Acente, panelindeki "Rıhven ödemeleri" bölümünde aynı rakamları görür.`),
       hareketTablosu(b, hareketler),
     );
   }

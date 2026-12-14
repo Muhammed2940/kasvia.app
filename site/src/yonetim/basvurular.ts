@@ -24,14 +24,14 @@ const DIL_AD = { tr: 'Türkçe', en: 'İngilizce', ar: 'Arapça' };
 
 // ---------- e-posta şablonları ({ad}, {firma} yer tutucuları; alıcının diline göre TR/EN) ----------
 type Sablon = { ad: string; turler: LeadTur[] | 'hepsi'; tr: [string, string]; en: [string, string] };
-const IMZA_TR = '\n\nSaygılarımızla,\nSurre ekibi';
-const IMZA_EN = '\n\nKind regards,\nThe Surre team';
+const IMZA_TR = '\n\nSaygılarımızla,\nRıhven ekibi';
+const IMZA_EN = '\n\nKind regards,\nThe Rıhven team';
 export const SABLONLAR: Sablon[] = [
   {
     ad: 'Demo talebi: teşekkür ve randevu',
     turler: ['acente'],
-    tr: ['Surre demo talebiniz', 'Merhaba {ad},\n\n{firma} adına ilettiğiniz demo talebi için teşekkür ederiz. Acente panelimizi size canlı olarak göstermek isteriz. Size uygun bir gün ve saati bu e-postaya yanıt vererek bildirebilir misiniz?' + IMZA_TR],
-    en: ['Your Surre demo request', 'Hello {ad},\n\nThank you for your demo request on behalf of {firma}. We would love to show you our agency panel live. Could you reply with a day and time that suits you?' + IMZA_EN],
+    tr: ['Rıhven demo talebiniz', 'Merhaba {ad},\n\n{firma} adına ilettiğiniz demo talebi için teşekkür ederiz. Acente panelimizi size canlı olarak göstermek isteriz. Size uygun bir gün ve saati bu e-postaya yanıt vererek bildirebilir misiniz?' + IMZA_TR],
+    en: ['Your Rıhven demo request', 'Hello {ad},\n\nThank you for your demo request on behalf of {firma}. We would love to show you our agency panel live. Could you reply with a day and time that suits you?' + IMZA_EN],
   },
   {
     ad: 'Esnaf başvurusu: alındı',
@@ -42,8 +42,8 @@ export const SABLONLAR: Sablon[] = [
   {
     ad: 'Esnaf başvurusu: onaylandı',
     turler: ['esnaf'],
-    tr: ['Esnaf başvurunuz onaylandı', 'Merhaba {ad},\n\n{firma} için yaptığınız başvuru onaylandı. Dükkan kodunuz ve giriş bilgileriniz ayrıca iletilecek. Surre ailesine hoş geldiniz.' + IMZA_TR],
-    en: ['Your merchant application is approved', 'Hello {ad},\n\nYour application for {firma} has been approved. Your shop code and sign-in details will be sent separately. Welcome to Surre.' + IMZA_EN],
+    tr: ['Esnaf başvurunuz onaylandı', 'Merhaba {ad},\n\n{firma} için yaptığınız başvuru onaylandı. Dükkan kodunuz ve giriş bilgileriniz ayrıca iletilecek. Rıhven ailesine hoş geldiniz.' + IMZA_TR],
+    en: ['Your merchant application is approved', 'Hello {ad},\n\nYour application for {firma} has been approved. Your shop code and sign-in details will be sent separately. Welcome to Rıhven.' + IMZA_EN],
   },
   {
     ad: 'Rehber başvurusu: alındı',

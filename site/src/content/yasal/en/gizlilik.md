@@ -1,4 +1,4 @@
-This Privacy Policy explains which personal data is processed, for what purposes, when you use the Surre mobile app ("App") and this website, and what your rights are. Your personal data is processed in accordance with Turkish Personal Data Protection Law No. 6698 ("KVKK") and related legislation. For details, see the [Personal Data Notice](../kvkk/).
+This Privacy Policy explains which personal data is processed, for what purposes, when you use the Rıhven mobile app ("App") and this website, and what your rights are. Your personal data is processed in accordance with Turkish Personal Data Protection Law No. 6698 ("KVKK") and related legislation. For details, see the [Personal Data Notice](../kvkk/).
 
 ## 1. Data we collect
 

@@ -39,7 +39,7 @@ export type Sos = {
 export type Talep = { uid: string; ad: string; eposta: string; telefon: string; cinsiyet: string; zaman: Date | null; kod: string };
 export type Atama = { id: string; seferId: string; rehberUid: string };
 export type KatilimKodu = { kod: string; not: string; bitis: Date | null };
-/** Surre'nin acenteye ücreti (yönetim > Acenteler > muhasebe). Tutarlar kuruş. */
+/** Rıhven'in acenteye ücreti (yönetim > Acenteler > muhasebe). Tutarlar kuruş. */
 export type { AcenteUcreti as Ucret } from '../lib/acente-ucret';
 import type { AcenteUcreti as Ucret } from '../lib/acente-ucret';
 export type AcenteHareket = { id: string; tur: 'acente_borcu' | 'acente_tahsilati'; tutar: number; tarih: string; aciklama: string };

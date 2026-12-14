@@ -22,7 +22,7 @@ const YAZAN = { updated_by_uid: 'yapay_zeka', updated_by_ad: 'Yapay zekâ tasla�
 const client = new Anthropic();
 
 // ---------------------------------------------------------------- 1) Araştırma (web araması)
-const ARASTIRMA_SISTEM = `Sen Surre adlı umre rehberi uygulamasının içerik araştırmacısısın. Hac ve umre yolcuları için
+const ARASTIRMA_SISTEM = `Sen Rıhven adlı umre rehberi uygulamasının içerik araştırmacısısın. Hac ve umre yolcuları için
 Hicaz bölgesindeki (Mekke, Medine, Taif, Bedir vb.) ziyaret yerlerini araştırıyorsun.
 - Yerin ne olduğunu, tam konumunu (enlem/boylam, ondalık), tarihçesini, ilgili siyer olaylarını (tarihleriyle),
   varsa fazileti hakkındaki rivayetleri (kaynak kitap ve numarasıyla; zayıf/uydurma olanları ayırt et),
@@ -97,7 +97,7 @@ const Sonuc = z.object({
   personel_notu: z.string().describe('Personelin kontrol etmesi gereken şüpheli/eksik noktalar, Türkçe'),
 });
 
-const BICIM_SISTEM = `Araştırma notunu Surre rehber sitesinin mekân biçimine çevir.
+const BICIM_SISTEM = `Araştırma notunu Rıhven rehber sitesinin mekân biçimine çevir.
 - Yalnız nottaki bilgiyi kullan; ekleme yapma. Notta olmayan alanı boş bırak (boş metin ya da boş dizi).
 - Türkçe metin esastır, akıcı ve saygılı bir dil kullan (Hz. Peygamber (s.a.v.), Hz. Ebû Bekir (r.a.) gibi).
   İngilizce (en) ve Arapça (ar) karşılıklarını da yaz.
@@ -177,7 +177,7 @@ export function kimlikSec(oneri, ad, dolu) {
 }
 
 // ---------------------------------------------------------------- 4) Görsel (Wikimedia Commons, özgür lisans)
-const UA = { 'user-agent': 'SurreRehber/1.0 (rehber gorsel aktarimi)' };
+const UA = { 'user-agent': 'RihvenRehber/1.0 (rehber gorsel aktarimi)' };
 const etiketsiz = (s) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
 const ozgur = (l) => /^(cc[ -]by|cc0|public domain|pd)/i.test(l) && !/nc|nd/i.test(l);
 
