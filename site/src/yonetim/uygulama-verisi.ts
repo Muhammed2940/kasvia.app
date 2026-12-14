@@ -246,6 +246,19 @@ export class UygulamaVerisi {
     return ref(getDatabase(this.app, RTDB_URL), `roles/${uid}`);
   }
 
+  /** ilk_sifreler/{uid}: personel giriş bilgisini sonradan gönderebilsin. Kural yoksa sessizce geçilir. */
+  private ilkSifreYaz(uid: string, agencyId: string, rol: string, loginId: string, sifre: string) {
+    return setDoc(doc(this.db, 'ilk_sifreler', uid), { agency_id: agencyId, user_type: rol, login_id: loginId, sifre, created_at: serverTimestamp() })
+      .catch(() => {});
+  }
+
+  /** Kayıtlı ilk şifre; yoksa null. İzin yoksa hata fırlatır. */
+  async ilkSifre(uid: string): Promise<string | null> {
+    const s = await getDocFromServer(doc(this.db, 'ilk_sifreler', uid));
+    const v = s.data()?.sifre;
+    return typeof v === 'string' ? v : null;
+  }
+
   /** `yerine`: giriş bilgisi yenilenirken değiştirilen eski hesap (aynı T.C. onda kayıtlı olabilir). */
   async kisiEkle(ad: string, tc: string, telefon: string, rol: string, agencyId: string, yerine?: string) {
     if (!acenteRolleri.includes(rol)) throw new Error('Geçerli bir hesap türü seçin.');
@@ -285,6 +298,7 @@ export class UygulamaVerisi {
             ...(acente.demo_seed === true ? { demo_seed: true } : {}),
             created_at: serverTimestamp(), updated_at: serverTimestamp(),
           });
+          await this.ilkSifreYaz(uid, agencyId, rol, loginId, sifre);
           return { loginId, sifre };
         } catch (hata) {
           const temizlik = await Promise.allSettled([
@@ -361,6 +375,7 @@ export class UygulamaVerisi {
       });
       const j = (await r.json().catch(() => ({}))) as { login_id?: string; secret?: string; error?: { message?: string } };
       if (!r.ok || !j.login_id || !j.secret) throw new Error(j.error?.message || 'Şifre sıfırlanamadı.');
+      await this.ilkSifreYaz(kisi.id, kisi.agencyId, kisi.rol, j.login_id, j.secret);
       return { loginId: j.login_id, sifre: j.secret, yeniHesap: false };
     }
     const eski = (await getDocFromServer(doc(this.db, 'users', kisi.id))).data();
@@ -385,6 +400,7 @@ export class UygulamaVerisi {
     });
     // Profil silindikten sonra (kural: kullanıcı belgesi yokken) giriş ID kaydı ve rehber atamaları da silinir.
     if (kisi.loginId) await deleteDoc(doc(this.db, 'login_ids', kisi.loginId)).catch(() => {});
+    await deleteDoc(doc(this.db, 'ilk_sifreler', kisi.id)).catch(() => {});
     if (kisi.rol === 'rehber') await remove(ref(getDatabase(this.app, RTDB_URL), `guide_assignments/${kisi.id}`)).catch(() => {});
   }
 }

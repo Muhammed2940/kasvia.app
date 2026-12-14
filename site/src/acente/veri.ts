@@ -31,6 +31,8 @@ export interface AcenteVeri {
   kisiSil(k: Kisi): Promise<void>;
   /** Yeni giriş bilgisi (sunucu yokken: aynı bilgilerle yeni hesap, eski kaldırılır; atamalar taşınır). */
   yeniGiris(k: Kisi): Promise<GirisBilgisi>;
+  /** ilk_sifreler: hesap açılırken üretilen şifre (uid → şifre). Kural yoksa / okunamazsa hata fırlatır. */
+  ilkSifreler(): Promise<Map<string, string>>;
   /** RTDB locations/{acente}: uid → son konum. */
   konumlariDinle(cb: (m: Map<string, Konum>) => void, hata: (e: Error) => void): () => void;
   seferKaydet(g: SeferGirdisi, id?: string): Promise<string>;
@@ -229,6 +231,10 @@ export class FirebaseAcenteVeri implements AcenteVeri {
         await hesap.geriAl();
         throw e;
       }
+      // İlk şifre: personel sonradan gönderebilsin / Excel'e yazabilsin. Kural yoksa hesap yine açılır.
+      await setDoc(doc(this.db, 'ilk_sifreler', hesap.uid), {
+        agency_id: A, user_type: tur, login_id: hesap.loginId, sifre: hesap.sifre, created_at: serverTimestamp(),
+      }).catch(() => {});
       // Rol aynası (konum paylaşımı, rehber yetkisi).
       await set(ref(this.rtdb(), `roles/${hesap.uid}`), { role: tur, agencyId: A }).catch(() => {});
       if (tur === 'misafir') {
@@ -263,6 +269,7 @@ export class FirebaseAcenteVeri implements AcenteVeri {
     } else {
       await deleteDoc(profil);
       if (k.loginId) await deleteDoc(doc(this.db, 'login_ids', k.loginId)).catch(() => {});
+      await deleteDoc(doc(this.db, 'ilk_sifreler', k.id)).catch(() => {});
     }
     await remove(ref(this.rtdb(), `roles/${k.id}`)).catch(() => {});
     const d = this.sonDurum;
@@ -299,6 +306,11 @@ export class FirebaseAcenteVeri implements AcenteVeri {
       await set(ref(this.rtdb(), `guide_assignments/${yeni.uid}/${h}`), true).catch(() => {});
     }
     return { loginId: yeni.loginId, sifre: yeni.sifre };
+  }
+
+  async ilkSifreler() {
+    const s = await getDocs(query(collection(this.db, 'ilk_sifreler'), where('agency_id', '==', this.acenteId)));
+    return new Map(s.docs.filter((x) => typeof x.data().sifre === 'string').map((x) => [x.id, x.data().sifre as string]));
   }
 
   konumlariDinle(cb: (m: Map<string, Konum>) => void, hata: (e: Error) => void) {

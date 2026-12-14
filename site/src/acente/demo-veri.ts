@@ -75,7 +75,9 @@ export class DemoAcenteVeri implements AcenteVeri {
   }
   async kisiEkle(tur: 'misafir' | 'rehber', g: KisiGirdisi) {
     const loginId = String(5000000 + ++sayac);
-    this.d.kisiler = [...this.d.kisiler, { id: yeniId('k'), tur, loginId, bireysel: false, sonAktif: null, konumIzni: true, ...g }];
+    const id = yeniId('k');
+    this.d.kisiler = [...this.d.kisiler, { id, tur, loginId, bireysel: false, sonAktif: null, konumIzni: true, ...g }];
+    this.sifreler.set(id, `Dm${sayac}xQ7k`);
     this.yay();
     return bekle({ loginId, sifre: `Dm${sayac}xQ7k` });
   }
@@ -87,8 +89,14 @@ export class DemoAcenteVeri implements AcenteVeri {
     if (k.bireysel) throw new Error('Bu kişi uygulamaya kendi Google/Apple hesabıyla giriyor; şifresi yoktur.');
     const loginId = String(5000000 + ++sayac);
     this.d.kisiler = this.d.kisiler.map((x) => (x.id === k.id ? { ...x, loginId } : x));
+    this.sifreler.set(k.id, `Dm${sayac}yN4p`);
     this.yay();
     return bekle({ loginId, sifre: `Dm${sayac}yN4p` });
+  }
+  /** Demo: ilk şifresi bilinmeyen eski kayıtlar için örnek şifre. */
+  private sifreler = new Map<string, string>();
+  async ilkSifreler() {
+    return bekle(new Map(this.d.kisiler.filter((k) => !k.bireysel).map((k, i) => [k.id, this.sifreler.get(k.id) ?? `Ornek${1000 + i}`])));
   }
   konumlariDinle(cb: (m: Map<string, Konum>) => void) {
     // Kâbe çevresinde örnek konumlar; biri eski (2 saat), biri hiç yok.

@@ -157,6 +157,7 @@ function demoUygulama(): Veri['uygulama'] {
     acenteKaydet: async () => bekle(undefined),
     kisiEkle: async () => bekle({ loginId: '8364102', sifre: yeniSifre() }),
     girisBilgisiYenile: async () => bekle({ loginId: '9102745', sifre: yeniSifre(), yeniHesap: true }),
+    ilkSifre: async () => bekle('Ornek4821'),
   } as Record<string, unknown>, {
     get: (h, k) => (k in h ? h[k as string] : async () => undefined),
   }) as unknown as U;

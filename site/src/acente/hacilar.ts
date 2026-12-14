@@ -30,7 +30,9 @@ export function kisiFormu(b: Baglam, tur: 'misafir' | 'rehber', kisi?: Kisi) {
   );
   if (kisi && !kisi.bireysel) {
     form.prepend(el('div', { class: 'yn-giris-ozet' }, el('span', {}, 'Uygulama girişi: Kullanıcı ID ', el('strong', {}, kisi.loginId || '—')),
-      dugme('Şifreyi sıfırla', () => { (form.closest('.yn-pencere')?.querySelector('.yn-pencere-bas button') as HTMLButtonElement | null)?.click(); void yeniSifre(b, kisi); }, 'sade', 'anahtar')));
+      el('span', { class: 'yn-giris-ozet-islem' },
+        dugme('Giriş bilgilerini gönder', () => girisGonder(b, kisi), 'sade', 'mesaj'),
+        dugme('Şifreyi sıfırla', () => { (form.closest('.yn-pencere')?.querySelector('.yn-pencere-bas button') as HTMLButtonElement | null)?.click(); void yeniSifre(b, kisi); }, 'sade', 'anahtar'))));
   }
   form.onsubmit = (e) => e.preventDefault();
   const baslik = kisi ? `${kisi.ad} · düzenle` : misafir ? 'Hacı ekle' : 'Rehber ekle';
@@ -47,24 +49,35 @@ export function kisiFormu(b: Baglam, tur: 'misafir' | 'rehber', kisi?: Kisi) {
         bildir('Kaydedildi.');
       } else {
         const bilgi = await b.veri.kisiEkle(tur, g);
-        girisKarti(b, g.ad, misafir ? 'Hacı' : 'Rehber', bilgi);
+        girisKarti(b, g.ad, misafir ? 'Hacı' : 'Rehber', bilgi, g.telefon);
       }
     },
   }], true);
 }
 
-/** Şifre saklanmaz; unutulan şifre yerine yeni giriş bilgisi verilir (yeni Kullanıcı ID + şifre). */
+/** Hesap açılırken saklanan ilk şifreyle giriş bilgilerini yeniden gösterir / gönderir. */
+export async function girisGonder(b: Baglam, k: Kisi) {
+  try {
+    const sifre = (await b.veri.ilkSifreler()).get(k.id);
+    if (!sifre) throw new Error(`${k.ad} için kayıtlı ilk şifre yok (bu özellikten önce açılmış hesap). "Şifreyi sıfırla" ile yeni giriş bilgisi verin.`);
+    girisKarti(b, k.ad, k.tur === 'rehber' ? 'Rehber' : 'Hacı', { loginId: k.loginId, sifre }, k.telefon, true);
+  } catch (e) {
+    hataGoster((e as { code?: string }).code === 'permission-denied' ? new Error('Kayıtlı şifreler okunamadı (izin henüz tanımlı değil). Merkezle iletişime geçin.') : e);
+  }
+}
+
+/** Unutulan şifre yerine yeni giriş bilgisi verilir (yeni Kullanıcı ID + şifre). */
 export async function yeniSifre(b: Baglam, k: Kisi) {
   if (k.bireysel) {
     hataGoster(new Error(`${k.ad} uygulamaya kendi Google/Apple hesabıyla giriyor; şifresi yoktur. Girişte sorun yaşıyorsa kendi hesabının şifre sıfırlamasını kullanmalı.`));
     return;
   }
   const rol = k.tur === 'rehber' ? 'Rehber' : 'Hacı';
-  if (!(await onayla(`${k.ad} için yeni giriş bilgisi oluşturulacak. Şifreler saklanmadığı için eski şifre gösterilemez; `
+  if (!(await onayla(`${k.ad} için yeni giriş bilgisi oluşturulacak; `
     + `kişi yeni Kullanıcı ID ve şifreyle girer, eski giriş (ID ${k.loginId || '—'}) kapanır. Otel, oda ve rehber atamaları korunur.`, 'Yeni giriş bilgisi ver'))) return;
   try {
     const bilgi = await b.veri.yeniGiris(k);
-    girisKarti(b, k.ad, rol, bilgi);
+    girisKarti(b, k.ad, rol, bilgi, k.telefon);
   } catch (e) {
     hataGoster(e);
   }

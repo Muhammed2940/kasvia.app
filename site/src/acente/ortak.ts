@@ -1,4 +1,5 @@
 // Acente paneli bölümlerinin ortak bağlamı ve küçük yardımcıları.
+import { gonderKutusu } from '../panel-ortak/gonder';
 import type { OturumKisi } from '../panel-ortak/oturum';
 import { alan, bos, dugme, el, kopyala, kopyaSatiri, pencere, ikon } from '../panel-ortak/ui';
 import type { Durum, GirisBilgisi, Kisi, Konaklama, Oda, Otel, Sefer, Sehir } from './tipler';
@@ -78,16 +79,18 @@ export function konaklamaSecici(d: Durum, sehir: Sehir, ilk: Konaklama, kisiId?:
   return { dugum, al: (): Konaklama => ({ sefer: sefer.value, otel: otel.value, oda: oda.value }) };
 }
 
-/** Yeni hesabın giriş bilgileri: bir kez gösterilir. */
-export function girisKarti(b: Baglam, ad: string, rolAd: string, g: GirisBilgisi) {
-  const adres = b.girisAdresi();
-  const mesaj = `${b.acenteAd()} · KASVİA\n${ad} (${rolAd})\n\nUygulamada giriş:\nKullanıcı ID: ${g.loginId}\nŞifre: ${g.sifre}${rolAd === 'Rehber' ? '' : ''}`;
+/** Giriş bilgileri: kopyala ya da WhatsApp / SMS / e-postayla kişiye gönder. `kayitli`: sonradan açıldı (ilk şifre kaydından). */
+export function girisKarti(b: Baglam, ad: string, rolAd: string, g: GirisBilgisi, telefon = '', kayitli = false) {
+  const mesaj = `${b.acenteAd()} · KASVİA\nSayın ${ad},\n\nKASVİA uygulamasına giriş bilgileriniz:\nKullanıcı ID: ${g.loginId}\nŞifre: ${g.sifre}\n\nBu bilgileri kimseyle paylaşmayın.`;
   pencere('Giriş bilgileri', el('div', { class: 'yn-giris-bilgi' },
     el('div', { class: 'yn-giris-bilgi-bas' }, el('span', { class: 'yn-avatar' }, ad.slice(0, 2).toLocaleUpperCase('tr')), el('div', {}, el('strong', {}, ad), el('span', {}, `${rolAd} · mobil uygulama girişi`))),
     kopyaSatiri('Kullanıcı ID', g.loginId),
     kopyaSatiri('Şifre', g.sifre, true),
-    el('p', { class: 'yn-ipucu' }, `${ad} bu bilgilerle KASVİA mobil uygulamasına girer.${adres ? '' : ''}`),
-    el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, 'Şifre yalnız bu ekranda bir kez gösterilir; sonradan görüntülenemez. Kişiye güvenli bir kanaldan iletin.')),
+    el('p', { class: 'yn-ipucu' }, `${ad} bu bilgilerle KASVİA mobil uygulamasına girer.`),
+    gonderKutusu({ telefon, konu: `${b.acenteAd()} · KASVİA giriş bilgileri`, mesaj }),
+    el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, kayitli
+      ? 'Bu, hesap açılırken üretilen ilk şifredir. Kişi şifresini değiştirdiyse geçerli olmayabilir; o durumda "Şifreyi sıfırla" kullanın.'
+      : 'İlk şifre acentenizin kayıtlarında saklanır; kişi düzenleme penceresindeki "Giriş bilgilerini gönder" ve "Excel’e indir" ile sonradan da ulaşabilirsiniz.')),
   ), [{ metin: 'Tümünü kopyala', tik: () => (void kopyala(mesaj, 'Giriş bilgileri kopyalandı'), false) }, { metin: 'Kapat', tur: 'ana' }]);
 }
 

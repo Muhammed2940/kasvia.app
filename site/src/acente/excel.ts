@@ -209,8 +209,15 @@ export async function excelIndir(b: Baglam) {
   if (!d) return;
   try {
     const { default: yaz } = await import('write-excel-file/browser');
-    const basliklar = ['Ad Soyad', 'Kullanıcı ID', 'T.C. Kimlik No', 'Telefon', 'Cinsiyet', 'Doğum Tarihi', 'Mekke Seferi', 'Mekke Oteli', 'Mekke Oda No', 'Medine Seferi', 'Medine Oteli', 'Medine Oda No', 'Rehber'];
-    const satirlar = hacilar(d).map((k) => [k.ad, k.loginId, k.tc, k.telefon, k.cinsiyet, k.dogum,
+    // İlk şifreler (hesap açılırken saklanan). Okunamazsa liste şifresiz iner, kullanıcı uyarılır.
+    let sifreler: Map<string, string> | null = null;
+    try {
+      sifreler = await b.veri.ilkSifreler();
+    } catch {
+      bildir('Kayıtlı ilk şifreler okunamadı; liste şifre sütunsuz indirildi.');
+    }
+    const basliklar = ['Ad Soyad', 'Kullanıcı ID', ...(sifreler ? ['İlk Şifre'] : []), 'T.C. Kimlik No', 'Telefon', 'Cinsiyet', 'Doğum Tarihi', 'Mekke Seferi', 'Mekke Oteli', 'Mekke Oda No', 'Medine Seferi', 'Medine Oteli', 'Medine Oda No', 'Rehber'];
+    const satirlar = hacilar(d).map((k) => [k.ad, k.loginId, ...(sifreler ? [k.bireysel ? '(kendi hesabı)' : sifreler.get(k.id) ?? ''] : []), k.tc, k.telefon, k.cinsiyet, k.dogum,
       seferAdi(d, k.mekke.sefer), otelAdi(d, k.mekke.otel), odaNo(d, k.mekke.oda),
       seferAdi(d, k.medine.sefer), otelAdi(d, k.medine.otel), odaNo(d, k.medine.oda), k.rehberUid ? rehberAdiBul(d, { ...k, mekke: bosKonaklama(), medine: bosKonaklama() }) : '']);
     const gun = new Date().toISOString().slice(0, 10);
@@ -321,7 +328,7 @@ async function isle(b: Baglam, planlar: Plan[]) {
   const seferIdler = new Map<string, string>();
   const otelIdler = new Map<string, string>();
   const odaIdler = new Map<string, string>();
-  const yeniBilgiler: { ad: string; g: GirisBilgisi }[] = [];
+  const yeniBilgiler: { ad: string; tel: string; g: GirisBilgisi }[] = [];
   let tamam = 0;
   for (const p of planlar) {
     if (durdur) break;
@@ -349,7 +356,7 @@ async function isle(b: Baglam, planlar: Plan[]) {
         }
       }
       if (p.kisi) await b.veri.kisiGuncelle(p.kisi, g);
-      else yeniBilgiler.push({ ad: g.ad, g: await b.veri.kisiEkle('misafir', g) });
+      else yeniBilgiler.push({ ad: g.ad, tel: g.telefon, g: await b.veri.kisiEkle('misafir', g) });
     } catch (e) {
       hatalar.append(el('li', {}, `Satır ${p.satir} (${p.ad}): ${(e as Error).message || 'işlenemedi'}`));
     }
@@ -361,10 +368,10 @@ async function isle(b: Baglam, planlar: Plan[]) {
   if (yeniBilgiler.length) {
     alt.append(dugme('Yeni hesapların giriş bilgilerini Excel’e indir', async () => {
       const { default: yaz } = await import('write-excel-file/browser');
-      await yaz([['Ad Soyad', 'Kullanıcı ID', 'Şifre'].map((v) => ({ value: v, fontWeight: 'bold' as const })), ...yeniBilgiler.map((x) => [x.ad, x.g.loginId, x.g.sifre])],
-        { columns: [{ width: 28 }, { width: 14 }, { width: 14 }], sheet: 'Giriş bilgileri' }).toFile(`giris-bilgileri-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      await yaz([['Ad Soyad', 'Telefon', 'Kullanıcı ID', 'Şifre'].map((v) => ({ value: v, fontWeight: 'bold' as const })), ...yeniBilgiler.map((x) => [x.ad, x.tel, x.g.loginId, x.g.sifre])],
+        { columns: [{ width: 28 }, { width: 18 }, { width: 14 }, { width: 14 }], sheet: 'Giriş bilgileri' }).toFile(`giris-bilgileri-${new Date().toISOString().slice(0, 10)}.xlsx`);
     }, 'ana', 'asagi'));
-    govde.append(el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, 'Şifreler yalnız şimdi indirilebilir; pencere kapanınca bir daha görüntülenemez. Dosyayı hacılara dağıttıktan sonra silin.')));
+    govde.append(el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, 'İlk şifreler kayıtlıdır: hacı listesindeki "Excel’e indir" dosyasında da yer alır, hacı düzenleme penceresinden WhatsApp / SMS / e-postayla gönderilebilir. İndirilen dosyayı paylaşmayın, işiniz bitince silin.')));
   }
   govde.append(alt);
   // "Durdur" düğmesi artık "Kapat": pencerenin kapatma düğmesine basar.

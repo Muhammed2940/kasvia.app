@@ -862,6 +862,12 @@ td .yn-iskelet { padding: 4px 0; }
 .yn-giris-bilgi-bas span { font-size: 13px; color: var(--ikincil); }
 .yn-uyari-kutu { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px; border-radius: var(--r-o); background: #fff7e6; color: #7a5200; font-size: 13px; }
 .yn-uyari-kutu svg { flex: none; margin-top: 1px; }
+.yn-gonder { margin: 14px 0 0; padding: 12px; border: 1px solid var(--cizgi); border-radius: var(--r-o); background: var(--zemin-acik); }
+.yn-gonder legend { padding: 0 6px; font-weight: 600; font-size: 14px; }
+.yn-gonder-alanlar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.yn-gonder-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.yn-gonder .yn-ipucu { margin: 8px 0 0; }
+@media (max-width: 640px) { .yn-gonder-alanlar { grid-template-columns: 1fr; } }
 
 @media (max-width: 640px) {
   .yn-form-izgara { grid-template-columns: 1fr; }
@@ -968,6 +974,7 @@ td .yn-iskelet { padding: 4px 0; }
 
 /* Acente paneli: konumlar, giriş özeti */
 .yn-giris-ozet { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: #F3F8F4; border: 1px solid #DAF1DE; font-size: 14px; color: #163832; }
+.yn-giris-ozet-islem { display: flex; flex-wrap: wrap; gap: 6px; }
 .yn-konum-ozet { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
 .yn-konum-etiket { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #DAF1DE; font-size: 13px; color: #4A5F55; }
 .yn-konum-etiket.yn-k-taze { background: #DAF1DE; color: #163832; font-weight: 600; }

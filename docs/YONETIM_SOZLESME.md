@@ -119,6 +119,15 @@ Site bakım modu: derlemede `tool/firestore_aktar.mjs` bu iki alanı okuyup `sit
 (belge yoksa kapalı). Site ise bayrağı tarayıcıda doğrudan Firestore'dan okur (en geç 2 dk; sahip kararı 2026-12-12),
 `bakim.json` yalnız yedektir. Yeniden derleme gerekmez.
 
+### `ilk_sifreler/{uid}` (hesap açılırken üretilen ilk şifre) — sahip kararı 2026-12-14
+Personel giriş bilgisini sonradan WhatsApp/SMS/e-postayla gönderebilsin ve hacı listesi Excel'inde "İlk Şifre"
+sütunu dolsun diye. Alanlar: `agency_id, user_type, login_id, sifre, created_at`. Belge kimliği = `users` uid.
+- Okuma/yazma/silme: `isGlobal()` her belge; acente admini yalnız `agency_id == agency()` **ve**
+  `user_type in ['misafir','rehber']` (başka yetkilinin şifresini görmez). Başka hiç kimse (hacı, rehber dahil) okuyamaz.
+- Yazan: yönetim `kisiEkle` / şifre sıfırlama, acente paneli `hesapAc`. Silen: kişi silme / giriş yenileme.
+- Kural yoksa yazma sessizce atlanır (hesap yine açılır); okuma "izin yok" uyarısı verir.
+- Gönderme sunucusuz: `wa.me`, `sms:`, `mailto:` bağlantıları personelin cihazında açılır (`site/src/panel-ortak/gonder.ts`).
+
 ### Okunan (var olan) koleksiyonlar
 - `purchases/{id}`: `uid, platform, product, store_id, paket, paid_until, created_at` — tutar yok; gelir,
   paketin liste fiyatıyla **tahmin** edilir (mağaza komisyonu hariç değil). Okuma: süper + **muhasebe (eklenir)**.

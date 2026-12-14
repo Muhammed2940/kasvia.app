@@ -3,6 +3,7 @@ import type { Baglam } from './baglam';
 import { slugHatasi, slugOner } from '../lib/acente-giris';
 import { alan, bildir, doldur, dugme, el, hataGoster, ikon, kopyaSatiri, kopyala, logoKucult, logoSrc, onayla, pencere } from '../panel-ortak/ui';
 import { API_HAZIR } from '../config';
+import { gonderKutusu } from '../panel-ortak/gonder';
 import type { Acente, Kisi } from './uygulama-verisi';
 
 const rozet = (metin: string, tur: string) => el('span', { class: `yn-rozet ${tur}` }, metin);
@@ -142,18 +143,39 @@ function baglantiFormu(b: Baglam, a: Acente) {
   }]);
 }
 
-/** Yeni ya da yenilenen giriş bilgileri: bir kez gösterilir, kopyalanır. */
-function girisBilgileriPenceresi(a: Acente, ad: string, loginId: string, sifre: string, not?: string) {
-  const url = girisUrl(a);
-  const mesaj = `KASVİA Acente Paneli\n${a.name}\n\nGiriş adresi: ${url}\nKullanıcı ID: ${loginId}\nŞifre: ${sifre}\n\nİlk girişten sonra şifrenizi kimseyle paylaşmayın.`;
+type GirisSecenek = { telefon?: string; eposta?: string; not?: string; rol?: string; kayitli?: boolean };
+
+/** Giriş bilgileri: kopyala ya da WhatsApp / SMS / e-postayla kişiye gönder. Yetkili: panel adresi; misafir: uygulama. */
+function girisBilgileriPenceresi(a: Acente | undefined, ad: string, loginId: string, sifre: string, o: GirisSecenek = {}) {
+  const yetkili = (o.rol ?? 'acente_admin') === 'acente_admin';
+  const url = a && yetkili ? girisUrl(a) : '';
+  const acenteAdi = a?.name ?? '';
+  const mesaj = yetkili
+    ? `KASVİA Acente Paneli\n${acenteAdi}\n\nSayın ${ad},\nGiriş adresi: ${url}\nKullanıcı ID: ${loginId}\nŞifre: ${sifre}\n\nAynı bilgilerle KASVİA uygulamasına da girebilirsiniz. Şifrenizi kimseyle paylaşmayın.`
+    : `KASVİA${acenteAdi ? ` · ${acenteAdi}` : ''}\n\nSayın ${ad},\nKASVİA uygulamasına giriş bilgileriniz:\nKullanıcı ID: ${loginId}\nŞifre: ${sifre}\n\nBu bilgileri kimseyle paylaşmayın.`;
   pencere('Giriş bilgileri', el('div', { class: 'yn-giris-bilgi' },
-    el('div', { class: 'yn-giris-bilgi-bas' }, acenteLogosu(a), el('div', {}, el('strong', {}, ad), el('span', {}, `${a.name} · Acente yetkilisi`))),
-    kopyaSatiri('Giriş adresi', url),
+    el('div', { class: 'yn-giris-bilgi-bas' }, a ? acenteLogosu(a) : el('span', { class: 'yn-avatar' }, basHarf(ad)),
+      el('div', {}, el('strong', {}, ad), el('span', {}, `${acenteAdi ? `${acenteAdi} · ` : ''}${roller[o.rol ?? 'acente_admin'] ?? ''}`))),
+    url ? kopyaSatiri('Giriş adresi', url) : null,
     kopyaSatiri('Kullanıcı ID', loginId),
     kopyaSatiri('Şifre', sifre, true),
-    not ? el('p', { class: 'yn-ipucu' }, not) : null,
-    el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, 'Şifre yalnız bu ekranda bir kez gösterilir. Kişiye güvenli bir kanaldan (yüz yüze, telefon, şifreli mesaj) iletin; e-postayla açık göndermeyin.')),
+    o.not ? el('p', { class: 'yn-ipucu' }, o.not) : null,
+    gonderKutusu({ telefon: o.telefon ?? '', eposta: o.eposta, konu: yetkili ? `KASVİA acente paneli giriş bilgileri` : 'KASVİA giriş bilgileri', mesaj }),
+    el('div', { class: 'yn-uyari-kutu' }, ikon('uyari', 18), el('span', {}, o.kayitli
+      ? 'Bu, hesap açılırken üretilen ilk şifredir. Kişi şifresini değiştirdiyse geçerli olmayabilir; o durumda yeni şifre verin.'
+      : 'İlk şifre kayıtlarda saklanır; yetkili listesindeki "Giriş bilgisi gönder" ile sonradan da gönderebilirsiniz.')),
   ), [{ metin: 'Tümünü kopyala', tik: () => (void kopyala(mesaj, 'Giriş bilgileri kopyalandı'), false) }, { metin: 'Kapat', tur: 'ana' }]);
+}
+
+/** Kayıtlı ilk şifreyle giriş bilgisini yeniden göster / gönder. */
+async function girisGonder(b: Baglam, a: Acente, k: Kisi) {
+  try {
+    const sifre = await b.veri.uygulama.ilkSifre(k.id);
+    if (!sifre) throw new Error(`${k.ad} için kayıtlı ilk şifre yok (bu özellikten önce açılmış hesap). "Yeni şifre ver" ile yeni giriş bilgisi üretin.`);
+    girisBilgileriPenceresi(a, k.ad, k.loginId, sifre, { telefon: k.telefon, eposta: k.eposta, rol: k.rol, kayitli: true });
+  } catch (e) {
+    hataGoster((e as { code?: string }).code === 'permission-denied' ? new Error('Kayıtlı şifreler okunamadı (Firestore izni henüz tanımlı değil).') : e);
+  }
 }
 
 function yetkiliFormu(b: Baglam, a: Acente) {
@@ -169,7 +191,7 @@ function yetkiliFormu(b: Baglam, a: Acente) {
       ad.setCustomValidity(ad.value.trim() ? '' : 'Ad soyad girin.');
       if (!form.reportValidity()) return false;
       const { loginId, sifre } = await b.veri.uygulama.kisiEkle(ad.value.trim(), tc.value, tel.value.trim(), 'acente_admin', a.id);
-      girisBilgileriPenceresi(a, ad.value.trim(), loginId, sifre);
+      girisBilgileriPenceresi(a, ad.value.trim(), loginId, sifre, { telefon: tel.value.trim() });
     },
   }]);
 }
@@ -191,7 +213,9 @@ async function girisYenile(b: Baglam, a: Acente, k: Kisi) {
   if (!(await onayla(metin, API_HAZIR ? 'Şifreyi sıfırla' : 'Giriş bilgilerini yenile', true))) return;
   try {
     const r = await b.veri.uygulama.girisBilgisiYenile(k);
-    girisBilgileriPenceresi(a, k.ad, r.loginId, r.sifre, r.yeniHesap ? `Yeni Kullanıcı ID verildi. Eski ID (${k.loginId || '—'}) artık kullanılamaz.` : undefined);
+    girisBilgileriPenceresi(a, k.ad, r.loginId, r.sifre, {
+      telefon: k.telefon, eposta: k.eposta, not: r.yeniHesap ? `Yeni Kullanıcı ID verildi. Eski ID (${k.loginId || '—'}) artık kullanılamaz.` : undefined,
+    });
   } catch (e) {
     hataGoster(e);
   }
@@ -290,10 +314,11 @@ function acenteDetayi(b: Baglam, a: Acente) {
         el('div', { class: 'yn-yetkili-ad' }, el('strong', {}, k.ad || 'Adsız'), el('span', {}, k.loginId ? `ID ${k.loginId}` : 'ID yok', k.devreDisi ? ' · devre dışı' : '')),
         k.loginId ? el('button', { type: 'button', class: 'yn-ikon-dugme yn-kucuk', title: 'ID kopyala', 'aria-label': `${k.ad} ID kopyala`, onclick: () => kopyala(k.loginId, 'Kullanıcı ID kopyalandı') }, ikon('kopya', 16)) : null,
         yonetebilir && kisiYonetilebilir(b, k) ? el('div', { class: 'yn-yetkili-islem' },
+          dugme('Giriş bilgisi gönder', () => girisGonder(b, a, k), 'sade', 'mesaj'),
           dugme(API_HAZIR ? 'Şifre sıfırla' : 'Yeni şifre ver', () => girisYenile(b, a, k), 'sade', 'anahtar'),
           dugme('Yetkiyi kaldır', () => yetkiliKaldir(b, a, k), 'tehlike', 'silme')) : null)))
       : el('p', { class: 'yn-alt-metin' }, 'Henüz yetkili hesabı yok. Acentenin panele girebilmesi için bir yetkili hesabı oluşturun.'),
-      yetkili.length ? el('p', { class: 'yn-ipucu' }, 'Şifreler güvenlik gereği hiçbir yerde saklanmaz, sonradan görüntülenemez. Şifresini unutan yetkiliye "Yeni şifre ver" ile yeni giriş bilgisi üretin.') : null);
+      yetkili.length ? el('p', { class: 'yn-ipucu' }, 'Hesap açılırken üretilen ilk şifre saklanır; "Giriş bilgisi gönder" ile WhatsApp, SMS ya da e-postayla yeniden gönderebilirsiniz. Şifresini unutan yetkiliye "Yeni şifre ver" ile yeni giriş bilgisi üretin.') : null);
     doldur(kisiler, el('p', { class: 'yn-ipucu' }, `${liste.length} kişi`),
       tablo(['Ad soyad', 'Rol', 'Kullanıcı ID', 'Kayıt türü', ...(yonetebilir ? ['İşlem'] : [])], liste.map((k) => el('tr', {},
         el('td', {}, dugme(k.ad || 'Adsız kişi', () => kisiDetayi(b, k, a.name), 'sade')),
@@ -370,11 +395,7 @@ function kisiFormu(b: Baglam, acenteler: Acente[], seciliAcente?: string) {
       if (!form.reportValidity()) return false;
       const { loginId, sifre } = await b.veri.uygulama.kisiEkle(ad.value.trim(), tc.value, tel.value.trim(), rol.value, acente.value);
       if (!form.isConnected) return;
-      pencere('Giriş bilgileri', el('div', {},
-        el('p', {}, 'Bu bilgileri kişiye güvenli bir kanaldan iletin. Şifre bu ekranda bir kez gösterilir.'),
-        el('p', {}, 'Kullanıcı ID ', el('code', {}, loginId)),
-        el('p', {}, 'Geçici şifre ', el('code', {}, sifre)),
-      ), [{ metin: 'Kapat', tur: 'ana' }]);
+      girisBilgileriPenceresi(acenteler.find((x) => x.id === acente.value), ad.value.trim(), loginId, sifre, { telefon: tel.value.trim(), rol: rol.value });
     },
   }]);
 }
