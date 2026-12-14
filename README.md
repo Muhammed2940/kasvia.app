@@ -1,17 +1,11 @@
-# umrerehberim
+# surre.app
 
-A new Flutter project.
+Surre web sitesinin deposu.
 
-## Getting Started
+- `web` dalı: site kaynağı (Astro). Push edilince `site-yayin.yml` derleyip `gh-pages`'e yayınlar.
+- `gh-pages` dalı: derlenmiş site → https://muhammed2940.github.io/surre.app/
+- `main` dalı: yalnız zamanlanmış yayın iş akışı (`.github/workflows/site-zamanli.yml`); GitHub zamanlı
+  iş akışlarını yalnız varsayılan dalda çalıştırdığı için burada durur.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Mobil uygulama ayrı depoda: https://github.com/Muhammed2940/surre
+Bu dalda daha önce uygulamanın eski bir kopyası vardı; geçmişte duruyor.

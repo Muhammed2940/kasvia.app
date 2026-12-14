@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Bildirim ikonları R8 kaynak küçültmesinde silinmesin (flutter_local_notifications README). -->
-<resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/*,@mipmap/ic_launcher" />
