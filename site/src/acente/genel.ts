@@ -1,4 +1,4 @@
-// Genel bakış (SOS en üstte, sayılar, bekleyen katılım talepleri, yaklaşan program, KASVİA ödemesi) ve Katılım bölümü.
+// Genel bakış (SOS en üstte, sayılar, bekleyen katılım talepleri, yaklaşan program, Surre ödemesi) ve Katılım bölümü.
 import { bildir, doldur, dugme, el, hataGoster, ikon, iskelet, kart, kopyaSatiri, onayla, onceYaz, pencere, rozet, sayiYaz, tarihSaat } from '../panel-ortak/ui';
 import type { Git } from '../panel-ortak/kabuk';
 import { odemeKarti } from './odeme';
@@ -60,7 +60,7 @@ export function genel(kok: HTMLElement, b: Baglam, git: Git<BolumId>) {
           el('div', {}, el('strong', {}, t.ad || 'Kullanıcı'), el('div', { class: 'yn-alt-metin' }, onceYaz(t.zaman))), rozet('Onay bekliyor', 'yn-r-yeni'))))
           : el('p', { class: 'yn-alt-metin' }, 'Bekleyen talep yok.'),
         el('div', { class: 'yn-kart-alt' }, dugme('Katılım', () => git('katilim'), 'sade')))),
-      kart('KASVİA ödemesi', odemeKarti(d, true), el('div', { class: 'yn-kart-alt' }, dugme('Ayrıntı', () => git('odeme'), 'sade'))),
+      kart('Surre ödemesi', odemeKarti(d, true), el('div', { class: 'yn-kart-alt' }, dugme('Ayrıntı', () => git('odeme'), 'sade'))),
     );
   });
 }

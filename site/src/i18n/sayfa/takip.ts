@@ -42,7 +42,7 @@ export const TAKIP = {
     hataSikBaslik: 'Çok sık deneme',
     hataSik: 'Kısa sürede çok fazla istek gönderildi. Biraz bekleyin, otomatik olarak yeniden denenecek.',
     gizlilik: 'Yalnızca son konum gösterilir; geçmiş konum saklanmaz.',
-    anaSayfa: 'KASVİA’i keşfet',
+    anaSayfa: 'Surre’yi keşfet',
   },
   en: {
     baslik: 'Family Tracking',
@@ -83,7 +83,7 @@ export const TAKIP = {
     hataSikBaslik: 'Too many attempts',
     hataSik: 'Too many requests in a short time. Please wait a moment; it will retry automatically.',
     gizlilik: 'Only the last location is shown; no location history is kept.',
-    anaSayfa: 'Discover KASVİA',
+    anaSayfa: 'Discover Surre',
   },
   ar: {
     baslik: 'تتبّع العائلة',
@@ -124,6 +124,6 @@ export const TAKIP = {
     hataSikBaslik: 'محاولات كثيرة',
     hataSik: 'أُرسلت طلبات كثيرة في وقت قصير. انتظر قليلًا وستُعاد المحاولة تلقائيًا.',
     gizlilik: 'يُعرض آخر موقع فقط ولا يُحفظ سجل المواقع.',
-    anaSayfa: 'اكتشف «KASVİA»',
+    anaSayfa: 'اكتشف «Surre»',
   },
 } satisfies SayfaSozluk<string>;

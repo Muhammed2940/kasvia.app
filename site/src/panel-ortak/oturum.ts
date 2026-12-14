@@ -67,8 +67,8 @@ async function kisiCoz(u: User, db: Firestore, panel: PanelTuru, beklenen?: Bekl
   if (!PANEL_ROLLERI[panel].includes(rol)) {
     const dogru = (Object.keys(PANEL_ROLLERI) as PanelTuru[]).find((p) => PANEL_ROLLERI[p].includes(rol));
     if (dogru) throw new GirisReddi({ mesaj: `Bu hesap ${PANEL_AD[dogru].toLocaleLowerCase('tr')} hesabı.`, bag: { metin: `${PANEL_AD[dogru]}ne git`, href: panelAdresi(dogru) } });
-    if (rol === 'rehber') throw new GirisReddi({ mesaj: 'Rehber ekranları mobil uygulamada. KASVİA uygulamasına aynı ID ve şifreyle girin.' });
-    if (rol === 'esnaf') throw new GirisReddi({ mesaj: 'Esnaf ekranları şimdilik mobil uygulamada. KASVİA uygulamasına dükkân kodunuzla girin.' });
+    if (rol === 'rehber') throw new GirisReddi({ mesaj: 'Rehber ekranları mobil uygulamada. Surre uygulamasına aynı ID ve şifreyle girin.' });
+    if (rol === 'esnaf') throw new GirisReddi({ mesaj: 'Esnaf ekranları şimdilik mobil uygulamada. Surre uygulamasına dükkân kodunuzla girin.' });
     throw new GirisReddi({ mesaj: `Bu hesabın ${PANEL_AD[panel].toLocaleLowerCase('tr')} yetkisi yok.` });
   }
   const agencyId = str(d.agency_id);

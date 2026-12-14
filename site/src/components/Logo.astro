@@ -1,5 +1,5 @@
 ---
-// KASVİA simgesi, yanında site adı yazıldığı için dekoratiftir.
+// Surre simgesi, yanında site adı yazıldığı için dekoratiftir.
 interface Props {
   boyut?: number;
   koyu?: boolean;
@@ -9,22 +9,22 @@ const { boyut = 44, koyu = false, class: sinif } = Astro.props;
 ---
 
 <span
-  class:list={['kasvia-simge shrink-0 select-none', koyu && 'kasvia-simge-koyu', sinif]}
+  class:list={['surre-simge shrink-0 select-none', koyu && 'surre-simge-koyu', sinif]}
 >
-  <img src="/img/kasvia-simge.png" alt="" width={boyut} height={boyut} decoding="async" />
+  <img src="/img/surre-simge.png" alt="" width={boyut} height={boyut} decoding="async" />
 </span>
 
 <style>
-  .kasvia-simge {
+  .surre-simge {
     display: grid;
     place-items: center;
     overflow: hidden;
     border-radius: 0.75rem;
   }
-  .kasvia-simge-koyu {
+  .surre-simge-koyu {
     background: #f3f8f4;
   }
-  .kasvia-simge img {
+  .surre-simge img {
     display: block;
   }
 </style>

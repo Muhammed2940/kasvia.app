@@ -32,7 +32,7 @@ function htaccess() {
  */
 function siteHaritasi() {
   return {
-    name: 'kasvia-sitemap',
+    name: 'surre-sitemap',
     hooks: {
       'astro:build:done': async ({ dir }) => {
         const kok = fileURLToPath(dir);

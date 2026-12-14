@@ -12,7 +12,7 @@ const hedef = fileURLToPath(new URL('../site/src/data/uzak.json', import.meta.ur
 // Bakım bayrağı: site bunu aynı sunucudan okur (Firestore'a ziyaretçi isteği gitmez, kota harcanmaz).
 const bakimHedef = fileURLToPath(new URL('../site/public/bakim.json', import.meta.url));
 const PAKETLER = ['ucretsiz', 'umre', 'aile', 'full'];
-// Acenteye özel giriş adresleri (kasvia.app/<slug>/): yalnız aktif olanlar; ad + logo herkese açık veridir.
+// Acenteye özel giriş adresleri (surre.app/<slug>/): yalnız aktif olanlar; ad + logo herkese açık veridir.
 const girisHedef = fileURLToPath(new URL('../site/src/data/acente-girisleri.json', import.meta.url));
 const SLUG = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 

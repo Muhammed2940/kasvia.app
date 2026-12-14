@@ -26,14 +26,14 @@ export function logo(altYazi: string) {
   return el(
     'div',
     { class: 'yn-logo' },
-    el('img', { class: 'yn-logo-isaret', src: new URL('../img/kasvia-simge.png', document.baseURI).pathname, alt: '', width: '40', height: '40' }),
-    el('div', {}, el('strong', {}, 'KASVİA'), el('span', {}, altYazi)),
+    el('img', { class: 'yn-logo-isaret', src: new URL('../img/surre-simge.png', document.baseURI).pathname, alt: '', width: '40', height: '40' }),
+    el('div', {}, el('strong', {}, 'SURRE'), el('span', {}, altYazi)),
   );
 }
 
 /** Giriş ekranının sol (marka) tarafı. `baslik[1]` vurgulanır. */
 export type GirisTanitim = { etiket: string; baslik: [string, string]; maddeler: string[] };
-/** KASVİA'nın yanında gösterilen kurum (acente). Logo öneksiz PNG base64; yoksa ad baş harfleri. */
+/** Surre'nin yanında gösterilen kurum (acente). Logo öneksiz PNG base64; yoksa ad baş harfleri. */
 export type OrtakMarka = { ad: string; logo: string };
 
 type GirisAyar = {
@@ -51,19 +51,19 @@ const basHarf = (ad: string) =>
 const kokYol = (yol: string) => new URL(`../${yol}`, document.baseURI).pathname;
 
 function markaAlani(ortak?: OrtakMarka | null) {
-  const kasvia = el(
+  const surre = el(
     'div',
-    { class: 'gr-logo-kart gr-kasvia' },
+    { class: 'gr-logo-kart gr-surre' },
     // Yalnız ikon (özgün çözünürlük, kayıpsız); marka adı HTML metni → her boyutta keskin.
-    el('img', { src: kokYol('img/kasvia-ikon.png'), alt: '', width: '446', height: '506' }),
-    el('div', { class: 'gr-kasvia-ad' }, el('strong', {}, 'KASVİA'), el('span', {}, 'Hac & Umre')),
+    el('img', { src: kokYol('img/surre-ikon.png'), alt: '', width: '446', height: '506' }),
+    el('div', { class: 'gr-surre-ad' }, el('strong', {}, 'SURRE'), el('span', {}, 'Hac & Umre')),
   );
-  if (!ortak?.ad) return el('div', { class: 'gr-markalar gr-tek' }, kasvia);
+  if (!ortak?.ad) return el('div', { class: 'gr-markalar gr-tek' }, surre);
   const src = logoSrc(ortak.logo);
   return el(
     'div',
     { class: 'gr-markalar gr-cift' },
-    kasvia,
+    surre,
     el('span', { class: 'gr-carpi', 'aria-hidden': 'true' }, '×'),
     el(
       'div',
@@ -100,7 +100,7 @@ function yardimKutusu() {
       d.eposta ? el('a', { href: `mailto:${d.eposta}`, class: 'gr-yardim-bag' }, ikon('posta', 16), d.eposta) : null,
     );
   });
-  return el('div', { class: 'gr-yardim' }, el('strong', {}, 'Yardım mı gerekiyor?'), el('p', {}, 'Giriş bilgileriniz için KASVİA destek ekibine ulaşın.'), liste);
+  return el('div', { class: 'gr-yardim' }, el('strong', {}, 'Yardım mı gerekiyor?'), el('p', {}, 'Giriş bilgileriniz için Surre destek ekibine ulaşın.'), liste);
 }
 
 export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) {
@@ -137,7 +137,7 @@ export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) 
       el('h1', {}, t.baslik[0], ' ', el('em', {}, t.baslik[1])),
       el('ul', {}, ...t.maddeler.map((m) => el('li', {}, el('span', { class: 'gr-tik' }, ikon('onay', 14)), m))),
     ),
-    el('p', { class: 'gr-alt' }, ikon('kilit', 14), `Şifreli bağlantı · © ${new Date().getFullYear()} KASVİA`),
+    el('p', { class: 'gr-alt' }, ikon('kilit', 14), `Şifreli bağlantı · © ${new Date().getFullYear()} Surre`),
   );
   const form = el(
     'form',
@@ -173,7 +173,7 @@ export function girisEkrani(kok: HTMLElement, a: GirisAyar, hata?: GirisHatasi) 
   const altBaglar = el(
     'nav',
     { class: 'gr-alt-baglar', 'aria-label': 'Diğer bağlantılar' },
-    el('a', { href: kokYol('') }, ikon('geri', 14), 'kasvia.app'),
+    el('a', { href: kokYol('') }, ikon('geri', 14), 'surre.app'),
     a.digerPanel ? el('a', { href: a.digerPanel.href }, a.digerPanel.metin) : null,
   );
   doldur(kok, el('main', { class: 'gr' }, sol, el('section', { class: 'gr-sag' }, el('div', { class: 'gr-sag-ic' }, form, yardimKutusu(), altBaglar))));
@@ -273,7 +273,7 @@ export function kabukKur<Id extends string, B>(kok: HTMLElement, a: KabukAyar<Id
     const ad = izinli.find((x) => x.id === aktif)?.ad ?? '';
     const n = a.baslikSayac?.() ?? 0;
     ustBaslik.textContent = ad;
-    document.title = `${n ? `(${n}) ` : ''}${ad} · ${a.sekmeAd} · KASVİA`;
+    document.title = `${n ? `(${n}) ` : ''}${ad} · ${a.sekmeAd} · Surre`;
   };
   a.dinle?.(menuCiz);
 
@@ -348,7 +348,7 @@ export type BaslatAyar<V extends OturumluVeri<K>, K> = {
   altYazi: string;
   ipucu: string;
   tanitim: GirisTanitim;
-  /** Giriş ekranında KASVİA'nın yanında gösterilecek kurum (ör. bu cihazda son giren acente). */
+  /** Giriş ekranında Surre'nin yanında gösterilecek kurum (ör. bu cihazda son giren acente). */
   ortak?: () => OrtakMarka | null;
   digerPanel?: { metin: string; href: string };
   veriKatmani: () => Promise<V>;

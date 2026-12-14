@@ -30,17 +30,17 @@ Rol uyuşmazsa (ör. acente admini `/isletme/`'ye girerse) doğru panelin bağla
 
 ## Giriş ekranı ve acenteye özel adres (2026-12-12)
 - Tasarım (`panel-ortak/kabuk.ts` `girisEkrani`, `panel.css` `.gr-*`): solda zümrüt marka alanı — yönetimde büyük
-  ana logo (`img/kasvia-logo.webp`, özgün renkleriyle beyaz kartta), acentede KASVİA × acente logosu iki büyük kartta;
+  ana logo (`img/surre-logo.webp`, özgün renkleriyle beyaz kartta), acentede Surre × acente logosu iki büyük kartta;
   sağda giriş kartı (güvenli giriş etiketi, ikonlu alanlar, şifre göster, Caps Lock uyarısı), yardım kutusu
   (destek telefonu/WhatsApp/e-posta `platform_settings/app`'ten herkese açık okunur) ve alt bağlantılar.
-- **Acenteye özel adres** `kasvia.app/<slug>/` (sahip kararı): yönetim > Acenteler formunda "Giriş adresi" + logo.
+- **Acenteye özel adres** `surre.app/<slug>/` (sahip kararı): yönetim > Acenteler formunda "Giriş adresi" + logo.
   Kayıt `agencies.giris_slug` + herkese açık `acente_girisleri/{slug}` = `agency_id, ad, logo_base64, aktif,
   updated_at, updated_by_uid` (kural: okuma herkese, yazma isGlobal; uygulama deposunda, 2026-12-12 yayında).
   Derlemede `tool/firestore_aktar.mjs` → `site/src/data/acente-girisleri.json` → `src/pages/[acente]/index.astro`
   (otomatik yayın imzası bu koleksiyonu da izler; yeni adres en geç 10–15 dk'da açılır). Site sayfalarıyla çakışan
   adresler `src/lib/acente-giris.ts` `AYRILMIS`. Özel sayfadan başka acentenin yetkilisi giremez (oturum kapatılır,
   genel girişe yönlendirilir). Plesk güvenlik başlıkları derlemede bu adreslere de yazılır (`__PANEL_YOLLARI__`).
-- Genel `/acente-paneli/` girişinde son giren acentenin adı/logosu cihazda hatırlanır (`kasvia-acente-marka`).
+- Genel `/acente-paneli/` girişinde son giren acentenin adı/logosu cihazda hatırlanır (`surre-acente-marka`).
 
 ## Ortak kabuk (A0)
 `site/src/yonetim/` içindeki kabuk, `ui.ts`, `yonetim.css`, komut paleti ve Firebase başlatma `site/src/panel-ortak/`'a
@@ -53,16 +53,16 @@ Kapsam her zaman `agency_id == benim acentem`; sorgular buna göre süzülür, k
 
 ### Teslim durumu (2026-12-12)
 Acente panelinde yayında (kod `site/src/acente/`): Genel bakış (açık SOS en üstte: ara/konum/gördüm/çözüldü,
-sayılar, bu hafta program, katılım talepleri, KASVİA ödemesi), Hacılar (liste, arama/süzgeç, ekle/düzenle: Mekke ve
+sayılar, bu hafta program, katılım talepleri, Surre ödemesi), Hacılar (liste, arama/süzgeç, ekle/düzenle: Mekke ve
 Medine sefer/otel/oda + kişi bazlı rehber, sil; **Excel'den yükle** ve **Excel'e indir**), Oteller ve odalar (şehir
 sekmesi, oda kartları dolu/kapasite, hacı yerleştir/çıkar, aralıkla oda ekleme), Seferler, Program (events),
 Rehberler (hesap ekle/sil, sefere ata = trip_managers sabit kimlik, kişi bazlı hacı ata = rehber_uid, RTDB
-guide_assignments eşitlenir), Katılım (kod üret/iptal, talep onay/ret), KASVİA ödemeleri.
+guide_assignments eşitlenir), Katılım (kod üret/iptal, talep onay/ret), Surre ödemeleri.
 - **Excel:** `acente/excel.ts`, read/write-excel-file (MIT, yalnız düğmede yüklenir). Başlık adına göre eşleşir
   (eş anlamlılar), tanınmayan sütunlar yok sayılır; eşleştirme Kullanıcı ID → T.C. → ad; önizleme (yeni/güncellenecek/
   değişiklik yok/işlenmeyecek + neden); boş hücre var olan bilgiyi silmez; isteğe bağlı eksik sefer/otel/oda oluşturur;
   yeni hesapların ID+şifresi bir kez Excel olarak indirilebilir.
-- **KASVİA ücreti iki taraflı:** `acente_ucretleri.donem` = aylik | yillik | **kisi_basi**. Hesap tek yerde
+- **Surre ücreti iki taraflı:** `acente_ucretleri.donem` = aylik | yillik | **kisi_basi**. Hesap tek yerde
   (`lib/acente-ucret.ts`): kişi başında tahakkuk = kayıtlı hacı (misafir) × ücret; kalan = tahakkuk − tahsilat.
   Yönetim (Acenteler > acente > muhasebe) ve acente paneli aynı işlevi kullanır. **Kural bekliyor** (uygulama
   oturumundan istendi): kisi_basi yazımı, acente adminine kendi `acente_ucretleri` ve `muhasebe_hareketleri`

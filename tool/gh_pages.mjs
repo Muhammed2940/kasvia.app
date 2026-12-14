@@ -1,13 +1,13 @@
 // GitHub Pages kopyası: site/dist → site/dist-gh, kök yollara BASE öneki eklenir.
 // Plesk derlemesine dokunmaz (orada site kökte çalışır). Kullanım:
-//   cd site && npm run build && node ../tool/gh_pages.mjs [/kasvia.app] [https://muhammed2940.github.io/kasvia.app]
+//   cd site && npm run build && node ../tool/gh_pages.mjs [/surre.app] [https://muhammed2940.github.io/surre.app]
 // İkinci argüman: yayın adresi. Kanonik/OG/hreflang/site haritasındaki SITE_URL bununla değişir (SEO).
 import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Git Bash'te '/kasvia.app' argümanı Windows yoluna çevrilebilir: MSYS_NO_PATHCONV=1 ile çalıştır.
-const BASE = (process.argv[2] || '/kasvia.app').replace(/\/$/, '');
+// Git Bash'te '/surre.app' argümanı Windows yoluna çevrilebilir: MSYS_NO_PATHCONV=1 ile çalıştır.
+const BASE = (process.argv[2] || '/surre.app').replace(/\/$/, '');
 const YAYIN_URL = (process.argv[3] || `https://muhammed2940.github.io${BASE}`).replace(/\/$/, '');
 const { ALAN } = JSON.parse(await readFile(new URL('../site/src/data/ayarlar.json', import.meta.url), 'utf8'));
 const SITE_URL = `https://www.${ALAN}`; // config.ts ile aynı kural

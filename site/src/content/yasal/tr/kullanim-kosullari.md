@@ -1,4 +1,4 @@
-KASVİA mobil uygulamasını ("Uygulama") ve bu web sitesini kullanarak aşağıdaki koşulları kabul etmiş olursunuz. Lütfen dikkatle okuyun.
+Surre mobil uygulamasını ("Uygulama") ve bu web sitesini kullanarak aşağıdaki koşulları kabul etmiş olursunuz. Lütfen dikkatle okuyun.
 
 ## 1. Taraflar ve hizmet
 

@@ -16,7 +16,7 @@ Yazı tipi: taslaklar sistemde yüklü Roboto'yu, yoksa Segoe UI'yi kullanır; g
 **Eksi:** Yoğunluk düşük (listede 11 satır). Marka karakteri zayıf; herhangi bir panele benzeyebilir.
 
 ## B — Kurumsal koyu menü
-**Fikir:** Antrasitten zümrüte inen menü, krem zemin, altın vurgu, serif başlıklar. Uygulamanın KASVİA renklerini panele taşır.
+**Fikir:** Antrasitten zümrüte inen menü, krem zemin, altın vurgu, serif başlıklar. Uygulamanın Surre renklerini panele taşır.
 **Renkler:** menü `#181A18` → `#0B2B26` · zemin `#F6F5F0` · ana `#163832` · altın `#C6993B` · koyu altın (yazı) `#8A6A24` · açık altın `#E2C27F` · uyarı/silme `#6E1823` · çizgi `#E5E1D5`
 **Yazı:** serif (Merriweather, yoksa Georgia) 21 başlık / 32 sayı / 14 kart başlığı; gövde Roboto 14 / 12; büyük harf etiket 11. Köşe 7 (düğme), 10 (kart).
 **Artı:** Uygulama ve siteyle en güçlü marka bağı; menü ile içerik net ayrışır.

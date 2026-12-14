@@ -1,5 +1,5 @@
-# KASVİA tanıtım sitesini derler ve GitHub Pages'e (kasvia.app deposu, gh-pages dalı) yayınlar.
-# Depo düzeni (Muhammed2940/kasvia.app): main = uygulama, web = bu web kaynağı, gh-pages = derlenmiş site.
+# Surre tanıtım sitesini derler ve GitHub Pages'e (surre.app deposu, gh-pages dalı) yayınlar.
+# Depo düzeni (Muhammed2940/surre.app): main = uygulama, web = bu web kaynağı, gh-pages = derlenmiş site.
 # Tetikleyiciler:
 #  - web dalına push: her zaman derler.
 #  - main dalındaki .github/workflows/site-zamanli.yml (10 dakikada bir + "Run workflow"): bu dosyayı
@@ -27,8 +27,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BASE: /kasvia.app
-  YAYIN_URL: https://muhammed2940.github.io/kasvia.app
+  BASE: /surre.app
+  YAYIN_URL: https://muhammed2940.github.io/surre.app
   FIRESTORE: https://firestore.googleapis.com/v1/projects/umrerehberim-cc99e/databases/(default)/documents
 
 jobs:

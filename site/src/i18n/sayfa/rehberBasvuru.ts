@@ -5,10 +5,10 @@ import type { SayfaSozluk } from '../sayfa';
 export const REHBER_BASVURU = {
   tr: {
     metaBaslik: 'Rehber başvurusu',
-    metaAciklama: 'Mekke ve Medine’de hizmet veren umre rehberleri için KASVİA rehberlik programı başvuru formu.',
+    metaAciklama: 'Mekke ve Medine’de hizmet veren umre rehberleri için Surre rehberlik programı başvuru formu.',
     etiket: 'Rehberlik Programı',
     baslik: 'Rehber Olarak Başvur',
-    metin: 'KASVİA ailesine katılarak umre yolcularına güvenilir, bilinçli ve manevi açıdan zengin bir ibadet deneyimi sunun.',
+    metin: 'Surre ailesine katılarak umre yolcularına güvenilir, bilinçli ve manevi açıdan zengin bir ibadet deneyimi sunun.',
     f1: 'Daha Fazla Yolcuya Ulaşın',
     f1m: 'Deneyiminizi ve rehberlik hizmetinizi, umre planlayan yolcularla buluşturun.',
     f2: 'Program Yönetimi Kolaylığı',
@@ -44,10 +44,10 @@ export const REHBER_BASVURU = {
   },
   en: {
     metaBaslik: 'Guide application',
-    metaAciklama: 'Application form for the KASVİA guiding programme, for Umrah guides serving in Makkah and Madinah.',
+    metaAciklama: 'Application form for the Surre guiding programme, for Umrah guides serving in Makkah and Madinah.',
     etiket: 'Guiding Programme',
     baslik: 'Apply as a Guide',
-    metin: 'Join the KASVİA family and offer Umrah pilgrims a trustworthy, well-informed and spiritually rich experience of worship.',
+    metin: 'Join the Surre family and offer Umrah pilgrims a trustworthy, well-informed and spiritually rich experience of worship.',
     f1: 'Reach More Pilgrims',
     f1m: 'Bring your experience and guiding services to pilgrims planning their Umrah.',
     f2: 'Easy Programme Management',
@@ -83,10 +83,10 @@ export const REHBER_BASVURU = {
   },
   ar: {
     metaBaslik: 'طلب الانضمام كمرشد',
-    metaAciklama: 'نموذج طلب الانضمام إلى برنامج الإرشاد في KASVİA للمرشدين العاملين في مكة والمدينة.',
+    metaAciklama: 'نموذج طلب الانضمام إلى برنامج الإرشاد في Surre للمرشدين العاملين في مكة والمدينة.',
     etiket: 'برنامج الإرشاد',
     baslik: 'قدّم طلبك كمرشد',
-    metin: 'انضم إلى عائلة KASVİA وقدّم للمعتمرين تجربة عبادة موثوقة وواعية وغنية روحيًا.',
+    metin: 'انضم إلى عائلة Surre وقدّم للمعتمرين تجربة عبادة موثوقة وواعية وغنية روحيًا.',
     f1: 'الوصول إلى مزيد من المعتمرين',
     f1m: 'اعرض خبرتك وخدمة الإرشاد التي تقدّمها على المعتمرين الذين يخططون لرحلتهم.',
     f2: 'سهولة إدارة البرنامج',

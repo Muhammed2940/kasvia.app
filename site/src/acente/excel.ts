@@ -201,7 +201,7 @@ export async function sablonIndir() {
   await yaz([
     basliklar.map((s) => ({ value: s.baslik, fontWeight: 'bold' as const, backgroundColor: '#DAF1DE' })),
     ornek.map((v) => ({ value: v, textColor: '#8A9A93' })),
-  ], { columns: basliklar.map(() => ({ width: 20 })), stickyRowsCount: 1, sheet: 'Hacılar' }).toFile('kasvia-haci-sablonu.xlsx');
+  ], { columns: basliklar.map(() => ({ width: 20 })), stickyRowsCount: 1, sheet: 'Hacılar' }).toFile('surre-haci-sablonu.xlsx');
 }
 
 export async function excelIndir(b: Baglam) {

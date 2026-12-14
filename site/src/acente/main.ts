@@ -24,9 +24,9 @@ const sayfaMarkasi = (() => {
   }
 })();
 
-// Giriş ekranında KASVİA'nın yanında bu cihazda en son giren acentenin adı ve logosu (kişisel veri değil;
+// Giriş ekranında Surre'nin yanında bu cihazda en son giren acentenin adı ve logosu (kişisel veri değil;
 // giriş öncesi Firestore okunamadığı için cihazda tutulur). Çıkışta silinmez: aynı acente tekrar girer.
-const MARKA_ANAHTAR = 'kasvia-acente-marka';
+const MARKA_ANAHTAR = 'surre-acente-marka';
 function markaOku(): OrtakMarka | null {
   try {
     const m = JSON.parse(localStorage.getItem(MARKA_ANAHTAR) || 'null') as OrtakMarka | null;
@@ -52,7 +52,7 @@ const BOLUMLER: Bolum<BolumId, Baglam>[] = [
   { id: 'konumlar', ad: 'Konumlar', ikon: 'konum', grup: 'Kafile', ciz: (k, b) => konumlar(k, b) },
   { id: 'rehberler', ad: 'Rehberler', ikon: 'rehber', grup: 'Ekip', ciz: (k, b) => rehberler(k, b) },
   { id: 'katilim', ad: 'Katılım', ikon: 'katil', grup: 'Ekip', ciz: (k, b) => katilim(k, b) },
-  { id: 'odeme', ad: 'KASVİA ödemeleri', ikon: 'para', grup: 'Hesap', ciz: (k, b) => odeme(k, b) },
+  { id: 'odeme', ad: 'Surre ödemeleri', ikon: 'para', grup: 'Hesap', ciz: (k, b) => odeme(k, b) },
 ];
 
 async function veriKatmani(): Promise<AcenteVeri> {
