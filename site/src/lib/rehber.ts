@@ -1,7 +1,7 @@
 // Mekke–Medine rehber verisi (yalnız derleme anında; istemciye gitmez).
 // Kaynak: data/rehber.json ← tool/rehber_aktar.mjs ← uygulama deposundaki Dart verisi (tek kaynak).
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import veri from '../data/rehber.json';
 import fotoVeri from '../data/mekan-foto.json';
 import panelVeri from '../data/rehber-panel.json';
@@ -134,7 +134,8 @@ export interface MekanFoto {
 }
 /** Panelden yüklenen görsel derlemede public/img/rehber/panel/ altına yazılır; dosya yoksa (çekilemediyse) kullanılmaz. */
 const panelFotoVar = (yol: string) =>
-  /^\/img\/rehber\/panel\/[A-Za-z0-9_-]+\.webp$/.test(yol) && existsSync(fileURLToPath(new URL(`../../public${yol}`, import.meta.url)));
+  /^\/img\/rehber\/panel\/[A-Za-z0-9_-]+\.webp$/.test(yol) && existsSync(join(process.cwd(), 'public', yol));
+// (import.meta.url derlenmiş parçayı gösterir; derleme her zaman site/ klasöründe çalışır.)
 const PANEL_FOTO = Object.fromEntries(Object.entries(PANEL).filter(([, p]) => p.foto && panelFotoVar(p.foto)).map(([id, p]) => [id, p]));
 const FOTO_KALDIR = new Set(Object.entries(PANEL).filter(([, p]) => p.fotoKaldir).map(([id]) => id));
 export const MEKAN_FOTO_BILGI: Record<string, MekanFoto> = {
