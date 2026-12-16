@@ -19,7 +19,9 @@ async function cek(): Promise<Destek> {
     if (!yanit.ok) throw new Error(`HTTP ${yanit.status}`);
     const belge = (await yanit.json()) as { fields?: Record<string, { stringValue?: string }> };
     const f = belge.fields ?? {};
-    const al = (k: string, yedek: string) => f[k]?.stringValue?.trim() || yedek;
+    // Alan belgede varsa (boş olsa bile) o geçerli: panelden silinen kanal sitede de kaybolur.
+    // Yedek yalnız alan hiç yoksa kullanılır.
+    const al = (k: string, yedek: string) => (f[k] && 'stringValue' in f[k] ? f[k].stringValue!.trim() : yedek);
     const sonuc: Destek = {
       telefon1: al('support_phone_1', DESTEK_YEDEK.telefon1),
       telefon2: al('support_phone_2', DESTEK_YEDEK.telefon2),

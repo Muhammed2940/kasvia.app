@@ -614,8 +614,10 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
     const t1 = g('support_phone_1', 'tel');
     const t2 = g('support_phone_2', 'tel');
     const wa = g('support_whatsapp', 'tel');
-    const e1 = g('support_email_1', 'email');
-    const e2 = g('support_email_2', 'email');
+    // type=email değil: tarayıcı Türkçe harfli alan adını sessizce "xn--…" biçimine çeviriyordu.
+    const e1 = g('support_email_1');
+    const e2 = g('support_email_2');
+    for (const e of [e1, e2]) { e.inputMode = 'email'; e.autocomplete = 'off'; e.spellcheck = false; }
     const play = el('input', { type: 'url', value: a.store_url_android, placeholder: 'https://play.google.com/store/apps/details?id=…', autocomplete: 'off' });
     const ios = el('input', { type: 'url', value: a.store_url_ios, placeholder: 'https://apps.apple.com/…/id…', autocomplete: 'off' });
     const bakim = el('input', { type: 'checkbox', checked: a.web_bakim, role: 'switch' });
@@ -658,7 +660,13 @@ export function iletisim(kok: HTMLElement, b: Baglam) {
           el('div', { class: 'yn-form' }, el('div', { class: 'yn-ikili' }, alan('Telefon 1', t1), alan('Telefon 2', t2)), alan('WhatsApp', wa, 'Uluslararası biçim önerilir: +90 555 …'), el('div', { class: 'yn-ikili' }, alan('E-posta 1', e1), alan('E-posta 2', e2))),
           el('p', { class: 'yn-ipucu' }, `Uygulama hemen görür; sitedeki Destek sayfası Siteyi yayınla ile güncellenir.`),
           el('div', { class: 'yn-kart-alt' }, dugme('Kaydet', async () => {
-            for (const e of [e1, e2]) if (e.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value.trim())) throw new Error(`Geçersiz e-posta: ${e.value}`);
+            for (const e of [e1, e2]) {
+              const v = e.value.trim();
+              if (!v) continue;
+              if (/[^\x21-\x7e]/.test(v)) throw new Error(`E-postada Türkçe harf (ı, ş, ğ, ü, ö, ç, İ) veya boşluk olamaz: ${v}`);
+              if (/xn--/i.test(v)) throw new Error(`E-posta "xn--" biçiminde görünüyor, adresi düz yazın: ${v}`);
+              if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) throw new Error(`Geçersiz e-posta: ${v}`);
+            }
             await b.veri.ayarlarKaydet({ support_phone_1: t1.value.trim(), support_phone_2: t2.value.trim(), support_whatsapp: wa.value.trim(), support_email_1: e1.value.trim(), support_email_2: e2.value.trim() });
             bildir('İletişim bilgileri kaydedildi.');
           }, 'ana')),
