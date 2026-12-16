@@ -86,6 +86,7 @@ const ikonKutu = 'flex h-[60px] w-[60px] shrink-0 items-center justify-center ro
           <div class="min-w-0">
             <h2 class="text-2xl font-bold text-emerald-800">{T.telefonBaslik}</h2>
             <p class="mt-1 text-emerald-900/80">{T.telefonAlt}</p>
+            <div data-canli="tel" data-bos={T.bilgiYok}>
             {
               telefonlar.length ? (
                 telefonlar.map((n) => (
@@ -97,6 +98,7 @@ const ikonKutu = 'flex h-[60px] w-[60px] shrink-0 items-center justify-center ro
                 <p class="mt-3 text-soluk">{T.bilgiYok}</p>
               )
             }
+            </div>
             <p class="flex items-center gap-2 text-emerald-900/80">
               <Ikon ad="saat" boyut={18} />
               {T.telefonSaat}
@@ -111,6 +113,7 @@ const ikonKutu = 'flex h-[60px] w-[60px] shrink-0 items-center justify-center ro
             {
               d.whatsapp ? (
                 <a
+                  data-canli="wa"
                   href={waHref(d.whatsapp)}
                   rel="noopener"
                   target="_blank"
@@ -141,6 +144,7 @@ const ikonKutu = 'flex h-[60px] w-[60px] shrink-0 items-center justify-center ro
           <div class="min-w-0">
             <h2 class="text-2xl font-bold text-emerald-800">{T.epostaBaslik}</h2>
             <p class="mt-1 text-emerald-900/80">{T.epostaAlt}</p>
+            <div data-canli="eposta" data-bos={T.bilgiYok}>
             {
               epostalar.length ? (
                 epostalar.map((e) => (
@@ -152,6 +156,7 @@ const ikonKutu = 'flex h-[60px] w-[60px] shrink-0 items-center justify-center ro
                 <p class="mt-3 text-soluk">{T.bilgiYok}</p>
               )
             }
+            </div>
             <p class="flex items-center gap-2 text-emerald-900/80">
               <Ikon ad="saat" boyut={18} class="shrink-0" />
               {T.epostaSure}
@@ -222,6 +227,54 @@ const ikonKutu = 'flex h-[60px] w-[60px] shrink-0 items-center justify-center ro
     </section>
   </div>
 </Base>
+
+<script>
+  // İletişim bilgileri derlemede sayfaya yazılır; burada platform_settings/app (herkese açık okuma)
+  // canlı okunup güncellenir: panelde kaydedilen değişiklik "Siteyi yayınla" beklemeden görünür.
+  import { FIREBASE_PROJE } from '../../config';
+  import { telHref, waHref } from '../../lib/destek';
+
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJE}/databases/(default)/documents/platform_settings/app?mask.fieldPaths=support_phone_1&mask.fieldPaths=support_phone_2&mask.fieldPaths=support_whatsapp&mask.fieldPaths=support_email_1&mask.fieldPaths=support_email_2`;
+
+  function liste(kap: HTMLElement | null, degerler: string[], href: (v: string) => string, sinif: string) {
+    if (!kap) return;
+    if (!degerler.length) {
+      const p = document.createElement('p');
+      p.className = 'mt-3 text-soluk';
+      p.textContent = kap.dataset.bos ?? '';
+      kap.replaceChildren(p);
+      return;
+    }
+    kap.replaceChildren(
+      ...degerler.map((v) => {
+        const a = document.createElement('a');
+        a.href = href(v);
+        a.dir = 'ltr';
+        a.className = sinif;
+        a.textContent = v;
+        return a;
+      }),
+    );
+  }
+
+  fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(6000) })
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((b: { fields?: Record<string, { stringValue?: string }> }) => {
+      const f = b.fields ?? {};
+      // Alan belgede yoksa derlemedeki değer kalsın
+      const al = (k: string) => (f[k] && 'stringValue' in f[k] ? (f[k].stringValue ?? '').trim() : undefined);
+      const t = [al('support_phone_1'), al('support_phone_2')];
+      const e = [al('support_email_1'), al('support_email_2')];
+      if (t.some((x) => x !== undefined))
+        liste(document.querySelector('[data-canli="tel"]'), t.filter((x): x is string => !!x), telHref, 'mt-3 inline-flex min-h-11 items-center text-[22px] font-bold text-emerald-800 hover:underline');
+      if (e.some((x) => x !== undefined))
+        liste(document.querySelector('[data-canli="eposta"]'), e.filter((x): x is string => !!x), (v) => `mailto:${v}`, 'mt-3 inline-flex min-h-11 items-center break-all text-lg font-bold sm:text-xl text-emerald-800 hover:underline');
+      const wa = al('support_whatsapp');
+      const waA = document.querySelector<HTMLAnchorElement>('a[data-canli="wa"]');
+      if (wa && waA) waA.href = waHref(wa);
+    })
+    .catch(() => {});
+</script>
 
 <style>
   .genis-kap {
