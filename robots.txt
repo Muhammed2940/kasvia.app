@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /yonetim/
+Disallow: /acente-paneli/
+
+Sitemap: https://muhammed2940.github.io/rihven/sitemap.xml
